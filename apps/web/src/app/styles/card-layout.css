@@ -118,88 +118,6 @@
   color: #bcbab6;
 }
 /* Give the artwork room, with rules in a clean second column. */
-.collection-card-detail {
-  width: 760px;
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: 28px;
-  padding: 34px;
-  background: linear-gradient(135deg, #312f2c, #21201c);
-  border: 1px solid #cdbb8870;
-  border-radius: 9px;
-  align-items: start;
-}
-.collection-card-detail .art-card {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 512/720;
-  align-self: start;
-  margin: 0;
-}
-.collection-card-detail h2 {
-  font-size: 30px;
-  line-height: 1.12;
-  margin: 10px 0 12px;
-}
-.collection-card-detail .eyebrow {
-  font-size: 9px;
-  letter-spacing: 1px;
-  color: #c6c4be;
-}
-.collection-card-detail .card-lore {
-  font-size: 18px;
-  line-height: 1.5;
-  margin: 16px 0 20px;
-}
-.collection-card-detail .fact-stats {
-  gap: 10px 18px;
-  font-size: 12px;
-}
-.collection-card-detail .fact-stats b {
-  font-size: 16px;
-}
-.collection-card-detail .fact-energy {
-  font-size: 9px;
-  padding: 11px 0;
-  margin: 8px 0 0;
-  border-bottom: 1px solid #d2c79730;
-}
-.collection-card-detail .ability-facts {
-  margin-top: 18px;
-  gap: 10px;
-}
-.collection-card-detail .ability-fact {
-  padding: 12px 14px;
-  border-color: #d8ca9640;
-  background: #e1d1a00a;
-  border-radius: 5px;
-}
-.collection-card-detail .ability-fact dt {
-  font-size: 12px;
-  margin-bottom: 6px;
-}
-.collection-card-detail .ability-fact dd {
-  font-size: 12px;
-  line-height: 1.65;
-}
-.collection-close {
-  top: 10px;
-  right: 10px;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  line-height: 0;
-  border-radius: 50%;
-  background: #17161366;
-}
-.collection-close > svg {
-  display: block;
-}
-.collection-close:hover {
-  background: #cdbb8822;
-}
 @container stage (min-width: 540px) and (max-width: 700px) {
   .lobby-header {
     flex-wrap: nowrap;
@@ -244,18 +162,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px 12px;
   }
-  .collection-card-detail {
-    padding: 28px;
-    gap: 23px;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  }
-  .collection-card-detail h2 {
-    font-size: 27px;
-  }
-  .collection-card-detail .fact-stats {
-    font-size: 10px;
-    gap: 9px 12px;
-  }
 }
 @container stage (max-width: 480px) {
   .collection-page {
@@ -271,20 +177,6 @@
   }
   .collection-card-meta {
     font-size: 8px;
-  }
-  .collection-card-detail {
-    display: flex;
-    flex-direction: column;
-    padding: 30px 22px 24px;
-    gap: 24px;
-  }
-  .collection-card-detail .art-card {
-    width: 190px;
-    max-width: 80%;
-    align-self: center;
-  }
-  .collection-card-detail h2 {
-    font-size: 29px;
   }
 }
 .collection-filters .collection-search input {

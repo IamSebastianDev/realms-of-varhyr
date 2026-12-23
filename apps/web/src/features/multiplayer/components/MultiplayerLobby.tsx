@@ -1,8 +1,8 @@
 import { resolveCardBack } from "../../card-backs/stores/cardBackStore";
 import { t as msg, useLanguage } from "@realms/ui/i18n";
 import { updateProfile } from "../../profile/stores/profile";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, Copy, Link, Radio, Users } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, Check, Copy, Radio, Users } from "lucide-react";
 import { registry } from "@realms/content";
 import { validateDeck } from "@realms/core";
 import { missingDeckCopies } from "../../collection/lib/collection";
@@ -16,25 +16,23 @@ export function MultiplayerLobby({
   decks,
   selected,
   onStart,
-  compact = false,
-  onSelectDeck,
+  deckButton,
 }: {
   decks: DeckChoice[];
   selected: string;
   onStart: (session: LiveMatchSession) => void;
-  compact?: boolean;
-  onSelectDeck?: (id: string) => void;
+  /** Shows the deck and opens the choice of another one. */
+  deckButton: ReactNode;
 }) {
   useLanguage();
   const { collection } = useCollection();
-  const [deckId, setDeckId] = useState(selected),
-    [name, setName] = useState(() => {
-      try {
-        return localStorage.getItem("varhyr-player-name") || msg("Wanderer");
-      } catch {
-        return msg("Wanderer");
-      }
-    });
+  const [name, setName] = useState(() => {
+    try {
+      return localStorage.getItem("varhyr-player-name") || msg("Wanderer");
+    } catch {
+      return msg("Wanderer");
+    }
+  });
   const [code, setCode] = useState(""),
     [room, setRoom] = useState<RtcRoom | null>(null),
     [creating, setCreating] = useState(false),
@@ -44,7 +42,7 @@ export function MultiplayerLobby({
     roomRef = useRef<RtcRoom | null>(null),
     handedOff = useRef(false),
     mounted = useRef(true);
-  const chosen = decks.find((deck) => deck.id === deckId);
+  const chosen = decks.find((deck) => deck.id === selected);
   const errors = chosen
     ? [
         ...validateDeck(chosen.cards, registry),
@@ -108,19 +106,12 @@ export function MultiplayerLobby({
     setError("");
   }
   return (
-    <div className={`multiplayer-page ${compact ? "multiplayer-compact" : ""}`}>
-      {!compact && (
-        <div className="multiplayer-intro">
-          <span className="eyebrow">{msg("TWO BROWSERS. ONE BATTLEFIELD.")}</span>
-          <h1>{msg("Across the realm.")}</h1>
-          <p>{msg("Bring your own deck. Share a room code. Play a friend.")}</p>
-        </div>
-      )}
+    <div className="multiplayer-page">
       {!room ? (
         <>
-          <div className="multiplayer-setup">
+          <div className="online-self">
             <label>
-              {msg("Your name")}
+              <span>{msg("Your name")}</span>
               <input
                 aria-label={msg("Online player name")}
                 value={name}
@@ -128,87 +119,54 @@ export function MultiplayerLobby({
                 onChange={(event) => setName(event.target.value)}
               />
             </label>
-            <label>
-              {msg("Your deck")}
-              <select
-                aria-label={msg("Online deck")}
-                value={deckId}
-                onChange={(event) => {
-                  setDeckId(event.target.value);
-                  onSelectDeck?.(event.target.value);
-                }}
-              >
-                {decks.map((deck) => (
-                  <option key={deck.id} value={deck.id}>
-                    {msg(deck.name)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div>
+              <span>{msg("Your deck")}</span>
+              {deckButton}
+            </div>
           </div>
           {!!errors.length && (
             <p className="online-error" role="status">
               {msg(errors[0])}
             </p>
           )}
-          <div className="multiplayer-choices">
+          <div className="online-choices">
             <section>
-              <div className="online-choice-icon">
-                <Radio size={29} />
-              </div>
-              <h2>{compact ? msg("Host a game") : msg("Raise your banner.")}</h2>
-              {!compact && (
-                <p>
-                  {msg(
-                    "Create a room and send its code to your opponent. You take the first turn.",
-                  )}
-                </p>
-              )}
+              <h3>{msg("Host a game")}</h3>
+              <p>{msg("You get a code for your friend. You take the first turn.")}</p>
               <button
                 className="gold-button"
                 disabled={!ready}
                 onClick={() => void connect("host")}
               >
-                <Radio size={16} />
+                <Radio size={18} />
                 {creating ? msg("Connecting…") : msg("Host game")}
               </button>
             </section>
             <section>
-              <div className="online-choice-icon">
-                <Link size={29} />
-              </div>
-              <h2>{compact ? msg("Join a game") : msg("Answer the call.")}</h2>
-              {!compact && <p>{msg("Enter your friend’s room code to join their battlefield.")}</p>}
-              <div className="online-join-controls">
-                <label className="online-code-input">
-                  <span className="sr-only">{msg("Room code")}</span>
-                  <input
-                    aria-label={msg("Room code")}
-                    placeholder={msg("ABCD EFGH")}
-                    value={code}
-                    maxLength={18}
-                    onChange={(event) => setCode(normalizeRoomCode(event.target.value))}
-                    spellCheck={false}
-                    autoComplete="off"
-                  />
-                </label>
-                <button
-                  className="gold-button"
-                  disabled={!ready || !validRoomCode(code)}
-                  onClick={() => void connect("guest")}
-                >
-                  <Users size={16} />
-                  {msg("Join game")}
-                </button>
-              </div>
+              <h3>{msg("Join a game")}</h3>
+              <input
+                className="online-code"
+                aria-label={msg("Room code")}
+                placeholder={msg("ABCD EFGH")}
+                value={code}
+                maxLength={18}
+                onChange={(event) => setCode(normalizeRoomCode(event.target.value))}
+                spellCheck={false}
+                autoComplete="off"
+              />
+              <button
+                className="gold-button"
+                disabled={!ready || !validRoomCode(code)}
+                onClick={() => void connect("guest")}
+              >
+                <Users size={18} />
+                {msg("Join game")}
+              </button>
             </section>
           </div>
         </>
       ) : (
         <section className="online-waiting">
-          <div className="online-choice-icon">
-            <Radio size={32} />
-          </div>
           <span className="eyebrow">
             {state.role === "host" ? msg("YOUR ROOM") : msg("JOINING ROOM")}
           </span>
@@ -243,13 +201,6 @@ export function MultiplayerLobby({
       {error && (
         <p className="online-error" role="alert">
           {msg(error)}
-        </p>
-      )}
-      {!compact && (
-        <p className="online-footnote">
-          {msg(
-            "A free room service introduces the browsers. The match runs directly between them over WebRTC.",
-          )}
         </p>
       )}
     </div>

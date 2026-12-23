@@ -191,8 +191,7 @@ html[data-phone="true"] {
   :is(.setup-scroll, .settings-group) select {
     align-items: center;
   }
-  .setup-deck small,
-  .online-setup .gold-button {
+  .setup-deck small {
     font-size: 14px;
   }
 
@@ -298,6 +297,29 @@ html[data-phone="true"] {
   .dk-row > .dk-name {
     align-self: stretch;
   }
+  /* The builder has its own way back: without the header its cards get the whole height. */
+  .lobby:has(.builder-page) > .lobby-header {
+    display: none;
+  }
+  .deck-workshop.builder-page {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    padding: 8px 6px;
+  }
+  .builder-page :is(.builder-collection, .builder-deck) {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .builder-page .builder-collection-gallery {
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+    gap: 8px 14px;
+    padding-block: 6px;
+  }
+  .builder-page .builder-collection-bar {
+    padding-bottom: 2px;
+  }
+  .builder-page .builder-deck-footer {
+    display: none;
+  }
   .builder-deck-footer,
   .builder-deck-footer > button {
     font-size: 13px;
@@ -330,46 +352,30 @@ html[data-phone="true"] {
   .builder-dialog:has(.builder-filter-chips) .builder-chips button {
     font-size: 14px;
   }
-  .builder-filter-dialog-grid {
-    align-items: end;
-    gap: 10px 20px;
-  }
-  .builder-filter-dialog-grid > .builder-filter-sort {
-    grid-column: 1;
-  }
-  .builder-filter-dialog-grid > .builder-limit-filter {
-    min-height: var(--tap);
-  }
   .builder-dialog:has(.builder-filter-chips) {
     width: min(900px, calc(100cqw - 24px));
     max-width: none;
     padding: 16px 22px;
   }
   .builder-filter-chips {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr);
     gap: 8px 20px;
   }
   .builder-chips {
     grid-template-columns: 64px minmax(0, 1fr);
     gap: 8px;
   }
+  .builder-chips.faction-chips button {
+    height: auto;
+    padding: 7px 2px 6px;
+    font-size: 13px;
+  }
   .builder-chips:nth-child(-n + 2) {
     grid-column: 1 / -1;
   }
   .builder-chips button {
     height: var(--tap-sm);
-    padding: 0 12px;
-  }
-  .collection-card-detail {
-    padding: 18px 22px;
-  }
-  .collection-card-detail .card-detail {
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 24px;
-  }
-  .collection-card-detail > button:first-of-type {
-    min-width: var(--tap);
-    min-height: var(--tap);
+    padding: 0 11px;
   }
   .card-style-controls {
     margin-block: 12px;
@@ -513,9 +519,11 @@ html[data-phone="true"] {
   .settings-page .collection-heading h1 {
     font-size: 28px;
   }
+  .settings-sheet {
+    padding: 2px 22px;
+  }
   .settings-group {
-    padding: 12px 20px;
-    margin-bottom: 10px;
+    padding: 12px 0;
   }
   .settings-group h2 {
     margin-bottom: 2px;
@@ -526,7 +534,7 @@ html[data-phone="true"] {
     font-size: 14px;
     line-height: 1.45;
   }
-  .settings-group :is(select, .outline-button) {
+  .settings-group :is(.segments button, .outline-button) {
     min-height: var(--tap);
     font-size: 15px;
   }
@@ -595,13 +603,103 @@ html[data-phone="true"] {
   .draft-pane .builder-deck-footer > span:first-child {
     display: none;
   }
+  /* The pack takes the whole height; the picks lie as a pile above the words, a tap opens the list. */
+  .faction-choice {
+    gap: 8px;
+  }
+  .faction-choice .setup-deck-text b {
+    font-size: 17px;
+    white-space: normal;
+  }
+  .faction-choice .setup-deck-text small {
+    font-size: 12px;
+  }
+  .draft-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .draft-picker > .draft-pane {
+    display: none;
+  }
+  .draft-picker .builder-collection {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 350px;
+    grid-template-areas: "table bar" "table read";
+    gap: 6px 20px;
+    padding: 8px 14px;
+  }
+  .draft-picker .builder-collection-bar {
+    padding-left: 20px;
+  }
+  .draft-picker .builder-collection-bar > .builder-icon-button {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    z-index: 1;
+  }
   .draft-gallery-grid {
-    --card: min(190px, calc((100cqh - 20px) / 2 / 1.42), calc((100cqw - 32px) / 3));
-    justify-content: center;
-    align-content: center;
-    gap: 12px 16px;
-    max-width: calc(3 * var(--card) + 40px);
-    margin-inline: auto;
+    --gap: 14px;
+  }
+  .draft-read {
+    gap: 9px;
+    padding-left: 20px;
+  }
+  .draft-read-words.card-words h2 {
+    font-size: 30px;
+  }
+  .draft-read-words .card-lore {
+    display: none;
+  }
+  .draft-pile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: none;
+    min-height: var(--tap-lg);
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    font-size: 15px;
+    text-align: left;
+  }
+  .draft-pile b {
+    font: 600 26px/1 var(--serif);
+    font-variant-numeric: lining-nums;
+    color: var(--gilt-pale);
+  }
+  .draft-pile-cards {
+    position: relative;
+    width: 74px;
+    height: 58px;
+  }
+  .draft-pile-cards i {
+    position: absolute;
+    left: 14px;
+    top: 3px;
+    width: 37px;
+    height: 52px;
+    border: 1px solid rgb(var(--edge-rgb) / 0.5);
+    border-radius: 3px;
+    background: rgb(var(--shade-rgb) / 0.6) center / cover;
+    box-shadow: 0 3px 8px rgb(var(--scene-black-rgb) / 0.7);
+    transform-origin: 50% 120%;
+  }
+  .draft-pile-cards i:first-child:not(:last-child) {
+    transform: rotate(-12deg);
+  }
+  .draft-pile-cards i:nth-child(3) {
+    transform: rotate(12deg);
+  }
+  .draft-picks-dialog {
+    width: min(560px, 100%);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .draft-picks-dialog .draft-pane {
+    flex: 1;
+    padding: 0;
+    border: 0;
+    background: none;
   }
 
   /* ── Adventure ── */

@@ -3,7 +3,7 @@ import type { CardDefinition } from "@realms/contracts";
 import { ArtCard, cardClassification } from "@realms/ui/CardPresentation";
 import { localizedCard, t as msg, useLanguage } from "@realms/ui/i18n";
 import { rectOf, type StageRect } from "@realms/ui/stage";
-import { Edges, Gloss, useLean } from "./CardSlab";
+import { Edges, Gloss, useLean } from "../../../components/SolidCard";
 
 const RISE = 780,
   RETURN = 420;

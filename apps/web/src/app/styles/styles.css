@@ -3428,62 +3428,6 @@ select option {
   display: block;
   margin-top: 7px;
 }
-.collection-modal {
-  z-index: var(--z-sheet);
-}
-.collection-card-detail {
-  position: relative;
-  width: 620px;
-  max-width: 100%;
-  max-height: calc(var(--app-h) - 36px);
-  overflow: auto;
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: 27px;
-  padding: 32px;
-  background: linear-gradient(135deg, #2f2e2b, #1f1d1a);
-  border: 1px solid #d8c79680;
-  border-radius: 6px;
-  box-shadow: 0 20px 80px #0008;
-}
-.collection-card-detail .art-card {
-  width: 190px;
-  height: 267px;
-  align-self: center;
-}
-.collection-card-detail h2 {
-  font-size: 32px;
-  line-height: 1.05;
-  margin: 14px 0;
-}
-.collection-card-detail > div > p {
-  font-size: 12px;
-  line-height: 1.8;
-  color: #d0ceca;
-  margin: 16px 0;
-}
-.collection-card-detail .fact-stats {
-  font-size: 10px;
-}
-.collection-card-detail .fact-energy {
-  font-size: 9px;
-}
-.collection-card-detail .detail-timing {
-  font-size: 10px;
-}
-.collection-card-detail .gold-button {
-  margin-top: 15px;
-  font-size: 11px;
-}
-.collection-close {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-}
 .game-navigation button > span {
   display: inline !important;
 }
@@ -3693,18 +3637,6 @@ select option {
   .deck-cards-panel {
     top: 12px;
   }
-  .collection-card-detail {
-    grid-template-columns: 150px minmax(0, 1fr);
-    gap: 20px;
-    padding: 28px 22px;
-  }
-  .collection-card-detail .art-card {
-    width: 150px;
-    height: 211px;
-  }
-  .collection-card-detail h2 {
-    font-size: 27px;
-  }
   .topbar .game-navigation {
     gap: 10px;
   }
@@ -3828,23 +3760,6 @@ select option {
   .builder-toolbar .outline-button {
     padding: 10px;
     font-size: 10px;
-  }
-  .collection-card-detail {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    padding: 30px 24px 24px;
-  }
-  .collection-card-detail .art-card {
-    width: 155px;
-    height: 218px;
-    align-self: center;
-  }
-  .collection-card-detail h2 {
-    font-size: 31px;
-  }
-  .collection-card-detail .eyebrow {
-    font-size: 8px;
   }
   .topbar .game-navigation {
     gap: 9px;

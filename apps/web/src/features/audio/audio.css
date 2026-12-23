@@ -140,16 +140,16 @@
 }
 .settings-audio-controls {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-  align-items: flex-end;
+  flex-direction: row-reverse;
+  gap: 22px;
+  align-items: center;
   min-width: 180px;
 }
-.settings-volume {
+.settings-audio-controls .settings-volume {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 190px;
+  width: 230px;
 }
 .settings-volume input {
   min-width: 0;
@@ -162,9 +162,10 @@
   cursor: pointer;
 }
 .settings-volume output {
-  min-width: 35px;
-  color: #dbce9f;
-  font-size: 11px;
+  min-width: 42px;
+  color: var(--gilt-pale);
+  font-size: 14px;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .settings-volume input:disabled {

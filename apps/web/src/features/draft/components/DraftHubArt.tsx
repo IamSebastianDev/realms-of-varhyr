@@ -7,7 +7,7 @@ import type { DraftPreset } from "@realms/draft";
 import { packLines } from "../../boosters/components/BoosterOpening";
 import { CrownIcon } from "../../../components/Crowns";
 import { cardArtUrl } from "../../../lib/cardArtUrl";
-import { factionArt, factionColor, factionName } from "../lib/factionTools";
+import { draftPack, factionArt, factionName } from "../lib/factionTools";
 
 /** The same artwork as the faction's stripe in the blade: its best card, full bleed, shaded for reading. */
 export function DraftBackdrop({ faction }: { faction: string }) {
@@ -55,18 +55,15 @@ export function DraftPacks({
   const sides = [
     {
       key: "first",
-      pack: proceduralPack("draft-first", factionName(faction), factionColor(faction), faction),
+      pack: draftPack("draft-first", faction),
       icon: faction,
       name: factionName(faction),
     },
     {
       key: "second",
-      pack: proceduralPack(
-        "draft-second",
-        other ? factionName(other) : "?",
-        other ? factionColor(other) : "#8d8574",
-        other,
-      ),
+      pack: other
+        ? draftPack("draft-second", other)
+        : proceduralPack("draft-second", "?", "#8d8574", null),
       icon: other,
       name: other ? factionName(other) : msg("Second faction"),
     },

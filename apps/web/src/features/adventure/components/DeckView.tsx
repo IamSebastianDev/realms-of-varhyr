@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import type { RunState } from "@realms/adventure";
 import { ArtCard, CardHoverButton } from "@realms/ui/CardPresentation";
 import { t as msg, useLanguage } from "@realms/ui/i18n";
-import { cardCost } from "../../decks/lib/deckTools";
+import { cardCost, deckRowLook } from "../../decks/lib/deckTools";
 import { adventureContent } from "../stores/adventureStore";
 
 export function DeckView({
@@ -99,7 +99,11 @@ export function DeckList({ run }: { run: RunState }) {
             </h3>
             <ul>
               {rows.map(({ card, count }) => (
-                <li key={card.id} className={`dk-row ${card.legendary ? "is-legendary" : ""}`}>
+                <li
+                  key={card.id}
+                  {...deckRowLook(card, count)}
+                  className={`dk-row ${card.legendary ? "is-legendary" : ""}`}
+                >
                   <span
                     className="dk-art"
                     aria-hidden

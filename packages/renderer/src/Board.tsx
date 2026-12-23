@@ -294,6 +294,7 @@ function BattlefieldFoil({
           uPointer: { value: new THREE.Vector2(0.5, 0.5) },
           uStrength: { value: 0.85 },
           uFinish: { value: 0 },
+          uHeld: { value: 0 },
         },
         transparent: true,
         depthWrite: false,

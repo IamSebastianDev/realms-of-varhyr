@@ -5,7 +5,7 @@ import { t as msg, useLanguage } from "@realms/ui/i18n";
 import { registry } from "@realms/content";
 import type { CardDefinition } from "@realms/contracts";
 import { CardHoverButton } from "@realms/ui/CardPresentation";
-import { cardCost, compareCards, summarizeDeck } from "../../decks/lib/deckTools";
+import { cardCost, compareCards, deckRowLook, summarizeDeck } from "../../decks/lib/deckTools";
 
 const groups = [
   { type: "creature", name: "Creatures" },
@@ -20,6 +20,7 @@ const countOf = (cards: string[], id: string) => cards.filter((card) => card ===
  */
 export function DraftPane({
   head,
+  actions,
   cards,
   target,
   unit,
@@ -31,6 +32,8 @@ export function DraftPane({
   drop,
 }: {
   head?: ReactNode;
+  /** Buttons beside the progress line. */
+  actions?: ReactNode;
   cards: string[];
   target: number;
   unit: string;
@@ -70,14 +73,17 @@ export function DraftPane({
       onDrop={drop?.onDrop}
     >
       {head && <div className="dk-head">{head}</div>}
-      <div className={`dk-progress ${valid ? "valid" : "incomplete"}`} title={problem}>
-        <span>
-          {valid && <Check size={13} />}
-          <b>{summary.total}</b> / {target} {unit}
-        </span>
-        <i aria-hidden>
-          <u style={{ width: `${Math.min(100, (summary.total / target) * 100)}%` }} />
-        </i>
+      <div className="dk-bar">
+        <div className={`dk-progress ${valid ? "valid" : "incomplete"}`} title={problem}>
+          <span>
+            {valid && <Check size={13} />}
+            <b>{summary.total}</b> / {target} {unit}
+          </span>
+          <i aria-hidden>
+            <u style={{ width: `${Math.min(100, (summary.total / target) * 100)}%` }} />
+          </i>
+        </div>
+        {actions}
       </div>
       <div className="builder-deck-grid" tabIndex={0} aria-label={msg("Cards in deck")}>
         {!rows.length ? (
@@ -100,6 +106,7 @@ export function DraftPane({
                     return (
                       <li
                         key={card.id}
+                        {...deckRowLook(card, count)}
                         className={`dk-row ${card.legendary ? "is-legendary" : ""}`}
                         draggable={!!edit}
                         onDragStart={(event) =>

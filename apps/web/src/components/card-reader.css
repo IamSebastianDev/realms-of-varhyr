@@ -1,0 +1,393 @@
+/* The card reader: one card in the hand, its words beside it, on a dark stage lit by its own picture. */
+.reader {
+  --safe-pad-l: max(28px, var(--safe-l));
+  --safe-pad-r: max(28px, var(--safe-r));
+  --card-w: min(29cqw, 470px, calc((var(--full-h) - 120px) * 512 / 720));
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(30px, 5cqw, 96px);
+  padding: max(16px, var(--safe-t)) max(8cqw, calc(var(--safe-r) + 76px)) max(16px, var(--safe-b))
+    max(7cqw, calc(var(--safe-l) + 70px));
+  overflow: hidden;
+  background: rgb(var(--shade-rgb));
+  animation: reader-in 0.26s ease-out;
+}
+@keyframes reader-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The picture itself, far out of focus, is the light in the room. */
+.reader-world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: reader-in 0.5s ease-out;
+}
+.reader-world img {
+  position: absolute;
+  left: -12%;
+  top: -25%;
+  width: 90%;
+  height: 150%;
+  object-fit: cover;
+  opacity: 0.85;
+  filter: blur(46px) saturate(1.15);
+}
+.reader-world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      48% 62% at 28% 48%,
+      color-mix(in srgb, var(--glow) 20%, transparent),
+      transparent 74%
+    ),
+    radial-gradient(80% 110% at 28% 46%, transparent 24%, rgb(var(--shade-rgb) / 0.8) 82%),
+    linear-gradient(
+      90deg,
+      rgb(var(--shade-rgb) / 0.3) 10%,
+      rgb(var(--shade-rgb) / 0.42) 34%,
+      rgb(var(--shade-rgb) / 0.86) 62%
+    );
+}
+
+.reader-figure {
+  position: relative;
+  justify-self: end;
+}
+.reader-card {
+  position: relative;
+  width: var(--card-w);
+  aspect-ratio: 512 / 720;
+  /* Only what leans is in depth; the shadow stays flat behind it, or the card would dip into it. */
+  perspective: 1500px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.reader-card .card-ground {
+  inset: 2% -14% -14%;
+  border-radius: 0;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--scene-black-rgb) / 0.9) 45%,
+    rgb(var(--scene-black-rgb) / 0.5) 74%,
+    transparent
+  );
+  box-shadow: none;
+  transform: none;
+}
+.reader-card .card-edge {
+  --deep: 8px;
+}
+.reader-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  /* Even at both ends: half of the time is half of the way. */
+  transition: transform 0.62s cubic-bezier(0.45, 0, 0.55, 1);
+}
+.reader-card[data-turned="true"] .reader-turn {
+  transform: rotateY(180deg);
+}
+.reader-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  transform: translateZ(4px);
+}
+.reader-face.back {
+  transform: rotateY(180deg) translateZ(4px);
+}
+.reader-card[data-face="front"] .back,
+.reader-card[data-face="back"] .front {
+  opacity: 0.001;
+}
+.reader-face > .art-card,
+.reader-face > .card-back-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.reader-face .card-gloss {
+  border-radius: 6px;
+}
+/* The layers of the picture shift as the card leans: the art lies behind, the name and the coins stand in front. */
+.reader-face :is(.card-art > img, .card-art > video, .card-art > .holographic-foil) {
+  scale: 1.07;
+  translate: var(--card-art-x) var(--card-art-y);
+  transition: none;
+}
+.reader-face .art-card {
+  --card-art-x: inherit;
+  --card-art-y: inherit;
+  --card-box-x: inherit;
+  --card-box-y: inherit;
+  --card-cost-x: inherit;
+  --card-cost-y: inherit;
+}
+.reader-face .art-card > .card-box {
+  translate: var(--card-box-x) var(--card-box-y);
+  transition: none;
+}
+.reader-face .art-card > .card-cost,
+.reader-face .art-card:hover > .card-cost {
+  translate: var(--card-cost-x) var(--card-cost-y);
+  scale: 1;
+}
+
+/* The words stand on the dark itself, without a panel. `.card-words` is their type, also used where a draft reads a card. */
+.reader-words {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  max-width: 660px;
+  animation: reader-words 0.42s 0.06s ease-out both;
+}
+@keyframes reader-words {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+.reader-words .card-detail-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.card-words .eyebrow {
+  font: 600 14px/1.3 var(--serif);
+  letter-spacing: 0.4px;
+  text-transform: none;
+  color: color-mix(in srgb, var(--glow) 72%, var(--ivory));
+}
+.card-words h2 {
+  margin: 8px 0 10px;
+  font: 500 clamp(36px, 3.6cqw, 60px)/1 var(--serif);
+  color: var(--gilt-white);
+  text-shadow: 0 3px 16px var(--black);
+  text-wrap: balance;
+}
+.card-words .card-detail-set {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.card-words .card-detail-set small {
+  font-size: 11px;
+}
+.card-words .card-detail-body .cost-bundle {
+  margin-top: 8px;
+  font-size: 19px;
+}
+.card-words .card-detail-body .card-lore {
+  margin: 14px 0 0;
+  max-width: 46ch;
+  font-size: clamp(18px, 1.5cqw, 23px);
+  line-height: 1.38;
+  color: var(--ink-3);
+}
+/* Attack, defense and energy in one line: the card says it already, this is for reading it aloud. */
+.card-words .card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(var(--edge-rgb) / 0.16);
+}
+.card-words .card-facts > :is(.ability-facts, .holding-rules, .no-energy-output) {
+  flex: 1 0 100%;
+  margin: 0;
+}
+.card-words .fact-stats {
+  gap: 10px 22px;
+  font-size: 14px;
+}
+.card-words .fact-stats b {
+  font: 600 22px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+/* The line above the name says it already. */
+.card-words .legendary-mark {
+  display: none;
+}
+.card-words .fact-stats svg {
+  width: 17px;
+  height: 17px;
+  color: var(--gilt);
+}
+.card-words .fact-energy {
+  gap: 9px;
+  margin: 0;
+  font-size: 14px;
+}
+.card-words .fact-energy > span:first-child {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  color: var(--ink-3);
+}
+.card-words .ability-facts {
+  gap: 10px;
+}
+.card-words .ability-fact {
+  padding: 2px 0 2px 16px;
+  border: 0;
+  border-left: 2px solid color-mix(in srgb, var(--glow) 65%, transparent);
+  border-radius: 0;
+  background: none;
+}
+.card-words .ability-fact dt {
+  margin: 0 0 2px;
+  font: 600 19px/1.25 var(--serif);
+  color: var(--gilt-bright);
+}
+.card-words .ability-fact dd {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ivory);
+}
+.card-words .detail-timing {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.reader-actions {
+  flex: none;
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(var(--edge-rgb) / 0.16);
+}
+
+.reader-close,
+.reader-steps button {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: max(48px, var(--tap));
+  height: max(48px, var(--tap));
+  padding: 0;
+  border: 1px solid rgb(var(--edge-rgb) / 0.28);
+  border-radius: 50%;
+  background: rgb(var(--shade-rgb) / 0.62);
+  color: var(--gilt-pale);
+  cursor: pointer;
+  transition:
+    border-color 0.18s,
+    background 0.18s;
+}
+.reader-close:hover,
+.reader-steps button:not(:disabled):hover {
+  border-color: var(--gilt);
+  background: rgb(var(--bronze-rgb) / 0.2);
+}
+.reader-close {
+  top: max(18px, var(--safe-t));
+  right: var(--safe-pad-r);
+}
+.reader-steps button {
+  top: 50%;
+  margin-top: calc(max(48px, var(--tap)) / -2);
+}
+.reader-steps button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.reader-steps button:first-child {
+  left: calc(var(--safe-pad-l) - 10px);
+}
+.reader-steps button:last-child {
+  right: var(--safe-pad-r);
+}
+
+@container stage (max-height: 620px) {
+  .reader {
+    --card-w: min(30cqw, calc((var(--full-h) - 56px) * 512 / 720));
+    gap: 34px;
+    padding-inline: calc(var(--safe-pad-l) + 48px) calc(var(--safe-pad-r) + 54px);
+  }
+  .card-words h2 {
+    margin: 3px 0 4px;
+    font-size: 34px;
+  }
+  .card-words .card-detail-body .card-lore {
+    margin-top: 8px;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .card-words .card-facts {
+    margin-top: 11px;
+    padding-top: 11px;
+  }
+  .card-words .ability-fact dd {
+    line-height: 1.4;
+  }
+  .reader-words
+    :is(.card-detail-set, .detail-timing, .fact-energy > span:first-child, .card-style-controls p),
+  .reader-words .card-purchase > * {
+    font-size: 14px;
+  }
+  .reader-actions {
+    gap: 10px;
+    margin-top: 11px;
+    padding-top: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader,
+  .reader-world,
+  .reader-words {
+    animation: none;
+  }
+  .reader-turn {
+    transition: none;
+  }
+}
+
+/* Below the words: the styles of the card and the copies one owns. */
+.reader-copies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.reader-copies .card-purchase {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.reader-copies .card-purchase > * {
+  font-size: 13px;
+}
+.reader-copies .card-purchase-status {
+  min-height: 0;
+}
+.reader-copies .card-purchase-status:empty {
+  display: none;
+}
+.reader-copies .gold-button {
+  min-height: max(40px, var(--tap-sm));
+  margin: 0;
+  padding-block: 0;
+}

@@ -82,7 +82,8 @@ export function useLobbyCollection(c: ReturnType<typeof useLobbyNavigation>) {
     if (!inspected) return;
     const origin = focusOrigin.current;
     return () => origin?.focus();
-  }, [inspected]);
+    // Only when the reader closes, not on the way from one card to the next.
+  }, [!!inspected]); // eslint-disable-line react-hooks/exhaustive-deps
   function trapDetailFocus(event: React.KeyboardEvent) {
     if (event.key !== msg("Tab")) return;
     const buttons = Array.from(

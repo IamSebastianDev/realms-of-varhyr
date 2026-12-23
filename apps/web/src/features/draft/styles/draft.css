@@ -10,13 +10,21 @@
   cursor: not-allowed;
 }
 .faction-choice {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  gap: 10px;
-  align-content: start;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
 }
 .faction-choice .draft-stripe {
-  min-height: 112px;
+  min-height: 0;
+}
+.faction-choice .setup-deck-text b {
+  font-size: 22px;
+}
+.faction-choice .setup-deck-text small {
+  font-size: 14px;
+  line-height: 1.3;
 }
 
 .draft-page {
@@ -597,32 +605,192 @@
     ),
     linear-gradient(180deg, rgb(var(--shade-rgb) / 0.7), rgb(var(--shade-rgb) / 0) 30%), #0a090640;
 }
+.draft-picker {
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 20cqw, 350px);
+}
+/* Picking: the pack lies in the middle as large as it can, the chosen card is read beside it. */
+.draft-picker .builder-collection {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(260px, 18.5cqw, 330px);
+  grid-template-areas: "bar bar" "table read";
+  gap: 10px 26px;
+  padding: 12px 22px 18px;
+}
+.draft-picker .builder-collection-bar {
+  grid-area: bar;
+}
 .draft-gallery {
-  flex: 1;
+  grid-area: table;
   min-height: 0;
   container-type: size;
 }
 .draft-gallery-grid {
-  --card: min(250px, calc((100cqh - 26px)/2/1.42), calc((100cqw - 52px)/3));
+  --rows: 2;
+  --cols: 3;
+  --gap: clamp(12px, 1.6cqw, 24px);
+  --card: min(
+    330px,
+    calc((100cqh - 14px - (var(--rows) - 1) * var(--gap)) / var(--rows) / 1.40625),
+    calc((100cqw - 14px - (var(--cols) - 1) * var(--gap)) / var(--cols))
+  );
   height: 100%;
   display: flex;
   flex-flow: row wrap;
-  align-content: flex-start;
-  justify-content: flex-start;
-  gap: 22px 20px;
-  padding: 4px 2px;
+  place-content: center;
+  gap: var(--gap);
+  max-width: calc(var(--cols) * var(--card) + var(--cols) * var(--gap));
+  margin-inline: auto;
 }
-.draft-gallery-grid > .builder-card-tile {
+.draft-gallery-grid:is([data-count="1"], [data-count="2"], [data-count="3"]) {
+  --rows: 1;
+}
+.draft-gallery-grid[data-count="4"] {
+  --cols: 2;
+}
+.draft-gallery-grid > .builder-card-tile,
+.draft-flight > .builder-card-tile {
   flex: 0 0 var(--card);
+  position: relative;
 }
-.draft-rail {
-  align-items: center;
-  font-size: 12px;
+/* The chosen card rises out of the row and the others step back. */
+.draft-picker .builder-card-tile .art-card {
+  transition:
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1),
+    filter 0.24s,
+    box-shadow 0.24s;
 }
-.draft-rail .builder-save {
-  font-size: 12px;
-  height: 34px;
-  padding: 6px 14px;
+.draft-gallery-grid[data-chosen] > .builder-card-tile:not(.chosen) .art-card {
+  filter: brightness(0.62) saturate(0.85);
+}
+.draft-picker .builder-card-tile.chosen .art-card.art-card {
+  transform: translateY(-6px) scale(1.035);
+  border-color: var(--gilt-bright);
+  box-shadow:
+    0 0 0 2px var(--gilt-bright),
+    0 0 34px rgb(var(--gilt-rgb) / 0.4),
+    0 22px 30px rgb(var(--scene-black-rgb) / 0.7);
+}
+/* A pack handed over by a neighbour slides in; a pack just opened lies face down and turns over. */
+.draft-gallery-grid[data-arrival="passed"] > .builder-card-tile {
+  animation: pass-in 0.4s calc(0.1s + var(--i) * 0.045s) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes pass-in {
+  from {
+    opacity: 0;
+    transform: translate(-150px, 12px) rotate(-5deg);
+  }
+}
+.tile-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 4px;
+  pointer-events: none;
+  display: none;
+}
+.draft-gallery-grid[data-arrival="waiting"] > .builder-card-tile {
+  visibility: hidden;
+}
+.draft-gallery-grid[data-arrival="dealt"] .tile-cover {
+  display: block;
+  animation: cover-away 0.22s calc(0.12s + var(--i) * 0.08s) ease-in both;
+}
+.draft-gallery-grid[data-arrival="dealt"] .art-card.art-card {
+  animation: face-up 0.32s calc(0.34s + var(--i) * 0.08s) cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+@keyframes cover-away {
+  from {
+    transform: perspective(900px);
+  }
+  to {
+    transform: perspective(900px) translateY(-8px) rotateY(90deg);
+    visibility: hidden;
+  }
+}
+@keyframes face-up {
+  from {
+    transform: perspective(900px) translateY(-8px) rotateY(-90deg);
+  }
+  to {
+    transform: perspective(900px);
+  }
+}
+.draft-flight {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-fx);
+  overflow: hidden;
+  pointer-events: none;
+}
+.draft-deal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-actions);
+  cursor: pointer;
+}
+.draft-deal canvas {
+  display: block;
+}
+/* While the pack is open, the table around it lies in the dark. */
+.draft-deal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60% 80% at 50% 50%,
+    rgb(var(--shade-rgb) / 0.35),
+    rgb(var(--shade-rgb) / 0.75)
+  );
+  animation: altar-in 0.4s both;
+}
+
+/* The card one thinks about, in words, and the button that takes it. */
+.draft-read {
+  grid-area: read;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding-left: 26px;
+  border-left: 1px solid rgb(var(--edge-rgb) / 0.14);
+}
+.draft-read-words {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  animation: read-in 0.26s ease-out;
+}
+@keyframes read-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+.draft-read-words.card-words h2 {
+  margin: 4px 0 8px;
+  font-size: 34px;
+}
+.draft-read-words > p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.draft-read-words.card-words .card-detail-body .card-lore {
+  font-size: 17px;
+}
+.draft-read-words .card-detail-set {
+  display: none;
+}
+.draft-take {
+  flex: none;
+  width: 100%;
+  min-height: max(52px, var(--tap-lg));
+  margin: 0;
+  justify-content: center;
+}
+.draft-pile {
+  display: none;
 }
 .draft-workshop .builder-card-tile {
   cursor: grab;
@@ -649,7 +817,7 @@
 }
 .draft-pool-count {
   position: absolute;
-  right: 6px;
+  left: 6px;
   top: 6px;
   z-index: 2;
   padding: 2px 8px;
@@ -803,14 +971,6 @@
     min-height: var(--app-h);
     overflow: visible;
     padding: 8px;
-  }
-  .draft-gallery {
-    container-type: normal;
-  }
-  .draft-gallery-grid {
-    height: auto;
-    --card: calc((100% - 20px)/3);
-    gap: 10px;
   }
   .draft-pane {
     max-height: 360px;

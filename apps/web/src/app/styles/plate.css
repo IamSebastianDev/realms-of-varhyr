@@ -171,22 +171,15 @@
 }
 :is(
   .peek-toggle,
-  .profile-tabs button,
-  .store-tabs button,
   .collection-tabs button,
   .collection-wallet-pill,
-  .collection-close,
-  .setup-close,
   .energy-arc-close,
   .store-arrow,
   .ob-arrow,
   .goal-claim,
   .board-key-row button,
   .match-corner button,
-  .builder-dialog-close,
   .preview-close,
-  .booster-close,
-  .adv-x,
   .coach-skip
 ) {
   border: 1px solid;
@@ -197,86 +190,42 @@
   color: #e8dcb8;
 }
 :is(
-    .peek-toggle,
-    .profile-tabs button,
-    .store-tabs button,
-    .collection-tabs button,
-    .collection-wallet-pill,
-    .collection-close,
-    .setup-close,
-    .energy-arc-close,
-    .store-arrow,
-    .ob-arrow,
-    .goal-claim,
-    .board-key-row button,
-    .match-corner button,
-    .builder-dialog-close,
-    .preview-close,
-    .booster-close,
-    .adv-x,
-    .coach-skip
-  ):hover:not(:disabled) {
-  border-color: rgb(var(--bronze-rgb) / 0.6);
-  color: var(--gilt-white);
-}
-:is(
   .peek-toggle,
-  .profile-tabs button,
-  .store-tabs button,
   .collection-tabs button,
   .collection-wallet-pill,
-  .collection-close,
-  .setup-close,
   .energy-arc-close,
   .store-arrow,
   .ob-arrow,
   .goal-claim,
   .board-key-row button,
   .match-corner button,
-  .builder-dialog-close,
   .preview-close,
-  .booster-close,
-  .adv-x,
   .coach-skip
 )[aria-selected="true"],
 :is(
   .peek-toggle,
-  .profile-tabs button,
-  .store-tabs button,
   .collection-tabs button,
   .collection-wallet-pill,
-  .collection-close,
-  .setup-close,
   .energy-arc-close,
   .store-arrow,
   .ob-arrow,
   .goal-claim,
   .board-key-row button,
   .match-corner button,
-  .builder-dialog-close,
   .preview-close,
-  .booster-close,
-  .adv-x,
   .coach-skip
 ).active,
 :is(
   .peek-toggle,
-  .profile-tabs button,
-  .store-tabs button,
   .collection-tabs button,
   .collection-wallet-pill,
-  .collection-close,
-  .setup-close,
   .energy-arc-close,
   .store-arrow,
   .ob-arrow,
   .goal-claim,
   .board-key-row button,
   .match-corner button,
-  .builder-dialog-close,
   .preview-close,
-  .booster-close,
-  .adv-x,
   .coach-skip
 ).on {
   border-color: rgb(var(--bronze-rgb) / 0.8);
@@ -285,22 +234,15 @@
 }
 :is(
     .peek-toggle,
-    .profile-tabs button,
-    .store-tabs button,
     .collection-tabs button,
     .collection-wallet-pill,
-    .collection-close,
-    .setup-close,
     .energy-arc-close,
     .store-arrow,
     .ob-arrow,
     .goal-claim,
     .board-key-row button,
     .match-corner button,
-    .builder-dialog-close,
     .preview-close,
-    .booster-close,
-    .adv-x,
     .coach-skip
   )
   svg {

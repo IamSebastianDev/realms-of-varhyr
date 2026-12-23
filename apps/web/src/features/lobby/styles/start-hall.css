@@ -54,6 +54,22 @@
     border-color 0.2s,
     box-shadow 0.2s;
 }
+/* The painting itself, drawn anew in every frame; its still picture lies behind it. */
+.living-painting {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.living-painting[data-live="true"] {
+  opacity: 1;
+}
+.living-painting canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .home-mode::before {
   content: "";
   position: absolute;
@@ -68,14 +84,19 @@
   );
   transition: opacity 0.25s;
 }
+/* A door leans towards the mouse, and what is written on it stands a little in front of it. */
 .home-mode:hover {
-  transform: translateY(-4px);
+  transform: perspective(1400px) translateY(-6px) rotateX(calc(var(--look-y, 0) * -2.6deg))
+    rotateY(calc(var(--look-x, 0) * 3.4deg));
   border-color: rgb(var(--gilt-rgb) / 0.8);
   box-shadow:
     0 20px 44px #000a,
     0 0 30px rgb(var(--gilt-rgb) / 0.19);
 }
-.home-mode > svg:first-child {
+.home-mode > :is(b, small, svg):not(.go) {
+  translate: calc(var(--look-x, 0) * -5px) calc(var(--look-y, 0) * -3px);
+}
+.home-mode > svg:nth-child(2) {
   color: var(--gilt);
   filter: drop-shadow(0 2px 8px var(--black));
 }
@@ -84,10 +105,28 @@
   text-shadow: 0 2px 18px var(--black);
 }
 .home-mode small {
-  font-size: 13px;
+  font-size: 15px;
   color: #d5d3ce;
   text-shadow: 0 1px 10px var(--black);
   max-width: 26ch;
+}
+/* On arrival the doors rise one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-mode {
+    animation: door-in 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+  .home-mode:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .home-mode:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+}
+@keyframes door-in {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translateY(34px) rotateX(7deg);
+  }
 }
 .home-mode .go {
   position: absolute;
@@ -443,4 +482,13 @@
 .home-achievement .goal-text small {
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
+}
+/* What can be claimed is claimed beside it. */
+.home-achievement > div {
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+}
+.home-achievement .goal-claim {
+  min-height: 40px;
+  padding: 0 20px;
+  font: 600 17px var(--serif);
 }

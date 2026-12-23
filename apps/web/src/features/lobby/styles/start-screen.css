@@ -343,61 +343,6 @@
   font-size: 12px;
   border-radius: 4px;
 }
-.multiplayer-page.multiplayer-compact {
-  padding: 20px 0 0;
-  margin: 0;
-  max-width: none;
-  width: 100%;
-}
-.multiplayer-compact .multiplayer-setup {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  padding: 0;
-  background: none;
-  border: 0;
-  gap: 12px;
-  margin-bottom: 22px;
-}
-.multiplayer-compact .multiplayer-choices {
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-.multiplayer-compact .multiplayer-choices > section {
-  padding: 16px;
-  background: #1b1a18a8;
-  border-color: #d8c79336;
-  box-shadow: none;
-  position: relative;
-}
-.multiplayer-compact .online-choice-icon {
-  display: none;
-}
-.multiplayer-compact .multiplayer-choices h2 {
-  font-size: 26px;
-  margin-bottom: 5px;
-}
-.multiplayer-compact .multiplayer-choices p {
-  font-size: 11px;
-  max-width: none;
-  margin-bottom: 14px;
-  line-height: 1.6;
-}
-.multiplayer-compact .multiplayer-choices .gold-button {
-  width: 100%;
-  min-height: 38px;
-}
-.multiplayer-compact .online-code-input input {
-  font-size: 20px;
-  min-height: 40px;
-}
-.multiplayer-compact .online-waiting {
-  padding: 24px 16px;
-  background: #1b1a1780;
-  box-shadow: none;
-}
-.multiplayer-compact .online-room-code {
-  font-size: 30px;
-  letter-spacing: 3px;
-}
 @keyframes setup-enter {
   from {
     transform: translateX(35px);
@@ -542,53 +487,9 @@
     padding-inline: 20px;
   }
 }
-
-.multiplayer-compact .online-join-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 10px;
-  margin-top: 12px;
-}
-.multiplayer-compact .online-join-controls .online-code-input {
-  margin: 0;
-}
-.multiplayer-compact .online-join-controls .gold-button {
-  width: auto;
-  padding: 11px;
-  font-size: 11px;
-  min-height: 40px;
-}
-.multiplayer-compact .online-join-controls .gold-button svg {
-  display: none;
-}
-.multiplayer-compact .online-code-input input {
-  font-size: 17px;
-  letter-spacing: 2px;
-}
-@container stage (max-width: 400px) {
-  .multiplayer-compact .multiplayer-setup {
-    grid-template-columns: 1fr;
-  }
-}
 @container stage (max-height: 700px) and (min-width: 701px) {
   .setup-heading h2 {
     font-size: 32px;
-  }
-  .multiplayer-page.multiplayer-compact {
-    padding-top: 14px;
-  }
-  .multiplayer-compact .multiplayer-setup {
-    margin-bottom: 14px;
-  }
-  .multiplayer-compact .multiplayer-choices > section {
-    padding: 12px;
-  }
-  .multiplayer-compact .multiplayer-choices h2 {
-    font-size: 24px;
-  }
-  .multiplayer-compact .multiplayer-choices p {
-    margin-bottom: 10px;
   }
 }
 

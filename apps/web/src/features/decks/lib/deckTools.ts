@@ -1,7 +1,7 @@
 import { energyProductionOptions } from "@realms/core/production";
 import type { CardDefinition, Registry } from "@realms/contracts";
 import { setInfo } from "@realms/content/sets";
-import { factions } from "@realms/content/factions";
+import { factionInfo, factions } from "@realms/content/factions";
 import { describeAbility } from "@realms/extensions/describeAbility";
 import { copyCount, copyLimit, deckCardAvailability, type CustomDeck } from "./decks";
 import { subtypeLabel } from "@realms/ui/i18n";
@@ -202,3 +202,13 @@ export function importDeck(raw: string, content: Registry): Pick<CustomDeck, "na
   }
   return { name: data.name.trim(), cards };
 }
+
+/** How a card lies in a list of a deck: the colour of its faction, and up to two more copies under it. */
+export const deckRowLook = (card: CardDefinition, count: number) => ({
+  "data-card": card.id,
+  "data-copies": Math.min(count, 3),
+  style: {
+    ["--tint" as string]:
+      factionInfo[card.factions.find((faction) => faction !== "neutral") ?? ""]?.color,
+  },
+});

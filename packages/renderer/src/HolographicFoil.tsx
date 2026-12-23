@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { finishIndex, type CardFinish } from "./cardFinishes";
 import "./foil.css";
 import { holographicFragmentShader } from "./holographicShader";
@@ -17,15 +17,18 @@ export function HolographicFoil({
   reduced = false,
   dimmed = false,
   finish = "foil",
+  held,
 }: {
   playing?: boolean;
   reduced?: boolean;
   dimmed?: boolean;
   finish?: CardFinish;
+  /** The card is held up close and leans: -1 to 1 each way. The light on it follows the lean instead of the pointer. */
+  held?: RefObject<{ x: number; y: number }>;
 }) {
   const hostRef = useRef<HTMLSpanElement>(null);
-  const playback = useRef({ playing, reduced, dimmed, finish });
-  playback.current = { playing, reduced, dimmed, finish };
+  const playback = useRef({ playing, reduced, dimmed, finish, held });
+  playback.current = { playing, reduced, dimmed, finish, held };
   const repaint = useRef<(() => void) | null>(null);
   useEffect(() => repaint.current?.(), [playing, reduced, dimmed, finish]);
 
@@ -86,6 +89,7 @@ export function HolographicFoil({
     const timeUniform = gl.getUniformLocation(program, "uTime");
     const pointerUniform = gl.getUniformLocation(program, "uPointer");
     const finishUniform = gl.getUniformLocation(program, "uFinish");
+    const heldUniform = gl.getUniformLocation(program, "uHeld");
     const strengthUniform = gl.getUniformLocation(program, "uStrength");
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -109,7 +113,14 @@ export function HolographicFoil({
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(timeUniform, still || preference.matches ? 0 : elapsed);
-      const light = still || preference.matches ? [0.5, 0.5] : pointer;
+      const lean = playback.current.held?.current,
+        light =
+          still || preference.matches
+            ? [0.5, 0.5]
+            : lean
+              ? [0.5 + lean.x / 2, 0.5 + lean.y / 2]
+              : pointer;
+      gl.uniform1f(heldUniform, lean ? 1 : 0);
       gl.uniform2f(pointerUniform, light[0], light[1]);
       gl.uniform1f(strengthUniform, dim ? 0.3 : 0.85);
       gl.uniform1f(finishUniform, finishIndex(playback.current.finish));

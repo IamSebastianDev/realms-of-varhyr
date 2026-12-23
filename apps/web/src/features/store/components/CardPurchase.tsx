@@ -38,32 +38,26 @@ export function CardPurchase({
       <div className="card-purchase-buy">
         {isAdventureExclusive(card) ? (
           <span>{msg("Earn this card in an adventure.")}</span>
-        ) : (
+        ) : full ? null : (
           <>
             <button
               className="gold-button"
-              disabled={full || short}
+              disabled={short}
               aria-label={msg("Buy a copy of {v0} for {v1} crowns", { v0: card.name, v1: price })}
               title={
-                full
-                  ? msg("All {v0} copies owned", { v0: limit })
-                  : short
-                    ? msg("Not enough crowns. A copy costs {v0}.", { v0: price })
-                    : undefined
+                short ? msg("Not enough crowns. A copy costs {v0}.", { v0: price }) : undefined
               }
               onClick={() => {
                 buy();
                 setBought(true);
               }}
             >
-              {full ? msg("All {v0} copies owned", { v0: limit }) : msg("Buy a copy")}
-              {!full && <CrownAmount amount={price} />}
+              {msg("Buy a copy")}
+              <CrownAmount amount={price} />
             </button>
-            {!full && (
-              <span className="card-purchase-wallet">
-                {msg("You have")} <CrownAmount amount={collection.crowns} />
-              </span>
-            )}
+            <span className="card-purchase-wallet">
+              {msg("You have")} <CrownAmount amount={collection.crowns} />
+            </span>
           </>
         )}
       </div>

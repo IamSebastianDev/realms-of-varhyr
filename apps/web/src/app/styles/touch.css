@@ -50,7 +50,7 @@
     font-size: 13px;
   }
   .setup-scroll select,
-  .setup-scroll input:not([type="checkbox"]):not([type="radio"]) {
+  :where(.setup-scroll) input:where(:not([type="checkbox"], [type="radio"])) {
     min-height: var(--tap-lg);
     font-size: 16px;
   }
@@ -143,11 +143,21 @@ html[data-touch-dragging] {
   overscroll-behavior: none;
 }
 
-/* Deck builder and drafts: header actions get their own row; controls are 36pt, since the deck list needs the room. */
+/* Deck builder and drafts: controls are 36pt, since the deck list needs the room. */
 @media (pointer: coarse) {
-  .dk-head {
-    flex-wrap: wrap;
+  .draft-pane .dk-head {
     gap: 6px;
+  }
+  .draft-pane .dk-bar {
+    gap: 8px;
+  }
+  .draft-pane .builder-save {
+    padding-inline: 10px;
+    white-space: nowrap;
+  }
+  .draft-pane-title {
+    line-height: 1.05;
+    white-space: normal;
   }
   .dk-head .builder-deck-name {
     min-height: var(--tap-sm);
@@ -155,10 +165,8 @@ html[data-touch-dragging] {
     font-size: 16px;
   }
   .builder-deck-actions {
-    display: flex;
-    flex: 1 0 100%;
-    justify-content: space-between;
     gap: 6px;
+    font-size: 13px;
   }
   .builder-small-button,
   .builder-icon-button,

@@ -1,5 +1,5 @@
 import { t as msg, useLanguage, localizedCard, localizedAbility } from "./i18n";
-import { useEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type RefObject } from "react";
 import { CardHoverDetail } from "./CardDetail";
 import { useSingleLineName } from "./useSingleLineName";
 import { FactionIcon, GenericEnergyIcon } from "@realms/renderer/FactionIcon";
@@ -274,10 +274,13 @@ export function ArtCard({
   reduced = false,
   detail = true,
   appearance: overrideAppearance,
+  held,
 }: {
   card: CardDefinition;
   /** Inspector previews can show an unowned treatment without equipping or unlocking it. */
   appearance?: CardAppearance;
+  /** How a card held up close leans; the light on its foil follows. */
+  held?: RefObject<{ x: number; y: number }>;
   /** Show the hover detail panel. On by default for every card; off where the caller supplies its own (hand, board) or the card is already shown in detail. */ detail?: boolean;
   animated?: boolean;
   reduced?: boolean;
@@ -388,6 +391,7 @@ export function ArtCard({
         {appearance !== "original" && (
           <HolographicFoil
             finish={appearance}
+            held={held}
             playing={animated || hovered || focused}
             reduced={reduced}
           />

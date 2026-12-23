@@ -76,55 +76,55 @@ export function DeckPane() {
           </span>
           <SlidersHorizontal size={13} aria-hidden />
         </button>
-        <div className="builder-deck-actions">
-          <button
-            className="builder-icon-button"
-            aria-label={msg("Undo deck edit")}
-            disabled={!canUndo}
-            onClick={undo}
-            title={msg("Undo the last edit")}
-          >
-            <RotateCcw size={15} />
-          </button>
-          <button
-            className="gold-button builder-save"
-            disabled={!draft.name.trim() || !!isSaved}
-            onClick={() => {
-              save();
-            }}
-          >
-            {isSaved ? msg("Saved") : msg("Save")}
-            <Check size={14} />
-          </button>
-          <button
-            className="builder-icon-button"
-            aria-label={msg("Deck actions")}
-            title={msg("Load, new, duplicate, import or export")}
-            onClick={() => openDialog("deck")}
-          >
-            <MoreHorizontal size={18} />
-          </button>
-        </div>
+        <button
+          className="builder-icon-button"
+          aria-label={msg("Deck actions")}
+          title={msg("Load, new, duplicate, import or export")}
+          onClick={() => openDialog("deck")}
+        >
+          <MoreHorizontal size={18} />
+        </button>
       </div>
-      <div
-        className={`dk-progress ${errors.length ? "incomplete" : "valid"}`}
-        title={
-          errors.length
-            ? errors.join(" ")
-            : msg("Ready to play · {v0} unique cards", { v0: summary.unique })
-        }
-      >
-        <span>
-          {!errors.length && <Check size={13} />}
-          <b>{summary.total}</b> / {deckRules.minimumCards} {msg("cards")}
-        </span>
-        <i aria-hidden>
-          <u
-            style={{
-              width: `${Math.min(100, (summary.total / deckRules.minimumCards) * 100)}%`,
-            }}
-          />
-        </i>
+      <div className="dk-bar">
+        <div
+          className={`dk-progress ${errors.length ? "incomplete" : "valid"}`}
+          title={
+            errors.length
+              ? errors.join(" ")
+              : msg("Ready to play · {v0} unique cards", { v0: summary.unique })
+          }
+        >
+          <span>
+            {!errors.length && <Check size={13} />}
+            <b>{summary.total}</b> / {deckRules.minimumCards} {msg("cards")}
+          </span>
+          <i aria-hidden>
+            <u
+              style={{
+                width: `${Math.min(100, (summary.total / deckRules.minimumCards) * 100)}%`,
+              }}
+            />
+          </i>
+        </div>
+        <button
+          className="builder-icon-button"
+          aria-label={msg("Undo deck edit")}
+          disabled={!canUndo}
+          onClick={undo}
+          title={msg("Undo the last edit")}
+        >
+          <RotateCcw size={15} />
+        </button>
+        <button
+          className="gold-button builder-save"
+          disabled={!draft.name.trim() || !!isSaved}
+          onClick={() => {
+            save();
+          }}
+        >
+          {isSaved ? msg("Saved") : msg("Save")}
+          <Check size={14} />
+        </button>
       </div>
       {(purchase.copies > 0 || purchase.adventureOnly > 0) && (
         <div className="deck-purchase" role="status">

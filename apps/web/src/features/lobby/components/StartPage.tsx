@@ -18,9 +18,12 @@ import { useAdventureRun } from "../../adventure/stores/adventureStore";
 import { useDraftInProgress } from "../../draft/stores/draftStore";
 import "../styles/start-hall.css";
 import { cardArtUrl } from "../../../lib/cardArtUrl";
+import type { Painting } from "../lib/livingPainting";
+import { LivingPainting } from "./LivingPainting";
 
 type Props = {
   inert: boolean;
+  reduced: boolean;
   collection: Collection;
   canResume: boolean;
   resumeLabel: string;
@@ -31,6 +34,10 @@ type Props = {
 };
 
 const art = (id: string) => ({ backgroundImage: `url(${cardArtUrl(id)})` });
+
+const morning: Painting = { id: "tower-of-the-first-morning", glow: [0.705, 0.075, 0.2, 0.34] },
+  market: Painting = { id: "merchant-of-tris-vale", glow: [0.33, 0.15, 0.17, 0.3] },
+  road: Painting = { id: "the-lonely-wanderer", glow: [0.9, 0.08, 0.34, 0.2] };
 
 /** A gilt medallion showing the reward; the arc around it fills as the goal progresses. */
 function Medal({
@@ -85,6 +92,7 @@ function Medal({
 /** Home: three big art cards to start playing, with daily goals and adventure progress along the bottom. */
 export function StartPage({
   inert,
+  reduced,
   collection,
   canResume,
   resumeLabel,
@@ -94,6 +102,8 @@ export function StartPage({
   newAdventure,
 }: Props) {
   useLanguage();
+  // Behind an open panel the menu is only a blur: it rests.
+  const still = inert || reduced;
   const goals = useGoals();
   const run = useAdventureRun();
   const drafting = useDraftInProgress();
@@ -104,16 +114,18 @@ export function StartPage({
         <div className="home-modes">
           <button
             className="home-mode"
-            style={art("tower-of-the-first-morning")}
+            style={art(morning.id)}
             aria-haspopup="dialog"
             onClick={play}
           >
+            <LivingPainting painting={morning} still={still} />
             <Swords size={26} />
             <b>{msg("Play a match")}</b>
             <small>{msg("Against the computer, a friend or on one device")}</small>
             <ArrowRight className="go" size={22} />
           </button>
-          <button className="home-mode" style={art("merchant-of-tris-vale")} onClick={draft}>
+          <button className="home-mode" style={art(market.id)} onClick={draft}>
+            <LivingPainting painting={market} still={still} />
             <Layers size={26} />
             <b>{msg("Faction draft")}</b>
             <small>
@@ -125,9 +137,10 @@ export function StartPage({
           </button>
           <button
             className="home-mode adventure"
-            style={art("the-lonely-wanderer")}
+            style={art(road.id)}
             onClick={canResume ? resume : newAdventure}
           >
+            <LivingPainting painting={road} still={still} />
             {canResume ? <Play size={26} /> : <Scroll size={26} />}
             <b>
               {canResume

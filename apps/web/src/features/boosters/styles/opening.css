@@ -278,9 +278,8 @@
   outline-offset: 4px;
 }
 
-/* A card is a thing: two faces, four edges, a gloss that wanders as it leans and a shadow on what lies below. */
+/* The cards on the table: two faces each; edges, gloss and shadow come from solid-card.css. */
 .card-slab,
-.card-lean,
 .booster-backdrop .booster-flip {
   position: absolute;
   inset: 0;
@@ -290,46 +289,6 @@
 }
 .booster-backdrop .booster-flip {
   transition: none;
-}
-.card-ground {
-  position: absolute;
-  inset: 5%;
-  border-radius: 8px;
-  background: rgb(var(--scene-black-rgb) / 0.72);
-  box-shadow: 0 22px 34px 8px rgb(var(--scene-black-rgb) / 0.72);
-  transform: translateZ(-30px);
-}
-.card-edge {
-  --deep: 5px;
-  position: absolute;
-  background: linear-gradient(90deg, rgb(92 74 48), rgb(222 202 160) 45%, rgb(112 90 58));
-}
-.card-edge:is(.left, .right) {
-  top: 1px;
-  bottom: 1px;
-  width: var(--deep);
-}
-.card-edge:is(.top, .bottom) {
-  left: 1px;
-  right: 1px;
-  height: var(--deep);
-  background: linear-gradient(rgb(92 74 48), rgb(222 202 160) 45%, rgb(112 90 58));
-}
-.card-edge.left {
-  left: calc(var(--deep) / -2);
-  transform: rotateY(90deg);
-}
-.card-edge.right {
-  right: calc(var(--deep) / -2);
-  transform: rotateY(90deg);
-}
-.card-edge.top {
-  top: calc(var(--deep) / -2);
-  transform: rotateX(90deg);
-}
-.card-edge.bottom {
-  bottom: calc(var(--deep) / -2);
-  transform: rotateX(90deg);
 }
 .booster-backdrop .booster-card-back,
 .booster-backdrop .booster-card-front,
@@ -363,31 +322,6 @@
   width: 100%;
   height: 100%;
 }
-.card-gloss {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  overflow: hidden;
-  border-radius: inherit;
-  box-shadow:
-    inset 0 1px 0 rgb(255 246 222 / 0.45),
-    inset 0 -1px 0 rgb(var(--scene-black-rgb) / 0.6);
-  pointer-events: none;
-}
-.card-gloss > i {
-  opacity: 0;
-  position: absolute;
-  inset: -30% -70%;
-  background: linear-gradient(
-    112deg,
-    transparent 36%,
-    rgb(255 244 218 / 0.05) 42%,
-    rgb(255 244 218 / 0.26) 49%,
-    rgb(255 244 218 / 0.1) 54%,
-    transparent 62%
-  );
-}
-
 /* Turning over: the card leaves the table, shows its edge at the top of the movement and settles again. CardSlab swaps the
    faces at that moment. */
 .booster-backdrop .booster-slot.revealed .booster-flip {

@@ -1,0 +1,295 @@
+/* One hand for everything one presses, picks or fills in, on every screen. Loaded after the older sheets it replaces;
+   screens only set size and place. The letters are the serif of the cards, drawn as large as the text face beside it. */
+:is(
+  .gold-button,
+  .outline-button,
+  .text-button,
+  .builder-small-button,
+  .setup-change,
+  .segments button,
+  .builder-chips button,
+  .profile-tabs button,
+  .store-tabs button
+) {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size-adjust: 0.46;
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.01em;
+}
+
+/* The one gilded thing on a screen is what one came to do. */
+.gold-button.gold-button:not(.start-play) {
+  border: 1px solid rgb(var(--shade-rgb) / 0.8);
+  border-radius: 5px;
+  background: linear-gradient(
+    180deg,
+    var(--gilt-pale),
+    var(--gilt) 58%,
+    color-mix(in srgb, var(--gilt) 74%, rgb(var(--shade-rgb)))
+  );
+  color: rgb(var(--shade-rgb));
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgb(var(--edge-rgb) / 0.4);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--white-rgb) / 0.45),
+    inset 0 0 0 1px rgb(var(--edge-rgb) / 0.35),
+    0 3px 10px rgb(var(--scene-black-rgb) / 0.55);
+  transition:
+    filter 0.16s,
+    transform 0.12s,
+    box-shadow 0.16s;
+}
+.gold-button.gold-button:not(.start-play) svg {
+  color: inherit;
+}
+.gold-button.gold-button:not(.start-play):hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--white-rgb) / 0.55),
+    inset 0 0 0 1px rgb(var(--edge-rgb) / 0.45),
+    0 0 26px rgb(var(--gilt-rgb) / 0.3),
+    0 3px 10px rgb(var(--scene-black-rgb) / 0.55);
+}
+.gold-button.gold-button:not(.start-play):active:not(:disabled) {
+  transform: translateY(1px);
+  filter: brightness(0.94);
+}
+/* Not yet: the same plate without its gilding, still readable. */
+.gold-button.gold-button:not(.start-play):disabled {
+  border-color: rgb(var(--edge-rgb) / 0.2);
+  background: rgb(var(--shade-rgb) / 0.6);
+  color: rgb(var(--edge-rgb) / 0.55);
+  text-shadow: none;
+  box-shadow: inset 0 2px 10px rgb(var(--shade-rgb) / 0.6);
+  opacity: 1;
+}
+
+/* Closing is the same round button in every corner. */
+.builder-dialog-close.builder-dialog-close,
+.setup-close.setup-close,
+.booster-close.booster-close,
+.adv-x.adv-x {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid rgb(var(--bronze-rgb) / 0.45);
+  border-radius: 50%;
+  background: rgb(var(--shade-rgb) / 0.78);
+  box-shadow: 0 2px 10px rgb(var(--scene-black-rgb) / 0.5);
+  color: var(--gilt-pale);
+  transition:
+    border-color 0.16s,
+    background 0.16s;
+}
+:is(.builder-dialog-close, .setup-close, .booster-close, .adv-x):hover {
+  border-color: var(--gilt);
+  background: rgb(var(--bronze-rgb) / 0.16);
+}
+
+/* Fields are cut into the plate: a dark hollow with a bronze lower lip. */
+:is(
+  input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]),
+  textarea,
+  select:not([multiple]):not([size])
+) {
+  border: 1px solid;
+  border-color: rgb(var(--shade-rgb) / 0.9) rgb(var(--edge-rgb) / 0.12)
+    rgb(var(--bronze-rgb) / 0.55);
+  border-radius: 4px;
+  background-color: rgb(var(--shade-rgb) / 0.66);
+  box-shadow: inset 0 3px 10px rgb(var(--scene-black-rgb) / 0.55);
+  color: var(--ivory);
+}
+select:not([multiple]):not([size]) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3' fill='none' stroke='tan' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      right 13px center / 12px 12px no-repeat,
+    rgb(var(--shade-rgb) / 0.66);
+}
+:is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]), textarea):focus {
+  outline: none;
+  border-color: rgb(var(--bronze-rgb) / 0.6) rgb(var(--bronze-rgb) / 0.6) var(--gilt);
+  box-shadow:
+    inset 0 3px 10px rgb(var(--scene-black-rgb) / 0.55),
+    0 0 0 3px rgb(var(--gilt-rgb) / 0.14);
+}
+::placeholder {
+  color: rgb(var(--edge-rgb) / 0.42);
+}
+
+/* Choices side by side, one of them lit. */
+.segments {
+  display: flex;
+  flex: none;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid;
+  border-color: rgb(var(--shade-rgb) / 0.9) rgb(var(--edge-rgb) / 0.12) rgb(var(--edge-rgb) / 0.2);
+  border-radius: 6px;
+  background: rgb(var(--shade-rgb) / 0.66);
+  box-shadow: inset 0 3px 10px rgb(var(--scene-black-rgb) / 0.55);
+}
+.segments button {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 4px;
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--ink-3);
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.segments button:hover {
+  color: var(--ivory);
+}
+.segments button[aria-checked="true"] {
+  background: rgb(var(--bronze-rgb) / 0.17);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--gilt-rgb) / 0.55),
+    0 0 14px rgb(var(--gilt-rgb) / 0.1);
+  color: var(--gilt-pale);
+}
+
+/* Filters: words one switches on. */
+.builder-chips button {
+  border-color: rgb(var(--edge-rgb) / 0.2);
+  background: rgb(var(--shade-rgb) / 0.55);
+  color: var(--ink-3);
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+.builder-chips button:hover {
+  border-color: rgb(var(--gilt-rgb) / 0.6);
+  color: var(--ivory);
+}
+.builder-chips button:is([aria-pressed="true"], [aria-checked="true"]) {
+  border-color: var(--tint, var(--gilt));
+  background: color-mix(in srgb, var(--tint, var(--gilt)) 20%, rgb(var(--shade-rgb)));
+  box-shadow:
+    inset 0 0 0 1px var(--tint, var(--gilt)),
+    0 0 16px color-mix(in srgb, var(--tint, var(--gilt)) 24%, transparent);
+  color: var(--gilt-white);
+}
+
+/* Tabs carry the same mark as the main navigation: a line of light under the word. */
+:is(.profile-tabs, .store-tabs) button {
+  position: relative;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-2);
+  font-size: 17px;
+  text-shadow: 0 1px 6px rgb(var(--scene-black-rgb));
+}
+:is(.profile-tabs, .store-tabs) button:hover {
+  color: var(--ivory);
+}
+:is(.profile-tabs, .store-tabs) button[aria-selected="true"] {
+  background: radial-gradient(ellipse 60% 90% at 50% 100%, rgb(var(--gilt-rgb) / 0.2), transparent);
+  color: var(--gilt-pale);
+}
+:is(.profile-tabs, .store-tabs) button::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gilt), transparent);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+:is(.profile-tabs, .store-tabs) button[aria-selected="true"]::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* A switch: a gilded bead in a groove. */
+.toggle {
+  width: 54px;
+  height: 28px;
+  padding: 3px;
+  border: 1px solid;
+  border-color: rgb(var(--shade-rgb) / 0.9) rgb(var(--edge-rgb) / 0.14) rgb(var(--edge-rgb) / 0.24);
+  border-radius: 14px;
+  background: rgb(var(--shade-rgb) / 0.72);
+  box-shadow: inset 0 3px 8px rgb(var(--scene-black-rgb) / 0.7);
+  transition: background 0.2s;
+}
+.toggle span {
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(
+    circle at 36% 28%,
+    rgb(var(--edge-rgb) / 0.75),
+    rgb(var(--edge-rgb) / 0.32) 70%
+  );
+  box-shadow: 0 2px 5px rgb(var(--scene-black-rgb) / 0.8);
+  transition:
+    transform 0.2s cubic-bezier(0.3, 0.8, 0.4, 1),
+    background 0.2s;
+}
+.toggle.on {
+  border-color: rgb(var(--shade-rgb) / 0.9) rgb(var(--gilt-rgb) / 0.35) rgb(var(--gilt-rgb) / 0.6);
+  background: rgb(var(--gilt-rgb) / 0.26);
+}
+.toggle.on span {
+  transform: translateX(26px);
+  background: radial-gradient(circle at 36% 28%, var(--gilt-white), var(--gilt) 62%);
+}
+
+/* A slider: the same bead on a bronze thread. */
+input[type="range"] {
+  --fill: 50%;
+  appearance: none;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(
+      90deg,
+      var(--gilt) var(--fill),
+      rgb(var(--edge-rgb) / 0.22) var(--fill)
+    )
+    center / 100% 3px no-repeat;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, var(--gilt-white), var(--gilt) 62%);
+  box-shadow: 0 2px 6px rgb(var(--scene-black-rgb) / 0.8);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, var(--gilt-white), var(--gilt) 62%);
+}
+
+.builder-dialog h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+.dialog-lead {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}

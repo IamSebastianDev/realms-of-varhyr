@@ -1,7 +1,7 @@
 import { type CardDefinition } from "@realms/contracts";
 import { CardHoverButton } from "@realms/ui/CardPresentation";
 import { Minus, Plus } from "lucide-react";
-import { cardCost } from "../../lib/deckTools";
+import { cardCost, deckRowLook } from "../../lib/deckTools";
 import { deckCardAvailability } from "../../lib/decks";
 import { t as msg } from "@realms/ui/i18n";
 import { registry } from "@realms/content";
@@ -29,6 +29,7 @@ export function DeckRow({
   return (
     <li
       key={`${card.id}${unowned ? ":unowned" : ""}`}
+      {...deckRowLook(card, count)}
       className={`dk-row ${card.legendary ? "is-legendary" : ""} ${unowned ? "not-owned" : ""} ${drag?.id === card.id && drag.from === "deck" ? "dragging" : ""}`}
       draggable
       onDragStart={(event) => startDrag(event, card.id, "deck")}

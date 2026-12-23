@@ -1,4 +1,4 @@
-import { Check, LockKeyhole, Sparkles } from "lucide-react";
+import { Check, LockKeyhole } from "lucide-react";
 import { useState } from "react";
 import type { CardDefinition } from "@realms/contracts";
 import type { CardAppearance } from "@realms/renderer/CardStyles";
@@ -48,54 +48,55 @@ export function CardStyleControls({
   };
   return (
     <section className="card-style-controls" aria-label={msg("Card styles")}>
-      <header>
-        <span>
-          <Sparkles size={14} />
-          {msg("Card style")}
-        </span>
-        <small>{msg(finishLabels[preview])}</small>
-      </header>
       <div className="card-style-options" role="group" aria-label={msg("Preview card style")}>
         {(["original", ...cardFinishes] as const).map((appearance) => (
           <button
             key={appearance}
             aria-pressed={preview === appearance}
+            aria-label={msg(finishLabels[appearance])}
+            title={msg(finishLabels[appearance])}
             onClick={() => {
               onPreview(appearance);
               setError("");
             }}
           >
-            <i className={`style-sample ${appearance}`} aria-hidden="true" />
-            {msg(finishLabels[appearance])}
-            {appearance !== "original" && !hasFinish(collection, card, appearance) && (
-              <LockKeyhole size={12} />
-            )}
+            <span className="style-sample" aria-hidden="true">
+              <img src={card.art} alt="" />
+              {appearance !== "original" && (
+                <i className="holographic-foil" data-finish={appearance} />
+              )}
+              {appearance !== "original" && !hasFinish(collection, card, appearance) && (
+                <LockKeyhole size={14} />
+              )}
+            </span>
           </button>
         ))}
       </div>
-      <p>{msg(finishDescriptions[preview])}</p>
+      <p>
+        <b>{msg(finishLabels[preview])}</b> {msg(finishDescriptions[preview])}
+      </p>
       <div className="card-style-action">
-        <button
-          className="outline-button"
-          onClick={update}
-          disabled={
-            preview === equipped || (!unlocked && (!ownsCard || collection.crowns < finishPrice))
-          }
-        >
-          {!unlocked ? (
-            <>
-              {msg("Unlock {v0}", { v0: msg(finishLabels[preview]) })}
-              <CrownAmount amount={finishPrice} />
-            </>
-          ) : preview === equipped ? (
-            <>
-              <Check size={14} />
-              {msg("Equipped")}
-            </>
-          ) : (
-            msg("Use this style")
-          )}
-        </button>
+        {unlocked && preview === equipped ? (
+          <span className="card-style-worn">
+            <Check size={15} />
+            {msg("Equipped")}
+          </span>
+        ) : (
+          <button
+            className="outline-button"
+            onClick={update}
+            disabled={!unlocked && (!ownsCard || collection.crowns < finishPrice)}
+          >
+            {unlocked ? (
+              msg("Use this style")
+            ) : (
+              <>
+                {msg("Unlock {v0}", { v0: msg(finishLabels[preview]) })}
+                <CrownAmount amount={finishPrice} />
+              </>
+            )}
+          </button>
+        )}
         {preview === "foil" && includesStandardFoil(card) && (
           <small>{msg("Included with legendary cards.")}</small>
         )}

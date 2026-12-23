@@ -26,6 +26,7 @@ import "./app/styles/form-controls.css";
 import "./features/onboarding/styles/onboarding.css";
 import "./app/styles/touch.css";
 import "./app/styles/plate.css";
+import "./app/styles/kit.css";
 import "./app/styles/scene-transition.css";
 import "./features/match/styles/hand-fan.css";
 import "./features/match/styles/turn-dial.css";

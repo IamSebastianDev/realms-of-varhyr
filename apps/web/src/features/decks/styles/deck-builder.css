@@ -43,17 +43,19 @@
   min-width: 0;
 }
 .builder-collection-bar h2 {
-  font-size: 21px;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 27px;
   white-space: nowrap;
   line-height: 1.1;
 }
 .builder-collection-bar h2 span {
   font:
-    500 9px "Source Serif 4",
+    500 13px "Source Serif 4",
     Georgia,
     serif;
-  color: #c9c7c1;
-  margin-left: 7px;
+  color: var(--ink-3);
+  margin-left: 10px;
 }
 .deck-workshop .collection-search {
   flex: 1;
@@ -609,9 +611,9 @@
 .builder-collection-gallery {
   container-type: normal;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(clamp(116px, 9.4cqw, 150px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 11.6cqw, 210px), 1fr));
   grid-auto-rows: max-content;
-  gap: 12px 18px;
+  gap: 14px 18px;
   align-items: start;
   align-content: start;
   overflow-y: auto;
@@ -643,21 +645,32 @@
   flex: 1;
   min-width: 0;
 }
+.dk-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.dk-bar .dk-progress {
+  flex: 1;
+}
 .dk-progress {
   flex-shrink: 0;
   display: grid;
-  gap: 6px;
-  font-size: 10px;
-  color: #ceccc6;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ink-3);
 }
 .dk-progress span {
   display: flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
 }
 .dk-progress b {
-  font-size: 13px;
-  color: var(--gilt-bright);
+  font: 600 25px/0.9 var(--serif);
+  font-variant-numeric: lining-nums;
+  color: var(--gilt-pale);
 }
 .dk-progress.incomplete span {
   color: #edcf96;
@@ -729,79 +742,102 @@
   z-index: 2;
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 9px;
   margin: 0;
-  padding: 8px 0 5px;
-  font: 600 15px/1 var(--serif);
-  color: var(--gilt-bright);
-  background: linear-gradient(#22211e 75%, #22211e00);
+  padding: 9px 0 7px;
+  font: 600 19px/1 var(--serif);
+  color: var(--gilt-pale);
+  background: linear-gradient(rgb(var(--shade-rgb) / 0.94) 72%, rgb(var(--shade-rgb) / 0));
 }
 .dk-group h3 span {
-  font:
-    500 10px "Source Serif 4",
-    Georgia,
-    serif;
-  color: #c3c0ba;
+  font: 600 15px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+  color: var(--muted);
 }
 .dk-group ul {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 6px;
   display: grid;
-  gap: 3px;
+  gap: 5px;
 }
+/* Every line is the upper edge of a real card: its painting, its cost, and the other copies lying under it. */
 .dk-row {
+  --under: rgb(var(--bronze-rgb) / 0.55);
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
+  grid-template-columns: 27px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 9px;
-  height: 34px;
-  padding: 0 5px;
-  border: 1px solid #d8cd9b30;
+  gap: 10px;
+  height: 40px;
+  padding: 0 5px 0 9px;
+  border: 1px solid rgb(var(--edge-rgb) / 0.26);
+  border-left: 3px solid var(--tint, var(--bronze));
   border-radius: 4px;
   overflow: hidden;
-  background: #1b1a18;
+  background: rgb(var(--shade-rgb) / 0.92);
+  box-shadow: 0 2px 5px rgb(var(--scene-black-rgb) / 0.5);
+  cursor: grab;
+  transition:
+    transform 0.16s,
+    border-color 0.16s;
+}
+.dk-row[data-copies="2"] {
+  margin-bottom: 3px;
+  box-shadow:
+    0 3px 0 -1px rgb(var(--shade-rgb)),
+    0 4px 0 -1px var(--under),
+    0 6px 7px rgb(var(--scene-black-rgb) / 0.5);
+}
+.dk-row[data-copies="3"] {
+  margin-bottom: 6px;
+  box-shadow:
+    0 3px 0 -1px rgb(var(--shade-rgb)),
+    0 4px 0 -1px var(--under),
+    0 6px 0 -2px rgb(var(--shade-rgb)),
+    0 7px 0 -2px var(--under),
+    0 9px 8px rgb(var(--scene-black-rgb) / 0.5);
 }
 .dk-row.is-legendary {
-  border-color: #e6c46a99;
+  border-color: rgb(var(--gilt-rgb) / 0.7);
+}
+.dk-row.is-legendary .dk-name {
+  color: var(--gilt-pale);
 }
 .dk-art {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 26%;
   z-index: -1;
   background-size: cover;
-  background-position: center 28%;
-  opacity: 0.55;
-  -webkit-mask-image: linear-gradient(90deg, transparent 12%, var(--black) 85%);
-  mask-image: linear-gradient(90deg, transparent 12%, var(--black) 85%);
-  transition: opacity 0.15s;
+  background-position: center 24%;
+  opacity: 0.85;
+  -webkit-mask-image: linear-gradient(90deg, transparent, var(--black) 62%);
+  mask-image: linear-gradient(90deg, transparent, var(--black) 62%);
+  transition: opacity 0.16s;
 }
-.dk-row:hover .dk-art {
-  opacity: 0.8;
-}
+/* The same dark coin the cards themselves carry. */
 .dk-cost {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 27px;
+  height: 27px;
+  border: 1px solid rgb(var(--bronze-rgb) / 0.9);
   border-radius: 50%;
-  background: linear-gradient(var(--gilt-bright), #bf9d57);
-  color: #1d1c19;
-  font:
-    700 11px/1 "Source Serif 4",
-    Georgia,
-    serif;
-  box-shadow: 0 1px 3px #0009;
+  background: radial-gradient(circle at 40% 30%, rgb(var(--edge-rgb) / 0.22), transparent 70%)
+    rgb(var(--shade-rgb));
+  color: var(--ivory);
+  font: 700 17px/1 var(--serif);
+  font-variant-numeric: lining-nums;
 }
 .dk-name {
   min-width: 0;
   text-align: left;
-  font-size: 12px;
-  font-weight: 600;
-  color: #f3eedb;
-  text-shadow: 0 1px 3px #000c;
+  font: 600 18px/1.1 var(--serif);
+  color: var(--ivory);
+  text-shadow:
+    0 1px 2px rgb(var(--scene-black-rgb)),
+    0 0 9px rgb(var(--scene-black-rgb) / 0.9);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -809,32 +845,51 @@
 .dk-copies {
   display: flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px;
-  border-radius: 4px;
-  background: #141310cc;
+  gap: 1px;
 }
 .dk-copies b {
-  min-width: 15px;
+  min-width: 27px;
+  padding: 3px 5px;
+  border-radius: 3px;
+  background: rgb(var(--shade-rgb) / 0.82);
   text-align: center;
-  font-size: 12px;
-  color: var(--gilt-bright);
+  font: 700 17px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+  color: var(--gilt-pale);
 }
 .dk-copies button {
-  width: 22px;
-  height: 22px;
+  width: 27px;
+  height: 27px;
   display: grid;
   place-items: center;
   border-radius: 3px;
-  color: #ead5a1;
+  background: rgb(var(--shade-rgb) / 0.7);
+  color: var(--gilt-pale);
 }
 .dk-copies button:hover:not(:disabled) {
   background: var(--gilt);
-  color: #1d1c1a;
+  color: rgb(var(--shade-rgb));
 }
 .dk-copies button:disabled {
-  opacity: 0.3;
+  color: rgb(var(--edge-rgb) / 0.3);
   cursor: default;
+}
+/* With a mouse the painting is clear until one reaches for the line. */
+@media (hover: hover) and (pointer: fine) {
+  .dk-copies button {
+    opacity: 0;
+    transition: opacity 0.14s;
+  }
+  .dk-row:hover {
+    transform: translateX(-3px);
+    border-color: rgb(var(--gilt-rgb) / 0.55);
+  }
+  .dk-row:hover .dk-art {
+    opacity: 1;
+  }
+  .dk-row:is(:hover, :focus-within) .dk-copies button {
+    opacity: 1;
+  }
 }
 .dk-curve {
   flex-shrink: 0;
@@ -900,13 +955,6 @@
     padding: 8px;
   }
 }
-.dk-art {
-  inset: 0 0 0 34%;
-  background-position: center 22%;
-  -webkit-mask-image: linear-gradient(90deg, transparent, var(--black) 55%);
-  mask-image: linear-gradient(90deg, transparent, var(--black) 55%);
-}
-
 /* Drag and drop between the collection and the deck. */
 .builder-collection-gallery .builder-card-tile:not(.unavailable) .art-card {
   cursor: grab;
@@ -914,9 +962,6 @@
 .builder-card-tile.dragging,
 .dk-row.dragging {
   opacity: 0.45;
-}
-.dk-row {
-  cursor: grab;
 }
 .builder-deck,
 .builder-collection {
@@ -1019,7 +1064,6 @@
     inset 0 0 0 1px rgb(var(--shade-rgb) / 0.33);
 }
 .deck-workshop .builder-card-tile .art-card {
-  opacity: 0.82;
   box-shadow:
     inset 0 0 0 1px #0006,
     0 1px 3px rgb(var(--shade-rgb) / 0.33);
@@ -1028,26 +1072,9 @@
     transform 0.15s,
     box-shadow 0.15s;
 }
-.deck-workshop .builder-card-tile .art-card:hover {
-  opacity: 1;
-}
+/* Every copy one owns is in the deck. */
 .deck-workshop .builder-card-tile.unavailable .art-card {
-  opacity: 0.55;
-}
-.deck-workshop .dk-row {
-  background: rgb(var(--shade-rgb) / 0.44);
-  border-color: #d8cd9b1f;
-  box-shadow: inset 0 1px 4px rgb(var(--shade-rgb) / 0.4);
-}
-.deck-workshop .dk-art {
-  opacity: 0.4;
-}
-.deck-workshop .dk-group h3 {
-  background: linear-gradient(rgb(var(--shade-rgb) / 0.8) 70%, rgb(var(--shade-rgb) / 0));
-  backdrop-filter: blur(3px);
-}
-.deck-workshop .dk-copies {
-  background: rgb(var(--shade-rgb) / 0.63);
+  filter: brightness(0.5) saturate(0.6);
 }
 .deck-workshop .deck-purchase {
   background: linear-gradient(90deg, #5c4a2855, rgb(var(--shade-rgb) / 0.5));
@@ -1070,7 +1097,7 @@
   border-radius: 4px;
   color: var(--gilt-white);
   text-align: left;
-  font: 600 16px/1.2 var(--serif);
+  font: 600 23px/1.2 var(--serif);
 }
 .dk-title span {
   flex: 1;
@@ -1139,6 +1166,29 @@
 .builder-discard:hover {
   border-color: var(--danger-text);
   color: var(--gilt-white);
+}
+/* All filters at a glance; the factions as a row of banners. */
+.builder-dialog.filter-dialog {
+  width: min(860px, 100%);
+}
+.builder-chips.faction-chips > div {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+.builder-chips.faction-chips button {
+  flex-direction: column;
+  justify-content: flex-start;
+  height: auto;
+  min-width: 0;
+  padding: 10px 2px 8px;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.05;
+  text-align: center;
+}
+.builder-chips.faction-chips button svg {
+  width: 25px;
+  height: 25px;
 }
 .builder-filter-chips {
   display: grid;
@@ -1441,4 +1491,13 @@
     text-overflow: clip;
     line-height: 1.3;
   }
+}
+
+/* A card on its way into the deck. */
+.card-flight {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-fx);
+  overflow: hidden;
+  pointer-events: none;
 }

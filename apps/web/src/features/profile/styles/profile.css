@@ -263,26 +263,34 @@
   color: var(--ink-2);
 }
 
+/* One plate for the page, its entries divided by a hairline. */
+.settings-sheet {
+  padding: 6px 30px;
+  border: 1px solid;
+  border-color: var(--plate-edge);
+  border-radius: 6px;
+  box-shadow: var(--plate-shadow);
+  background: var(--corners-plate), rgb(var(--shade-rgb) / 0.84);
+}
 .settings-group {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  padding: 22px 26px;
-  margin-bottom: 14px;
-  border: 1px solid #d8c68a2e;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #24221fee, #1a1917ee);
+  padding: 20px 0;
+}
+.settings-group + .settings-group {
+  border-top: 1px solid rgb(var(--edge-rgb) / 0.12);
 }
 .settings-group h2 {
-  font: 500 24px var(--serif);
-  color: #eadfbd;
-  margin-bottom: 5px;
+  font: 600 25px var(--serif);
+  color: var(--gilt-pale);
+  margin-bottom: 4px;
 }
 .settings-group p {
-  font-size: 12px;
-  line-height: 1.7;
-  color: #b9b7b4;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-3);
   max-width: 46ch;
 }
 .settings-group .settings-error {

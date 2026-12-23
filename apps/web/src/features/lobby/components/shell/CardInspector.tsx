@@ -1,6 +1,6 @@
-import { CardDetail } from "@realms/ui/CardDetail";
+import { CardReader } from "../../../../components/CardReader";
 import { CardPurchase } from "../../../store/components/CardPurchase";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { buyCollectionCard } from "../../../collection/lib/collection";
 import { deckCardAvailability } from "../../../decks/lib/decks";
 import { t as msg } from "@realms/ui/i18n";
@@ -14,63 +14,78 @@ import { CardStyleControls } from "../../../card-styles/components/CardStyleCont
 
 import { useLobbyContext } from "../../LobbyContext.tsx";
 
+/** Reads a card of the collection, of an opened booster or of the deck being built; styles and copies are bought here. */
 export function CardInspector() {
   const { inspected } = useLobbyContext();
-  return inspected ? <InspectorContents key={inspected.id} card={inspected} /> : null;
+  return inspected ? <InspectorContents card={inspected} /> : null;
 }
 
-function InspectorContents({ card: inspected }: { card: CardDefinition }) {
-  const currentAppearance = useCardAppearance(inspected);
-  const [preview, setPreview] = useState<CardAppearance>(currentAppearance);
-  const { add, collection, detailRef, draft, props, screen, setInspected, trapDetailFocus } =
-    useLobbyContext();
+function InspectorContents({ card }: { card: CardDefinition }) {
+  const equipped = useCardAppearance(card);
+  /** A style tried on; it belongs to one card and is gone with the next. */
+  const [tried, setTried] = useState<{ id: string; appearance: CardAppearance } | null>(null),
+    preview = tried?.id === card.id ? tried.appearance : equipped;
+  const {
+    add,
+    booster,
+    cards,
+    collection,
+    detailRef,
+    draft,
+    props,
+    screen,
+    setInspected,
+    trapDetailFocus,
+  } = useLobbyContext();
+  // Where the card was opened decides what lies next to it.
+  const row = booster
+      ? booster.cards.map((entry) => registry.cards[entry.id]!)
+      : screen === "cards"
+        ? cards
+        : [],
+    at = row.findIndex((entry) => entry.id === card.id),
+    neighbour = (by: number) => {
+      const other = at < 0 ? undefined : row[at + by];
+      return other && other.id !== card.id ? () => setInspected(other) : undefined;
+    };
   return (
-    <>
-      {inspected && (
-        <div className="modal-backdrop collection-modal" onClick={() => setInspected(null)}>
-          <section
-            ref={detailRef}
-            onKeyDown={trapDetailFocus}
-            className="collection-card-detail"
-            role="dialog"
-            aria-modal="true"
-            aria-label={msg("{v0} details", { v0: inspected.name })}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              className="collection-close"
-              aria-label={msg("Close card details")}
-              onClick={() => setInspected(null)}
-              autoFocus
-            >
-              <X size={20} />
-            </button>
-            <CardDetail card={inspected} animated reduced={props.reduced} appearance={preview}>
-              <CardStyleControls
-                card={inspected}
-                collection={collection}
-                preview={preview}
-                onPreview={setPreview}
-              />
-              <CardPurchase
-                card={inspected}
-                collection={collection}
-                buy={() => updateCollection((current) => buyCollectionCard(current, inspected))}
-              />
-              {screen === "builder" && (
-                <button
-                  className="gold-button"
-                  disabled={!deckCardAvailability(draft.cards, inspected.id, registry).remaining}
-                  onClick={() => add(inspected.id)}
-                >
-                  {msg("Add to deck")}
-                  <Plus size={16} />
-                </button>
-              )}
-            </CardDetail>
-          </section>
-        </div>
-      )}
-    </>
+    <CardReader
+      card={card}
+      reduced={props.reduced}
+      appearance={preview}
+      close={() => setInspected(null)}
+      previous={neighbour(-1)}
+      next={neighbour(1)}
+      dialogRef={detailRef}
+      onKeyDown={trapDetailFocus}
+      actions={
+        <>
+          <CardStyleControls
+            card={card}
+            collection={collection}
+            preview={preview}
+            onPreview={(appearance) => setTried({ id: card.id, appearance })}
+          />
+          <div className="reader-copies">
+            <CardPurchase
+              key={card.id}
+              card={card}
+              collection={collection}
+              buy={() => updateCollection((current) => buyCollectionCard(current, card))}
+            />
+            {screen === "builder" && (
+              <button
+                className="gold-button"
+                disabled={!deckCardAvailability(draft.cards, card.id, registry).remaining}
+                onClick={() => add(card.id)}
+              >
+                {msg("Add to deck")}
+                <Plus size={16} />
+              </button>
+            )}
+          </div>
+        </>
+      }
+    />
   );
 }

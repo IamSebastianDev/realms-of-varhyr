@@ -49,6 +49,7 @@ export function ScreenBody() {
       {isHome ? (
         <StartPage
           inert={setup !== null}
+          reduced={props.reduced}
           collection={collection}
           canResume={canResume}
           resumeLabel={props.resumeLabel}

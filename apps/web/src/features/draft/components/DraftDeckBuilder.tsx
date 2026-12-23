@@ -150,6 +150,16 @@ export function DraftDeckBuilder({
               }
             },
           }}
+          actions={
+            <button
+              className="gold-button builder-save"
+              disabled={!!problems.length}
+              onClick={() => save(deck)}
+            >
+              {msg("Save deck")}
+              <Check size={14} />
+            </button>
+          }
           head={
             <>
               <button
@@ -179,14 +189,6 @@ export function DraftDeckBuilder({
                   onClick={() => setDeck([])}
                 >
                   <RotateCcw size={15} />
-                </button>
-                <button
-                  className="gold-button builder-save"
-                  disabled={!!problems.length}
-                  onClick={() => save(deck)}
-                >
-                  {msg("Save deck")}
-                  <Check size={14} />
                 </button>
               </div>
             </>

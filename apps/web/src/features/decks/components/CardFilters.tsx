@@ -4,7 +4,6 @@ import { t as msg, useLanguage } from "@realms/ui/i18n";
 import { setDefinitions } from "@realms/content";
 import type { CardDefinition } from "@realms/contracts";
 import { BuilderDialog } from "./BuilderDialog";
-import { Checkbox } from "../../../components/Checkbox";
 import { factionInfo } from "@realms/content";
 import { FactionIcon } from "@realms/renderer/FactionIcon";
 import {
@@ -36,14 +35,16 @@ function Chips<T extends string | number>({
   options,
   selected,
   onChange,
+  className = "",
 }: {
+  className?: string;
   label: string;
   options: { value: T; label: string; title?: string; icon?: React.ReactNode; tint?: string }[];
   selected: T[];
   onChange: (next: T[]) => void;
 }) {
   return (
-    <div className="builder-chips" role="group" aria-label={label}>
+    <div className={`builder-chips ${className}`.trim()} role="group" aria-label={label}>
       <span>{label}</span>
       <div>
         {options.map((option) => (
@@ -134,6 +135,7 @@ export function CardFilterBar({
       {open && (
         <BuilderDialog
           title={msg("Card filters")}
+          className="filter-dialog"
           origin={trigger.current}
           close={() => setOpen(false)}
         >
@@ -146,6 +148,7 @@ export function CardFilterBar({
             />
             <Chips
               label={msg("Faction")}
+              className="faction-chips"
               selected={filters.faction}
               onChange={(next) => filter("faction", next)}
               options={Object.entries(factionInfo).map(([id, info]) => ({
@@ -194,45 +197,52 @@ export function CardFilterBar({
                 title: msg("Cost {v0}", { v0: cost === 6 ? "6 or more" : cost }),
               }))}
             />
-            <label className="builder-filter-sort">
-              {msg("Sort cards")}
-              <select
-                aria-label={msg("Sort cards")}
-                value={filters.sort}
-                onChange={(event) => filter("sort", event.target.value as CardSort)}
-              >
-                <option value="faction">{msg("Faction, cost, name")}</option>
-                <option value="cost">{msg("Cost: low to high")}</option>
-                <option value="name">{msg("Name: A–Z")}</option>
-                <option value="attack">{msg("Attack: high to low")}</option>
-                <option value="defense">{msg("Defense: high to low")}</option>
-              </select>
-            </label>
+            <Chips
+              label={msg("Show")}
+              selected={[
+                ...(ownership.owned ? ["owned"] : []),
+                ...(ownership.unowned ? ["unowned"] : []),
+                ...(deck && filters.addable ? ["addable"] : []),
+              ]}
+              onChange={(next) => {
+                setOwnership({ owned: next.includes("owned"), unowned: next.includes("unowned") });
+                if (deck) filter("addable", next.includes("addable"));
+              }}
+              options={[
+                { value: "owned", label: msg("Cards I own") },
+                {
+                  value: "unowned",
+                  label:
+                    msg("Cards I don’t own") +
+                    (hidden > 0 && !ownership.unowned ? ` (${hidden})` : ""),
+                },
+                ...(deck ? [{ value: "addable", label: msg("Only cards I can add") }] : []),
+              ]}
+            />
+            <div className="builder-chips" role="radiogroup" aria-label={msg("Sort cards")}>
+              <span>{msg("Sort")}</span>
+              <div>
+                {(
+                  [
+                    ["faction", msg("Faction")],
+                    ["cost", msg("Cost")],
+                    ["name", msg("Name")],
+                    ["attack", msg("Attack")],
+                    ["defense", msg("Defense")],
+                  ] as [CardSort, string][]
+                ).map(([sort, label]) => (
+                  <button
+                    key={sort}
+                    role="radio"
+                    aria-checked={filters.sort === sort}
+                    onClick={() => filter("sort", sort)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-          <Checkbox
-            className="builder-limit-filter"
-            checked={ownership.owned}
-            onChange={(event) => setOwnership({ ...ownership, owned: event.target.checked })}
-          >
-            {msg("Show cards I own")}
-          </Checkbox>
-          <Checkbox
-            className="builder-limit-filter"
-            checked={ownership.unowned}
-            onChange={(event) => setOwnership({ ...ownership, unowned: event.target.checked })}
-          >
-            {msg("Show cards I don’t own")}
-            {hidden > 0 && !ownership.unowned && msg(" ({v0} hidden)", { v0: hidden })}
-          </Checkbox>
-          {deck && (
-            <Checkbox
-              className="builder-limit-filter"
-              checked={filters.addable}
-              onChange={(event) => filter("addable", event.target.checked)}
-            >
-              {msg("Only cards I can add")}
-            </Checkbox>
-          )}
           <div className="builder-dialog-actions">
             <button className="outline-button" onClick={reset}>
               {msg("Reset filters")}

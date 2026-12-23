@@ -1,3 +1,5 @@
+import { memo, useCallback, useEffect, useRef } from "react";
+import { flyCard } from "../../../../lib/cardFlight";
 import { ArtCard } from "@realms/ui/CardPresentation";
 import { type CardDefinition } from "@realms/contracts";
 import { OwnershipPips } from "../../../../components/OwnershipPips";
@@ -6,6 +8,41 @@ import { t as msg } from "@realms/ui/i18n";
 import { registry } from "@realms/content";
 
 import { useDeckBuilderContext } from "../../DeckBuilderContext.tsx";
+
+const TileFace = memo(function TileFace({
+  card,
+  reduced,
+  unavailable,
+  label,
+  title,
+  press,
+  look,
+}: {
+  card: CardDefinition;
+  reduced: boolean;
+  unavailable: boolean;
+  label: string;
+  title: string;
+  press: () => void;
+  look: () => void;
+}) {
+  return (
+    <ArtCard
+      card={card}
+      reduced={reduced}
+      onClick={press}
+      interaction={{
+        "aria-label": label,
+        "aria-disabled": unavailable || undefined,
+        title,
+        onContextMenu: (event) => {
+          event.preventDefault();
+          look();
+        },
+      }}
+    />
+  );
+});
 
 export function CardTile({
   card,
@@ -18,6 +55,7 @@ export function CardTile({
 }) {
   const { add, deckCards, draft, drag, endDrag, inspect, ownedCopies, reduced, remove, startDrag } =
     useDeckBuilderContext();
+  const tile = useRef<HTMLElement>(null);
   const availability = deckCardAvailability(draft.cards, card.id, registry);
   const ownedState = deckCardAvailability(draft.cards, card.id, registry, ownedCopies);
   const count = availability.inDeck;
@@ -32,8 +70,25 @@ export function CardTile({
     v1: ownedState.owned,
     v2: availability.limit,
   });
+  // The face of the card is drawn anew only when something on it changes: there are hundreds of them on this page.
+  const act = useRef({ press: () => {}, look: () => {} });
+  useEffect(() => {
+    act.current = {
+      press: () => {
+        if (inDeck) remove(card.id);
+        else if (!unavailable) {
+          flyCard(tile.current, `.builder-deck [data-card="${CSS.escape(card.id)}"]`);
+          add(card.id);
+        }
+      },
+      look: () => inspect(card),
+    };
+  });
+  const press = useCallback(() => act.current.press(), []),
+    look = useCallback(() => act.current.look(), []);
   return (
     <article
+      ref={tile}
       key={card.id}
       draggable={!inDeck && !unavailable}
       onDragStart={(event) => startDrag(event, card.id, "collection")}
@@ -63,29 +118,25 @@ export function CardTile({
             style={{ backgroundImage: `url("${card.art}")` }}
           />
         )}
-        <ArtCard
+        <TileFace
           card={card}
           reduced={reduced}
-          onClick={() => {
-            if (inDeck) remove(card.id);
-            else if (!unavailable) add(card.id);
-          }}
-          interaction={{
-            "aria-label": inDeck
+          unavailable={!inDeck && unavailable}
+          label={
+            inDeck
               ? msg("Remove {v0} from deck", { v0: card.name })
-              : msg("Add {v0} to deck", { v0: card.name }),
-            "aria-disabled": (!inDeck && unavailable) || undefined,
-            title: inDeck
+              : msg("Add {v0} to deck", { v0: card.name })
+          }
+          title={
+            inDeck
               ? msg("Click to remove one copy · right-click to inspect")
               : msg("{v0} · {v1} · right-click to inspect", {
                   v0: unavailable ? reason : "Click to add one copy",
                   v1: copySummary,
-                }),
-            onContextMenu: (event) => {
-              event.preventDefault();
-              inspect(card);
-            },
-          }}
+                })
+          }
+          press={press}
+          look={look}
         />
       </div>
       <div className="builder-tile-meta">

@@ -154,6 +154,17 @@ export function GameSetup(props: Props) {
       first?.focus();
     }
   }
+  const changeDeck = (label: string) => (
+    <button
+      ref={changeButton}
+      className="setup-change"
+      aria-label={msg("Change deck")}
+      onClick={() => setPicking(true)}
+    >
+      {label}
+      <ChevronDown size={16} />
+    </button>
+  );
   return (
     <div className="setup-backdrop" onClick={props.close}>
       <section
@@ -217,53 +228,13 @@ export function GameSetup(props: Props) {
             <AdventurePicker onStarted={props.startAdventure} />
           ) : props.mode === "online" ? (
             <MultiplayerLobby
-              compact
               decks={props.options}
               selected={props.selected}
-              onSelectDeck={props.setSelected}
               onStart={props.startSession}
+              deckButton={changeDeck(chosen ? msg(chosen.name) : msg("Choose a deck"))}
             />
           ) : (
             <div className="local-game-setup">
-              {picking && (
-                <BuilderDialog
-                  title={msg("Choose a deck")}
-                  origin={changeButton.current}
-                  close={() => setPicking(false)}
-                >
-                  <div className="setup-deck-grid" role="radiogroup" aria-label={msg("Your deck")}>
-                    {[...props.options]
-                      .sort(
-                        (a, b) =>
-                          Number(
-                            !!(
-                              validateDeck(a.cards, registry).length ||
-                              missingDeckCopies(a.cards, props.ownedCopies).length
-                            ),
-                          ) -
-                          Number(
-                            !!(
-                              validateDeck(b.cards, registry).length ||
-                              missingDeckCopies(b.cards, props.ownedCopies).length
-                            ),
-                          ),
-                      )
-                      .map((deck) => (
-                        <DeckTile
-                          key={deck.id}
-                          deck={deck}
-                          ownedCopies={props.ownedCopies}
-                          selected={deck.id === props.selected}
-                          disabledWhenUnready
-                          onPick={() => {
-                            props.setSelected(deck.id);
-                            setPicking(false);
-                          }}
-                        />
-                      ))}
-                  </div>
-                </BuilderDialog>
-              )}
               {!playable && (
                 <p className="deck-warning" role="status">
                   {missing.length
@@ -276,14 +247,7 @@ export function GameSetup(props: Props) {
                 </p>
               )}
               <div className="setup-actions">
-                <button
-                  ref={changeButton}
-                  className="setup-change"
-                  onClick={() => setPicking(true)}
-                >
-                  {chosen ? msg("Change deck") : msg("Choose a deck")}
-                  <ChevronDown size={16} />
-                </button>
+                {changeDeck(chosen ? msg("Change deck") : msg("Choose a deck"))}
                 <button
                   className="gold-button start-play setup-start"
                   disabled={!playable}
@@ -297,6 +261,45 @@ export function GameSetup(props: Props) {
             </div>
           )}
         </div>
+        {picking && (
+          <BuilderDialog
+            title={msg("Choose a deck")}
+            origin={changeButton.current}
+            close={() => setPicking(false)}
+          >
+            <div className="setup-deck-grid" role="radiogroup" aria-label={msg("Your deck")}>
+              {[...props.options]
+                .sort(
+                  (a, b) =>
+                    Number(
+                      !!(
+                        validateDeck(a.cards, registry).length ||
+                        missingDeckCopies(a.cards, props.ownedCopies).length
+                      ),
+                    ) -
+                    Number(
+                      !!(
+                        validateDeck(b.cards, registry).length ||
+                        missingDeckCopies(b.cards, props.ownedCopies).length
+                      ),
+                    ),
+                )
+                .map((deck) => (
+                  <DeckTile
+                    key={deck.id}
+                    deck={deck}
+                    ownedCopies={props.ownedCopies}
+                    selected={deck.id === props.selected}
+                    disabledWhenUnready
+                    onPick={() => {
+                      props.setSelected(deck.id);
+                      setPicking(false);
+                    }}
+                  />
+                ))}
+            </div>
+          </BuilderDialog>
+        )}
       </section>
     </div>
   );

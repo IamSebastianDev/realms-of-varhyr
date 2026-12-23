@@ -1,6 +1,8 @@
 import { factionInfo, registry } from "@realms/content";
 import { boosterPacks } from "@realms/content/boosters";
 import { draftableFactions, factionPool, isHybrid } from "@realms/draft";
+import { cardArtUrl } from "../../../lib/cardArtUrl";
+import { proceduralPack } from "../../boosters/components/packScene";
 import { rarest } from "../../decks/components/DeckShelf";
 
 /** The name of a faction as the draft screens say it. */
@@ -16,6 +18,14 @@ export const factionArt = (faction: string) =>
       .filter((card) => card.factions.includes(faction))
       .map((card) => card.id),
   )[0];
+/** A booster of the draft: the faction's best card on the foil, its emblem and name below. */
+export function draftPack(id: string, faction: string) {
+  const art = factionArt(faction);
+  return {
+    ...proceduralPack(id, factionName(faction), factionColor(faction), faction),
+    ...(art ? { art: cardArtUrl(art.id) } : {}),
+  };
+}
 /** The factions a drafter can start with or move on to. */
 export const startingFactions = () => draftableFactions(registry);
 /** The factions that join this one in a hybrid, with how many hybrids each has. */
