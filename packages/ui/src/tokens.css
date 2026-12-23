@@ -80,10 +80,3 @@
   --app-h: calc(100cqh - var(--safe-t) - var(--safe-b));
   --gutter: clamp(14px, 2.4cqw, 30px);
 }
-/* Debug: add data-safe-debug to <html> to simulate a notched phone in landscape (values are layout px; phones are scaled by uiScale.ts). */
-html[data-safe-debug] {
-  --safe-t: 0px;
-  --safe-r: 60px;
-  --safe-b: 28px;
-  --safe-l: 68px;
-}

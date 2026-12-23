@@ -1250,7 +1250,8 @@
 /* Low screens: a phone on its side. */
 @container stage (max-height: 620px) {
   .adv-scene-text {
-    padding: 50px 28px 22px;
+    padding: 50px max(28px, var(--safe-r) + 8px) max(22px, var(--safe-b) + 8px)
+      max(28px, var(--safe-l) + 8px);
     max-height: 92%;
   }
   .adv-scene-text h2 {
@@ -1298,8 +1299,30 @@
     margin: 6px 0 10px;
   }
   .adv-summary-body {
-    padding: 30px 28px 18px;
+    padding: 30px max(28px, var(--safe-r) + 8px) max(18px, var(--safe-b) + 6px)
+      max(28px, var(--safe-l) + 8px);
   }
+}
+/* Paintings and the map reach the edges of the screen; what is read or pressed keeps clear of the notch and the home bar. */
+.adv-place,
+.adv-message,
+.adv-summary:not(:has(.adv-summary-body)) {
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+}
+:is(.adv-dialog-backdrop, .adv-offer) {
+  padding: max(24px, var(--safe-t)) max(24px, var(--safe-r)) max(24px, var(--safe-b))
+    max(24px, var(--safe-l));
+}
+.adv-bar {
+  padding: calc(18px + var(--safe-t)) max(22px, var(--safe-r)) 44px max(22px, var(--safe-l));
+}
+.adv-map-tools {
+  right: max(18px, var(--safe-r));
+  bottom: max(18px, var(--safe-b));
+  left: max(18px, var(--safe-l));
+}
+.adv-hint {
+  bottom: max(24px, var(--safe-b) + 6px);
 }
 .reduce-motion :is(.adv-scene, .adv-place, .adv-offer, .adv-dialog-backdrop, .adv-laid),
 .reduce-motion :is(.adv-scene-text p, .adv-battle-line > span, .adv-battle-line i, .adv-purse b),

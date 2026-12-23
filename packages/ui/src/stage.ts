@@ -14,7 +14,10 @@ export type StageGeometry = {
   /** Size in stage pixels. */
   width: number;
   height: number;
+  /** What a notch, rounded corners or a home bar take from each edge, in stage pixels. Pictures run on there, controls do not. */
+  safe: StageInsets;
 };
+export type StageInsets = { left: number; top: number; right: number; bottom: number };
 export type StageRect = {
   left: number;
   top: number;
@@ -24,7 +27,8 @@ export type StageRect = {
   height: number;
 };
 
-let geometry: StageGeometry = { scale: 1, left: 0, top: 0, width: 0, height: 0 };
+const NO_INSETS: StageInsets = { left: 0, top: 0, right: 0, bottom: 0 };
+let geometry: StageGeometry = { scale: 1, left: 0, top: 0, width: 0, height: 0, safe: NO_INSETS };
 let active = false;
 const listeners = new Set<() => void>();
 
@@ -35,7 +39,11 @@ export function setStageGeometry(next: StageGeometry) {
     next.left === geometry.left &&
     next.top === geometry.top &&
     next.width === geometry.width &&
-    next.height === geometry.height;
+    next.height === geometry.height &&
+    next.safe.left === geometry.safe.left &&
+    next.safe.top === geometry.safe.top &&
+    next.safe.right === geometry.safe.right &&
+    next.safe.bottom === geometry.safe.bottom;
   if (same) return;
   active = true;
   geometry = next;
@@ -51,6 +59,7 @@ export const useStageGeometry = () => useSyncExternalStore(subscribeStage, stage
 /** Size of the area layout happens in: the stage, or the window where there is none. */
 export const stageWidth = () => (active ? geometry.width : window.innerWidth);
 export const stageHeight = () => (active ? geometry.height : window.innerHeight);
+export const stageSafe = (): StageInsets => (active ? geometry.safe : NO_INSETS);
 export const stageScale = () => (active ? geometry.scale : 1);
 
 /** A window x or y coordinate (pointer position, rect edge) as a stage coordinate. */

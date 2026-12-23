@@ -1,6 +1,5 @@
 import { type CSSProperties } from "react";
-import { arenaView, pictureRect } from "@realms/renderer/arena/camera";
-import { useStageGeometry } from "@realms/ui/stage";
+import { pictureRect } from "@realms/renderer/arena/camera";
 
 import { FaceOff } from "./FaceOff";
 import { TopBar } from "./TopBar";
@@ -25,13 +24,13 @@ import { TutorialCoach } from "./TutorialCoach";
 import { FightEffects } from "./FightEffects";
 import { Panels } from "./Panels";
 import { MatchMain } from "./MatchMain";
+import { useArenaFraming } from "../../hooks/useArenaFraming";
 import { useMatch } from "../../MatchContext";
 
 export function MatchView() {
   const { arena, drag, reduced, transitioning, tutorial } = useMatch();
   // The still picture behind the canvas is framed like the live board, so nothing jumps when the board takes over.
-  const { width } = useStageGeometry(),
-    picture = pictureRect(arenaView(width || 1600));
+  const picture = pictureRect(useArenaFraming());
   return (
     <div
       className={`app ${drag ? "is-dragging" : ""} ${reduced ? "reduce-motion" : ""} ${tutorial ? "tutorial-on" : ""} ${transitioning ? "phase-transitioning" : ""}`}

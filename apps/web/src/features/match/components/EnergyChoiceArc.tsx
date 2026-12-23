@@ -1,4 +1,4 @@
-import { stageHeight, stageWidth } from "@realms/ui/stage";
+import { stageHeight, stageSafe, stageWidth } from "@realms/ui/stage";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { X } from "lucide-react";
 import { factionInfo } from "@realms/content";
@@ -13,15 +13,25 @@ export type EnergyAction = Extract<CreatureAction, { kind: "channel" | "activate
 export type CardAnchor = { left: number; top: number; width: number; height: number };
 
 /** Keep every hit target on screen, even when the source is in a flank slot. */
-export function energyArcLayout(anchor: CardAnchor, count: number, width: number, height: number) {
-  const size = width < 600 ? 40 : 44,
+export function energyArcLayout(
+  anchor: CardAnchor,
+  count: number,
+  width: number,
+  height: number,
+  safe = { left: 0, right: 0 },
+) {
+  // On the low stage of a phone 54 is a finger's width.
+  const size = height < 700 ? 54 : width < 600 ? 40 : 44,
     margin = 12,
     half = size / 2;
-  const rx = Math.min(count < 5 ? 80 + count * 8 : 144, (width - margin * 2 - size) / 2);
+  const rx = Math.min(
+    count < 5 ? 80 + count * 8 : size > 44 ? 176 : 144,
+    (width - margin * 2 - size) / 2,
+  );
   const ry = count < 5 ? 78 : 108;
   const x = Math.max(
-    margin + rx + half,
-    Math.min(width - margin - rx - half, anchor.left + anchor.width / 2),
+    safe.left + margin + rx + half,
+    Math.min(width - safe.right - margin - rx - half, anchor.left + anchor.width / 2),
   );
   const y = Math.max(margin + ry + half, Math.min(height - margin - half, anchor.top - 14));
   const start = count < 5 ? (Math.PI * 5) / 6 : Math.PI,
@@ -64,7 +74,10 @@ export function EnergyChoiceArc({
   useLayoutEffect(() => {
     const update = () => {
       const anchor = getAnchor();
-      if (anchor) setLayout(energyArcLayout(anchor, actions.length, stageWidth(), stageHeight()));
+      if (anchor)
+        setLayout(
+          energyArcLayout(anchor, actions.length, stageWidth(), stageHeight(), stageSafe()),
+        );
     };
     update();
     window.addEventListener("resize", update);

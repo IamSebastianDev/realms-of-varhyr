@@ -75,7 +75,7 @@ export function PhaseAction() {
             <>
               <span className="phase-button-label">
                 {mainLabel}
-                <small id="phase-shortcut-hint">
+                <small id="phase-shortcut-hint" className={transitioning ? undefined : "is-key"}>
                   {transitioning ? msg("Changing phase…") : msg("Space")}
                 </small>
               </span>

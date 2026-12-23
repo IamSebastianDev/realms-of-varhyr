@@ -1,4 +1,4 @@
-import { maybeRectOf, stageHeight, stageWidth } from "@realms/ui/stage";
+import { maybeRectOf, stageHeight, stageWidth, stageSafe } from "@realms/ui/stage";
 import { creatureActions } from "../../lib/creatureActions";
 import { effectiveStats } from "@realms/core";
 import { t as msg } from "@realms/ui/i18n";
@@ -190,21 +190,26 @@ export function useMatchOverlays(
         }
       : null;
   };
+  // The menu opens under the card; a phone has no room there, so it opens beside it.
+  const safe = stageSafe(),
+    beside = stageHeight() < 700,
+    slotLeft = (boardBounds?.left ?? 0) + (actionSlot?.x ?? 0),
+    slotTop = (boardBounds?.top ?? 0) + (actionSlot?.y ?? 0),
+    slotRight = slotLeft + (actionSlot?.width ?? 0);
   const actionPosition =
     actionSlot && boardBounds
-      ? {
-          left: Math.max(
-            10,
-            Math.min(
-              stageWidth() - 234,
-              boardBounds.left + actionSlot.x + actionSlot.width / 2 - 112,
-            ),
-          ),
-          top: Math.max(
-            10,
-            Math.min(stageHeight() - 230, boardBounds.top + actionSlot.y + actionSlot.height + 10),
-          ),
-        }
+      ? beside
+        ? {
+            left:
+              slotRight + 314 < stageWidth() - safe.right
+                ? slotRight + 10
+                : Math.max(10, slotLeft - 314),
+            top: Math.max(10, Math.min(stageHeight() - safe.bottom - 330, slotTop - 30)),
+          }
+        : {
+            left: Math.max(10, Math.min(stageWidth() - 234, slotLeft + actionSlot.width / 2 - 112)),
+            top: Math.max(10, Math.min(stageHeight() - 230, slotTop + actionSlot.height + 10)),
+          }
       : { left: 10, top: 100 };
   return {
     reading,

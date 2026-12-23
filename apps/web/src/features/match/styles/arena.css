@@ -174,6 +174,16 @@
   --ember: #c25a4c;
   --ember-deep: #7f2a27;
 }
+/* The battlefield runs on to the edges of the screen; the page around it does not cut it off. */
+#stage #root:has(.app) {
+  overflow: hidden;
+}
+.app {
+  overflow: visible;
+}
+.app > :is(.world-bg, .world-vignette) {
+  position: fixed;
+}
 .app > .world-bg {
   background: var(--arena-image) var(--arena-at) / var(--arena-size) no-repeat;
   opacity: 1;
@@ -206,9 +216,9 @@
    effects stay laid out in the board's own box. The offsets undo that box's place on the stage. */
 .board-stage {
   position: absolute;
-  top: -14px;
-  width: 100cqw;
-  height: 100cqh;
+  top: calc(-14px - var(--safe-t));
+  width: var(--full-w);
+  height: var(--full-h);
 }
 .board-card-anchor {
   position: absolute;
@@ -514,7 +524,6 @@ body,
     position: relative;
     height: var(--app-h);
     min-height: 0;
-    overflow: hidden;
   }
   /* sidebar: brand, turn, nav */
   .app .topbar {

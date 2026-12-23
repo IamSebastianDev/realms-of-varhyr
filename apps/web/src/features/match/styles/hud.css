@@ -9,7 +9,7 @@
   right: var(--mat);
 }
 .board-stage {
-  left: calc(-1 * var(--mat));
+  left: calc(-1 * var(--mat) - var(--safe-l));
 }
 
 /* ── Player ── */

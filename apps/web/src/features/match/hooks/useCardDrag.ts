@@ -59,15 +59,11 @@ export function useCardDrag(
       if (!current || event.pointerId !== current.pointerId) return;
       current.x = toStageX(event.clientX);
       current.y = toStageY(event.clientY);
+      // A finger wanders a little before it lifts again, so a tap gets more slack than with a mouse.
       if (
         !current.active &&
-        current.pointerType === "touch" &&
-        Math.abs(current.x - current.startX) > Math.abs(current.y - current.startY)
-      )
-        return;
-      if (
-        !current.active &&
-        Math.hypot(current.x - current.startX, current.y - current.startY) >= 7
+        Math.hypot(current.x - current.startX, current.y - current.startY) >=
+          (current.pointerType === "touch" ? 12 : 7)
       ) {
         current.active = true;
         callbacks.current.onStart();

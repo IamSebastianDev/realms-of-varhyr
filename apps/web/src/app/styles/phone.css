@@ -1,0 +1,712 @@
+/* Phones, held sideways: the stage is low (stage.ts), so screens drop what is only ornament and stand things side by side.
+   Everything is scoped to the phone marker on <html>, which also lifts these rules over the ones each screen loads later. */
+html[data-phone="true"] {
+  /* ── A card and its text, in the match, the collection and every preview ── */
+  .card-detail {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 22px;
+  }
+  .card-detail .card-detail-art {
+    width: 200px;
+    height: 281px;
+  }
+  .card-detail-body .eyebrow,
+  .card-detail-set small,
+  .card-detail-body :is(.fact-energy, .fact-energy small, .fact-energy > span:first-child) {
+    font-size: 13px;
+    letter-spacing: 0.3px;
+  }
+  .card-detail-body .eyebrow {
+    padding-right: var(--tap);
+  }
+  .card-detail-body h2 {
+    margin: 4px 0 6px;
+    padding-right: var(--tap);
+    font-size: 30px;
+  }
+  .card-detail-set {
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .card-detail-body .card-lore {
+    margin: 10px 0;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .card-detail-body :is(.fact-stats, .detail-timing, .card-detail-state),
+  .card-detail-state {
+    font-size: 13px;
+  }
+  .card-detail-body .fact-stats b {
+    font-size: 17px;
+  }
+  .card-detail-body .ability-fact {
+    padding: 8px 11px;
+  }
+  .card-detail-body .ability-fact dt,
+  .card-detail-body .ability-fact dd {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  /* ── The screens reach the edges, their content stays inside the safe area ── */
+  .lobby {
+    margin-inline: calc(-1 * var(--safe-l)) calc(-1 * var(--safe-r));
+    padding-inline: var(--safe-l) var(--safe-r);
+  }
+  .lobby:is(.menu-screen, :has(.deck-workshop, .settings-page, .profile-hall, .store-hall)) {
+    height: calc(var(--app-h) + var(--safe-b));
+    margin-bottom: calc(-1 * var(--safe-b));
+    padding-bottom: var(--safe-b);
+  }
+  .modal-backdrop,
+  .builder-dialog-backdrop {
+    padding: max(12px, var(--safe-t)) max(12px, var(--safe-r)) max(12px, var(--safe-b))
+      max(12px, var(--safe-l));
+  }
+  .side-panel {
+    padding: 16px calc(22px + var(--safe-r)) calc(16px + var(--safe-b)) 24px;
+  }
+  .panel-header {
+    margin-bottom: 14px;
+  }
+  :is(.builder-dialog-close, .panel-header button, .booster-close) {
+    min-width: var(--tap);
+    min-height: var(--tap);
+  }
+
+  /* ── Header ── */
+  .lobby .lobby-header {
+    height: 58px;
+    min-height: 58px;
+    margin-inline: calc(-1 * var(--safe-l)) calc(-1 * var(--safe-r));
+    padding: 0 calc(4px + var(--safe-r)) 0 calc(16px + var(--safe-l));
+    gap: 10px;
+    background: rgb(var(--shade-rgb) / 0.82);
+  }
+  .lobby-header .brand small {
+    display: none;
+  }
+  .lobby .lobby-header nav button {
+    padding: 0 15px;
+    font-size: 15px;
+  }
+  .collection-wallet-pill {
+    min-height: var(--tap-sm);
+    padding: 0 12px;
+  }
+  .collection-wallet-pill :is(.crown-amount, .wallet-pack-count),
+  .wallet-pack-count {
+    font-size: 14px;
+  }
+  .lobby-header .count-badge.small {
+    --s: 26px;
+  }
+  .lobby-header .count-badge.small b {
+    font-size: 14px;
+  }
+
+  /* The smallest phones: every entry still fits beside the purse. */
+  @container stage (max-width: 1040px) {
+    .lobby .lobby-header {
+      gap: 4px;
+      padding-left: calc(10px + var(--safe-l));
+    }
+    .lobby .lobby-header nav button {
+      padding: 0 11px;
+    }
+    .collection-wallet-pill {
+      padding: 0 8px;
+    }
+  }
+
+  /* ── First screen ── */
+  .realm-splash :is(small, p:last-child, .splash-sound) {
+    font-size: 13px;
+  }
+
+  /* ── Home ── */
+  .start-hall {
+    padding: 10px 14px 12px;
+  }
+  .home-stage {
+    padding: 16px 20px 14px;
+    gap: 14px;
+  }
+  .home-modes {
+    gap: 18px;
+  }
+  .home-progress {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+  :is(.home-goals, .home-achievement) h2 {
+    margin-bottom: 8px;
+    padding-bottom: 7px;
+    font-size: 18px;
+  }
+  .home-goals li b,
+  .home-achievement b {
+    font-size: 14px;
+  }
+  .home-goals li small,
+  .home-achievement small {
+    font-size: 13px;
+  }
+  .home-progress .goal-medal small {
+    display: none;
+  }
+  .home-achievement > div {
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+  }
+  .home-achievement > div .goal-claim {
+    min-height: var(--tap-sm);
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+
+  /* ── Play and adventure panels ── */
+  .game-setup-pane {
+    width: calc(min(700px, 74cqw) + var(--safe-r));
+  }
+  .game-setup-pane .setup-heading {
+    padding: 14px calc(24px + var(--safe-r)) 8px 28px;
+  }
+  .game-setup-pane .setup-heading h2 {
+    font-size: 30px;
+    text-shadow: 0 2px 12px var(--black);
+  }
+  .game-setup-pane .setup-scroll {
+    padding: 0 calc(24px + var(--safe-r)) calc(16px + var(--safe-b)) 28px;
+  }
+  .game-setup-pane .setup-scroll:has(> .adv-doors) {
+    padding: 0;
+  }
+  .adv-door {
+    padding: 70px calc(24px + var(--safe-r)) calc(16px + var(--safe-b)) 28px;
+  }
+  .game-setup-pane:has(.adv-doors) .setup-scene::after {
+    background-color: rgb(var(--shade-rgb) / 0.2);
+  }
+  :is(.setup-scroll, .settings-group) select {
+    align-items: center;
+  }
+  .setup-deck small,
+  .online-setup .gold-button {
+    font-size: 14px;
+  }
+
+  /* ── Decks ── */
+  .deck-shelf {
+    padding: 10px 14px 12px;
+  }
+  .deck-shelf-body {
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .lobby:has(.deck-shelf) {
+    display: flex;
+    flex-direction: column;
+    height: var(--app-h);
+    min-height: 0;
+  }
+  .lobby:has(.deck-shelf) > .lobby-header {
+    flex: none;
+  }
+  .deck-shelf {
+    flex: 1;
+    min-height: 0;
+  }
+  .deck-list {
+    padding: 10px;
+    gap: 7px;
+  }
+  .deck-list-scroll {
+    gap: 7px;
+  }
+  .deck-list .deck-strip-new + * {
+    margin-top: 0;
+  }
+  .deck-strip {
+    min-height: 58px;
+    padding-block: 5px;
+  }
+  .deck-strip-new {
+    min-height: 46px;
+  }
+  .deck-strip .deck-sigil {
+    width: 32px;
+    height: 32px;
+    margin-inline: 6px;
+  }
+  .deck-strip-new .deck-sigil {
+    width: 24px;
+    height: 24px;
+    margin-inline: 10px;
+  }
+  .deck-strip strong {
+    font-size: 18px;
+  }
+  .deck-strip small {
+    font-size: 13px;
+  }
+  .deck-star {
+    width: var(--tap);
+    height: var(--tap);
+    right: 0;
+  }
+  .deck-list-foot {
+    padding-top: 0;
+    flex-wrap: nowrap;
+  }
+  .deck-list-foot .outline-button {
+    flex: 1 1 auto;
+    white-space: nowrap;
+    min-height: var(--tap-sm);
+    padding: 0 8px;
+    font-size: 14px;
+  }
+  .deck-preview-info {
+    padding: 20px 26px;
+    gap: 10px;
+  }
+  .deck-preview-head {
+    max-width: 78%;
+    gap: 6px;
+  }
+  .deck-preview-info h2 {
+    font-size: 32px;
+  }
+  .deck-preview-bottom {
+    gap: 14px;
+  }
+  .deck-preview-curve small {
+    font-size: 13px;
+  }
+  .deck-preview-actions button {
+    min-height: var(--tap);
+    font-size: 14px;
+  }
+
+  /* ── Deck builder and draft table ── */
+  .deck-workshop,
+  .draft-workshop {
+    padding: 10px 14px;
+  }
+  .dk-row > .dk-name {
+    align-self: stretch;
+  }
+  .builder-deck-footer,
+  .builder-deck-footer > button {
+    font-size: 13px;
+  }
+  .builder-deck-footer > button {
+    min-height: var(--tap-sm);
+  }
+
+  /* ── Collection ── */
+  .collection-page.collection-wide {
+    padding: 10px 14px 14px;
+  }
+  .collection-subhead h1 {
+    font-size: 28px;
+  }
+  .collection-page:not(.builder-page) .all-cards-panel {
+    padding: 10px 12px;
+  }
+  .collection-filterbar {
+    margin-bottom: 10px;
+  }
+  .collection-page:not(.builder-page) .collection-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+    gap: 14px 12px;
+  }
+  .builder-dialog:has(.builder-filter-chips) h2 {
+    margin-bottom: 10px;
+    font-size: 26px;
+  }
+  .builder-dialog:has(.builder-filter-chips) .builder-chips button {
+    font-size: 14px;
+  }
+  .builder-filter-dialog-grid {
+    align-items: end;
+    gap: 10px 20px;
+  }
+  .builder-filter-dialog-grid > .builder-filter-sort {
+    grid-column: 1;
+  }
+  .builder-filter-dialog-grid > .builder-limit-filter {
+    min-height: var(--tap);
+  }
+  .builder-dialog:has(.builder-filter-chips) {
+    width: min(900px, calc(100cqw - 24px));
+    max-width: none;
+    padding: 16px 22px;
+  }
+  .builder-filter-chips {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 20px;
+  }
+  .builder-chips {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .builder-chips:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+  .builder-chips button {
+    height: var(--tap-sm);
+    padding: 0 12px;
+  }
+  .collection-card-detail {
+    padding: 18px 22px;
+  }
+  .collection-card-detail .card-detail {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px;
+  }
+  .collection-card-detail > button:first-of-type {
+    min-width: var(--tap);
+    min-height: var(--tap);
+  }
+  .card-style-controls {
+    margin-block: 12px;
+    padding-block: 10px;
+  }
+  .card-style-controls :is(header small, .card-style-options button, p) {
+    font-size: 14px;
+  }
+  .collection-card-meta {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .collection-card-meta .ownership-pips {
+    justify-self: end;
+  }
+  .collection-rarity {
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ── Packs and store: the pack on the left, its text beside it ── */
+  .store-hall {
+    padding: 10px 14px 12px;
+  }
+  .store-stage {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .store-stage > :is(.store-bar, .collection-save-error, .packs-empty) {
+    grid-column: 1 / -1;
+  }
+  .store-bar {
+    min-height: 0;
+    padding: 6px 18px;
+  }
+  .store-bar h1,
+  .profile-bar h1 {
+    font-size: 28px;
+  }
+  .store-tabs button,
+  .profile-tabs button {
+    min-height: var(--tap-sm);
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .store-bay-info {
+    align-items: flex-start;
+    justify-content: center;
+    gap: 9px;
+    padding: 8px 26px 14px 18px;
+    text-align: left;
+  }
+  .store-carousel {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, var(--black) 88%, transparent);
+  }
+  .store-bay-info h2 {
+    font-size: 32px;
+  }
+  .store-bay-info p {
+    min-height: 0;
+    font-size: 15px;
+  }
+  .store-owned {
+    font-size: 14px;
+  }
+  .store-buy {
+    margin-top: 6px;
+    justify-content: flex-start;
+  }
+  .store-buy button .crown-amount > span:not(.crown-icon) {
+    font-size: 13px;
+  }
+
+  /* ── Profile: portrait beside the name, the figures under both ── */
+  .profile-page.profile-hall {
+    padding: 10px 14px 12px;
+  }
+  .profile-bar {
+    min-height: 0;
+    padding: 6px 18px;
+  }
+  .profile-body {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .profile-identity {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-content: center;
+    gap: 12px 18px;
+    padding: 12px 20px;
+  }
+  .profile-identity .profile-fields input {
+    padding: 6px 40px 6px 12px;
+    font-size: 24px;
+  }
+  .profile-fields label,
+  .profile-fields small,
+  .profile-facts dt {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .profile-identity .profile-facts {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+  .profile-identity .profile-facts div {
+    padding: 7px 2px;
+  }
+  .profile-identity .profile-facts dd {
+    font-size: 22px;
+  }
+  .profile-page.profile-hall .profile-avatars {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 12px 20px;
+    overflow: auto;
+  }
+  .profile-page.profile-hall .profile-avatars [role="radiogroup"] {
+    max-width: none;
+  }
+  .profile-page.profile-hall .avatar-lore {
+    flex: none;
+    max-width: none;
+    padding: 12px 16px;
+  }
+  .avatar-lore .avatar-title {
+    margin: 2px 0 6px;
+    font-size: 14px;
+  }
+
+  /* ── Settings ── */
+  .settings-page {
+    width: min(960px, 100%);
+    margin-bottom: calc(-1 * var(--safe-b));
+    padding: 10px 14px calc(20px + var(--safe-b));
+  }
+  .settings-page .collection-heading {
+    margin-bottom: 10px;
+  }
+  .settings-page .collection-heading h1 {
+    font-size: 28px;
+  }
+  .settings-group {
+    padding: 12px 20px;
+    margin-bottom: 10px;
+  }
+  .settings-group h2 {
+    margin-bottom: 2px;
+    font-size: 21px;
+  }
+  .settings-group p {
+    max-width: 62ch;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .settings-group :is(select, .outline-button) {
+    min-height: var(--tap);
+    font-size: 15px;
+  }
+
+  /* ── Draft ── */
+  .draft-overview {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 400px);
+    gap: 8px 40px;
+    padding: 12px 22px 14px;
+  }
+  .draft-overview .draft-hero-copy {
+    padding-top: 0;
+    gap: 8px;
+  }
+  .draft-overview .draft-blurb {
+    display: block;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .draft-overview .draft-ladder {
+    grid-column: 2;
+    grid-row: 2 / -1;
+    gap: 9px;
+  }
+  .draft-overview .draft-cta {
+    grid-column: 1;
+    gap: 8px;
+    max-width: 480px;
+  }
+  .draft-tier,
+  .draft-medal {
+    --medal: 52px;
+  }
+  .draft-tier {
+    grid-template-columns: var(--medal) minmax(0, 1fr);
+  }
+  .draft-medal {
+    width: var(--medal);
+    height: var(--medal);
+  }
+  .draft-ladder::before {
+    left: 26px;
+  }
+  .draft-medal small {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .draft-prize {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+  }
+  .draft-prize-packs {
+    font-size: 14px;
+  }
+  .draft-page .crown-amount {
+    font-size: 15px;
+  }
+  .draft-page .crown-amount > span:not(.crown-icon) {
+    font-size: 13px;
+  }
+  .draft-workshop {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+  .draft-pane .builder-deck-footer > span:first-child {
+    display: none;
+  }
+  .draft-gallery-grid {
+    --card: min(190px, calc((100cqh - 20px) / 2 / 1.42), calc((100cqw - 32px) / 3));
+    justify-content: center;
+    align-content: center;
+    gap: 12px 16px;
+    max-width: calc(3 * var(--card) + 40px);
+    margin-inline: auto;
+  }
+
+  /* ── Adventure ── */
+  .adv-bar {
+    padding-top: 12px;
+  }
+  .adv-bar .outline-button,
+  .adv-map-tools button,
+  .adv-place footer .outline-button,
+  .adv-laid-actions button {
+    min-height: var(--tap);
+    font-size: 14px;
+  }
+  .adv-faction,
+  .adv-map-key {
+    font-size: 13px;
+  }
+  .adv-node.open span,
+  .adv-hint {
+    font-size: 18px;
+  }
+  .adv-battle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adv-battle-copy {
+    margin-top: -110px;
+  }
+  .adv-battle-copy p,
+  .adv-recruit-copy p {
+    font-size: 18px;
+  }
+  .adv-scene-text p {
+    font-size: 19px;
+  }
+  .adv-place header span,
+  .adv-summary-kicker {
+    font-size: 17px;
+  }
+  .adv-deckview-tabs button {
+    min-height: var(--tap-sm);
+    padding: 0 16px;
+  }
+  .adv-deckview .adv-x {
+    top: 50%;
+    right: 0;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    translate: 0 -50%;
+  }
+  .adv-deckview header {
+    padding-right: calc(var(--tap) + 10px);
+  }
+
+  /* ── Opening a pack ── */
+  .booster-heading p {
+    font-size: 15px;
+  }
+  .booster-close {
+    right: 4px;
+    top: 4px;
+  }
+
+  /* ── Tutorial: the coach is a strip (phoneStrip in Coach.tsx), its button beside the text ── */
+  .coach.anchored .coach-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 18px;
+    min-height: 116px;
+    padding: 6px 8px 8px 16px;
+  }
+  .coach.anchored header {
+    grid-area: 1 / 2 / auto / -1;
+    justify-self: end;
+    margin: 0;
+  }
+  .coach.anchored header > svg {
+    display: none;
+  }
+  .coach.anchored h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+  .coach.anchored p {
+    grid-column: 1 / -1;
+    padding-right: 8px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .coach.anchored .coach-body:has(footer) p {
+    grid-column: 1 / 3;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .coach.anchored footer {
+    grid-column: 3;
+    margin: 0;
+  }
+  .coach-next {
+    min-height: var(--tap);
+    font-size: 15px;
+  }
+  .coach-skip {
+    width: var(--tap-sm);
+    height: var(--tap-sm);
+  }
+}

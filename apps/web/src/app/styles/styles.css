@@ -1938,12 +1938,12 @@ select option {
   cursor: grabbing !important;
   user-select: none;
 }
+/* The hand never scrolls, so every finger movement on it belongs to the card. */
 .hand-card {
-  touch-action: pan-x;
+  touch-action: none;
 }
 .hand-card.draggable {
   cursor: grab;
-  touch-action: pan-x;
 }
 .hand-card.drag-source {
   opacity: 0.22;

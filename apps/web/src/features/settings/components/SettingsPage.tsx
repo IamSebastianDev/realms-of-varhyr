@@ -1,4 +1,5 @@
 import { stageLabel } from "../../../lib/stage";
+import { isPhone } from "../../../lib/uiScale";
 import { ResetControls } from "./ResetControls";
 import { useState } from "react";
 import { useAudio } from "../../../app/providers/AudioProvider";
@@ -60,30 +61,33 @@ export function PreferenceControls({ part }: { part?: "general" | "audio" }) {
               <option value="de">Deutsch</option>
             </select>
           </section>
-          <section className="settings-group" aria-label={msg("Screen shape")}>
-            <div>
-              <h2>{msg("Screen shape")}</h2>
-              <p>
-                {msg(
-                  "The game is drawn at one size and scaled to fit your window. Everything outside it stays black.",
-                )}
-              </p>
-            </div>
-            <select
-              aria-label={msg("Screen shape")}
-              value={preferences.screen}
-              onChange={(event) => updatePreferences({ screen: event.target.value as Screen })}
-            >
-              <option value="auto">{msg("Match my window")}</option>
-              {screens
-                .filter((shape) => shape !== "auto")
-                .map((shape) => (
-                  <option key={shape} value={shape}>
-                    {shape} ({stageLabel(shape)})
-                  </option>
-                ))}
-            </select>
-          </section>
+          {/* A phone always fills its screen. */}
+          {!isPhone() && (
+            <section className="settings-group" aria-label={msg("Screen shape")}>
+              <div>
+                <h2>{msg("Screen shape")}</h2>
+                <p>
+                  {msg(
+                    "The game is drawn at one size and scaled to fit your window. Everything outside it stays black.",
+                  )}
+                </p>
+              </div>
+              <select
+                aria-label={msg("Screen shape")}
+                value={preferences.screen}
+                onChange={(event) => updatePreferences({ screen: event.target.value as Screen })}
+              >
+                <option value="auto">{msg("Match my window")}</option>
+                {screens
+                  .filter((shape) => shape !== "auto")
+                  .map((shape) => (
+                    <option key={shape} value={shape}>
+                      {shape} ({stageLabel(shape)})
+                    </option>
+                  ))}
+              </select>
+            </section>
+          )}
           <section className="settings-group" aria-label={msg("Animations")}>
             <div>
               <h2>{msg("Animations")}</h2>

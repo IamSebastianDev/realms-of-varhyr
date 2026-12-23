@@ -1,0 +1,367 @@
+/* The match on a phone: a low stage (stage.ts), so everything sits closer and the board takes the middle (arenaView in the
+   renderer frames it to match). The players keep the corners, the hand lies between the portrait and the turn button. */
+html[data-phone="true"] {
+  .app {
+    --mat: max(118px, calc(50cqw - 470px));
+  }
+  .app .arena-shell .board-scene {
+    top: 8px;
+    height: calc(100% - 126px);
+  }
+  .board-stage {
+    top: calc(-8px - var(--safe-t));
+  }
+
+  /* ── Players ── */
+  .player-hud {
+    --face: 62px;
+    left: 8px;
+    width: 116px;
+  }
+  .player-hud.own {
+    --face: 66px;
+    bottom: 6px;
+  }
+  .player-hud.opponent {
+    top: 8px;
+  }
+  .hud-face {
+    border-width: 3px;
+    box-shadow:
+      0 0 0 3px var(--surface),
+      0 8px 16px rgb(0 0 0 / 0.6);
+  }
+  .player-hud.is-active .hud-face {
+    box-shadow:
+      0 0 0 3px var(--surface),
+      0 0 0 5px var(--gilt),
+      0 0 18px 3px rgb(var(--gilt-rgb) / 0.5);
+  }
+  .hud-life {
+    left: auto;
+    right: -22px;
+    bottom: -6px;
+    width: 40px;
+    height: 45px;
+    margin: 0;
+  }
+  .hud-life svg {
+    top: 5px;
+  }
+  .hud-life strong {
+    margin-top: 6px;
+    font-size: 21px;
+  }
+  .hud-plate {
+    margin-top: 5px;
+    padding: 5px 4px 4px;
+  }
+  .hud-plate::before {
+    margin: -5px -4px 4px;
+  }
+  .hud-plate h2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 15px;
+    line-height: 1.1;
+    white-space: normal;
+  }
+  .hud-plate > .eyebrow {
+    display: none;
+  }
+  .hud-energy {
+    min-height: 24px;
+    margin-top: 1px;
+  }
+  .hud-energy.is-response .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2px;
+    text-transform: none;
+  }
+
+  /* ── Piles ── */
+  .hud-piles {
+    gap: 10px;
+  }
+  .hud-piles.own {
+    --pile: 56px;
+    left: 12px;
+    bottom: 162px;
+  }
+  .hud-piles.opponent {
+    --pile: 50px;
+    right: 14px;
+    top: 84px;
+  }
+
+  /* ── The opponent's hand: beside the board, since the rows reach the top edge ── */
+  .enemy-hand {
+    left: auto;
+    right: 62px;
+    top: 174px;
+    min-width: 0;
+    height: 52px;
+    transform: translateX(50%);
+  }
+  .enemy-hand span {
+    width: 36px;
+    height: 52px;
+    margin: 0 -11px;
+    rotate: calc(var(--fan) * 5deg);
+    translate: 0 calc(var(--fan) * var(--fan) * 1px);
+    transform-origin: 50% 160%;
+  }
+
+  /* ── Your hand: name and numbers stay in view, the kind of card is left to the panel ── */
+  .app .hand-zone {
+    height: 130px;
+    padding: 0 150px 0 136px;
+    align-items: flex-start;
+  }
+  .app .hand-zone .hand-scroll {
+    --ch: 140px;
+    padding: 0;
+    align-items: flex-start;
+  }
+  .hand-scroll .hand-card + .hand-card {
+    margin-left: clamp(-58px, calc((6 - var(--n, 5)) * 9px - 6px), 2px);
+  }
+  .hand-scroll .hand-card:is(:hover, :focus-visible):not(.selected) {
+    transform: none;
+  }
+  .hand-scroll .hand-card.selected {
+    transform: translateY(-14px);
+  }
+  .hand-scroll .hand-card .card-identity {
+    display: none;
+  }
+  .hand-scroll .hand-card .card-information {
+    bottom: 13px;
+    gap: 3px;
+  }
+
+  /* ── Turn button ── */
+  .floating-action {
+    right: 26px;
+    bottom: 68px;
+    width: 88px;
+    height: 88px;
+  }
+  .floating-action .primary-action {
+    width: 88px;
+    height: 88px;
+    padding: 0 5px;
+    font-size: 14px;
+    box-shadow:
+      0 0 0 4px var(--surface),
+      0 0 0 5px rgb(var(--bronze-rgb) / 0.66),
+      0 10px 20px rgb(0 0 0 / 0.7);
+  }
+  .floating-action .primary-action::before {
+    display: none;
+  }
+  .phase-bauble {
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    transform: rotate(var(--a)) translateX(56px) rotate(calc(var(--a) * -1));
+  }
+  .phase-bauble.is-now {
+    transform: rotate(var(--a)) translateX(56px) rotate(calc(var(--a) * -1)) scale(1.15);
+  }
+  .floating-action .phase-button-label small {
+    font-size: 11px;
+  }
+  .floating-action .action-guidance {
+    bottom: calc(100% + 20px);
+    right: -14px;
+    width: 150px;
+  }
+  .floating-action .combat-forecast {
+    font-size: 13px;
+  }
+
+  /* ── Reading a card: one panel in the middle, whatever was tapped ── */
+  .hover-preview {
+    position: fixed;
+    inset: calc(12px + var(--safe-t)) auto auto 50%;
+    translate: -50% 0;
+    max-height: calc(100cqh - 24px);
+  }
+  .pinned-preview {
+    padding-top: 14px;
+  }
+  .preview-close {
+    width: var(--tap);
+    height: var(--tap);
+  }
+
+  /* ── Opening hand ── */
+  .choice-dialog.mulligan-dialog {
+    max-width: calc(100cqw - 40px);
+    padding: 0;
+  }
+  .choice-dialog.mulligan-dialog h2 {
+    font-size: 32px;
+  }
+  .choice-dialog.mulligan-dialog > p {
+    margin: 0;
+  }
+  .mulligan-options {
+    --pick-w: min(172px, calc((100cqw - 160px) / 5));
+    flex-wrap: nowrap;
+    margin-top: 12px;
+  }
+  .mulligan-card {
+    gap: 4px;
+  }
+  .mulligan-mark {
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    text-transform: none;
+    color: var(--ivory);
+  }
+  .mulligan-confirm {
+    margin-top: 10px;
+  }
+
+  /* ── Menu ── */
+  .match-corner {
+    top: max(8px, var(--safe-t));
+    right: max(10px, var(--safe-r));
+  }
+  .match-corner button {
+    width: var(--tap);
+    height: var(--tap);
+  }
+  .match-menu-dialog {
+    width: 620px;
+    max-width: calc(100cqw - 24px);
+    padding: 18px 24px 20px;
+  }
+  .match-menu-dialog h2 {
+    margin-bottom: 10px;
+    font-size: 28px;
+  }
+  .match-menu-dialog .match-menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+  }
+  .match-menu-dialog .match-menu > :is(.match-skip, .match-menu-hint) {
+    grid-column: 1 / -1;
+  }
+
+  /* ── What a creature can do ── */
+  .creature-actions {
+    width: 304px;
+  }
+  .creature-actions-heading button {
+    width: var(--tap-sm);
+    height: var(--tap-sm);
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+  .inline-creature-action {
+    min-height: var(--tap);
+    font-size: 15px;
+    text-align: left;
+  }
+  .inline-creature-action > span {
+    white-space: nowrap;
+  }
+  .inline-creature-action > small {
+    margin-left: auto;
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .inline-inspect-action {
+    min-height: var(--tap-sm);
+    padding: 0;
+    font-size: 13px;
+  }
+  .creature-actions > small {
+    display: none;
+  }
+
+  /* ── Log ── */
+  .battle-log {
+    max-height: none;
+    height: calc(100cqh - 90px);
+  }
+  .battle-log-head {
+    padding: 0 4px 0 14px;
+  }
+  .battle-log-head .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    text-transform: none;
+  }
+  .battle-log-head button {
+    width: var(--tap-sm);
+    height: var(--tap-sm);
+    padding: 0;
+  }
+  .battle-log-list li,
+  .battle-log-list li:is(.log-draw, .log-energy) {
+    font-size: 14px;
+  }
+  .battle-log-list li.log-turn {
+    font-size: 17px;
+  }
+
+  /* A pile is small; the finger may land around it. */
+  .hud-discard::after {
+    content: "";
+    position: absolute;
+    inset: -10px -12px;
+  }
+
+  /* ── Drawing: keep one of two ── */
+  /* Heading, cards and their buttons fit the height that Safari's bars leave. */
+  .draw-dialog .draw-board {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 10px;
+  }
+  .draw-dialog .draw-zone {
+    justify-self: center;
+    width: min(100%, 200px);
+    text-align: center;
+  }
+  .draw-dialog .draw-cards {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  /* As wide as the two buttons below a card. */
+  .draw-dialog .draw-card {
+    flex: 0 0 312px;
+    max-width: none;
+  }
+  .draw-dialog .draw-card-art {
+    width: min(210px, calc((100cqh - 232px) / 1.42));
+    height: auto;
+  }
+  .draw-dialog .draw-card-art .art-card {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1 / 1.42;
+  }
+  .draw-dialog .draw-card-fallback {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+  .draw-card-fallback button {
+    min-height: var(--tap);
+    padding: 0 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .draw-zone small {
+    font-size: 13px;
+  }
+}

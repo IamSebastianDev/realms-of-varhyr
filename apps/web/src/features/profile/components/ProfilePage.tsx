@@ -1,6 +1,7 @@
 import { t as msg, useLanguage } from "@realms/ui/i18n";
 import { useState, type CSSProperties } from "react";
 import { Check, Pencil } from "lucide-react";
+import { isPhone } from "../../../lib/uiScale";
 import { Avatar } from "../../../components/Avatar";
 import {
   avatars,
@@ -58,7 +59,7 @@ export function ProfilePage() {
         <div className="profile-body">
           <section className="profile-identity" aria-label={msg("Your profile")}>
             <div className="profile-portrait">
-              <Avatar id={chosen.id} size={190} />
+              <Avatar id={chosen.id} size={isPhone() ? 104 : 190} />
             </div>
             <div className="profile-fields">
               <label>

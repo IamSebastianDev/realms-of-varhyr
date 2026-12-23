@@ -10,9 +10,11 @@ import { other } from "@realms/core";
 import type { SlotFaces } from "@realms/renderer/Board";
 import { cardBackArt, cardBackById } from "../../../card-backs/lib/cardBacks";
 import { fxField } from "../../lib/fx/field";
+import { useArenaFraming } from "../../hooks/useArenaFraming";
 import { useMatch } from "../../MatchContext";
 
 export function BoardCanvas({ faces }: { faces: SlotFaces }) {
+  const framing = useArenaFraming();
   const {
     arena,
     beginPlay,
@@ -48,6 +50,7 @@ export function BoardCanvas({ faces }: { faces: SlotFaces }) {
       >
         <Board
           field={arena}
+          framing={framing}
           view={view}
           viewer={viewer}
           registry={registry}

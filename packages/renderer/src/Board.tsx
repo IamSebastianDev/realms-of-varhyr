@@ -19,7 +19,6 @@ import * as THREE from "three";
 import { Air } from "./arena/Air";
 import {
   applyArenaCamera,
-  arenaView,
   CARD_H,
   CARD_W,
   LANE_PITCH,
@@ -912,6 +911,7 @@ function SceneBoard({
   lane = null,
   faces,
   field,
+  framing,
   effects,
   sleeves,
   upcoming,
@@ -923,6 +923,8 @@ function SceneBoard({
   sleeves?: Partial<Record<PlayerId, string>>;
   /** The battlefield this match is played on. */
   field: Arena;
+  /** Where the board stands on the stage. */
+  framing: ArenaView;
   placementSlots?: number[];
   /** The lane under the pointer, softly lit. */
   lane?: number | null;
@@ -951,7 +953,7 @@ function SceneBoard({
   const soon = upcoming?.join("\n") ?? "";
   useEffect(() => preparePictures(soon ? soon.split("\n") : []), [soon]);
   const wrapper = useRef<HTMLDivElement>(null),
-    [stage, setStage] = useState<{ width: number; origin: Origin } | null>(null);
+    [origin, setOrigin] = useState<Origin>({ x: 0, y: 0 });
   const lighting = useMemo(() => new ArenaLighting(), []);
   // A blow against a player lands on that whole side of the field.
   const lives = useRef({ own: view.players[own].life, enemy: view.players[enemy].life });
@@ -968,21 +970,16 @@ function SceneBoard({
   useLayoutEffect(() => {
     const element = wrapper.current!;
     const measure = () =>
-      setStage((old) => {
-        const width = element.offsetWidth,
-          x = -element.offsetLeft,
+      setOrigin((old) => {
+        const x = -element.offsetLeft,
           y = -element.offsetTop;
-        return old && old.width === width && old.origin.x === x && old.origin.y === y
-          ? old
-          : { width, origin: { x, y } };
+        return old.x === x && old.y === y ? old : { x, y };
       });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
-  const framing = useMemo(() => arenaView(stage?.width || 1600), [stage?.width]),
-    origin = stage?.origin ?? { x: 0, y: 0 };
+  }, [framing]);
   return (
     <div ref={wrapper} className="board-stage">
       <Canvas

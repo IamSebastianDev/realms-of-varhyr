@@ -208,3 +208,9 @@ html[data-touch-dragging] {
 [data-lifted] {
   visibility: hidden;
 }
+/* No keyboard, no hint about its keys. */
+@media (pointer: coarse) {
+  .is-key {
+    display: none;
+  }
+}

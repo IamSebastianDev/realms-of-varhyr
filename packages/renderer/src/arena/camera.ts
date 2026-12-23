@@ -33,10 +33,23 @@ export type ArenaView = {
   x: number;
   y: number;
 };
-/** The board stands in the middle of the stage, above the hand; the smallest stage still has room for five lanes. */
-export function arenaView(stageWidth: number): ArenaView {
-  const scale = Math.min(1, (stageWidth - 40) / 980);
-  return { scale, x: stageWidth / 2, y: 316 * scale };
+export type Insets = { left: number; top: number; right: number; bottom: number };
+const NONE: Insets = { left: 0, top: 0, right: 0, bottom: 0 };
+/**
+ * The board stands in the middle of the stage, above the hand; the smallest stage still has room for five lanes. `safe` is
+ * what a notch takes from the edges: the picture runs on beneath it, the cards keep clear.
+ */
+export function arenaView(stageWidth: number, stageHeight = 900, safe = NONE): ArenaView {
+  const width = stageWidth - safe.left - safe.right,
+    height = stageHeight - safe.top - safe.bottom,
+    x = safe.left + width / 2;
+  // The low stage of a phone: the players stand beside the rows, and the hand gets what is left below them.
+  if (height < 700) {
+    const scale = Math.min((width - 236) / 930, (height - 118) / 392);
+    return { scale, x, y: safe.top + 10 + 174 * scale };
+  }
+  const scale = Math.min(1, (width - 40) / 980);
+  return { scale, x, y: safe.top + 316 * scale };
 }
 
 /** Where the whole picture goes on the stage, for a plain CSS background. */
