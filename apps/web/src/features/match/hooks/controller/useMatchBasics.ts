@@ -1,7 +1,8 @@
 import { type DeckName } from "../../lib/session";
 import { type Mode } from "../../lib/matchTypes";
 import { type Screen } from "../../../lobby/lib/lobbyTypes";
-import { ambienceAvailable, screenBeds } from "../../../audio/catalog";
+import { arenaFor } from "@realms/renderer/arena/scene";
+import { battlefieldBed, screenAmbience, screenBeds } from "../../../audio/catalog";
 import { defaultDeckId } from "@realms/content";
 import { playerCommands, stepAfter } from "../../../tutorial/tutorial";
 import { preloadPacks } from "../../../boosters/components/packScene";
@@ -58,10 +59,18 @@ export function useMatchBasics({
   });
   const ownBack = useCardBack(!watching && !hotseat ? customDeck?.back : undefined);
   const [screen, setScreen] = useState<Screen>("match");
-  const { setAmbience } = useAudio();
+  const { setAmbience } = useAudio(),
+    arena = arenaFor(sessionSnapshot.matchId).id;
   useEffect(() => {
-    setAmbience(ambienceAvailable ? (screenBeds[screen] ?? null) : null);
-  }, [screen, setAmbience]);
+    setAmbience(
+      screen === "match"
+        ? battlefieldBed(arena)
+        : screenAmbience
+          ? (screenBeds[screen] ?? null)
+          : null,
+    );
+    return () => setAmbience(null);
+  }, [screen, arena, setAmbience]);
   useEffect(() => {
     preloadPacks();
   }, []);

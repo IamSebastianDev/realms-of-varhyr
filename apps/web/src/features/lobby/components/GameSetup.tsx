@@ -1,23 +1,23 @@
 import { t as msg, useLanguage } from "@realms/ui/i18n";
 import { Check, ChevronDown, Cpu, Globe, Swords, Users, X } from "lucide-react";
+import { FactionIcon } from "@realms/renderer/FactionIcon";
 import { BurnEmbers } from "../../match/components/BurnEmbers";
 import { useEffect, useRef, useState } from "react";
 import { BuilderDialog } from "../../decks/components/BuilderDialog";
 import { CardBackFace } from "../../card-backs/components/CardBackFace";
 import { useCardBack } from "../../card-backs/stores/cardBackStore";
-import { registry } from "@realms/content";
+import { factionInfo, registry } from "@realms/content";
 import { deckRules } from "@realms/contracts";
 import { validateDeck } from "@realms/core";
 import { missingDeckCopies } from "../../collection/lib/collection";
-import { showcaseOf } from "../../decks/components/DeckShelf";
+import { leanings, showcaseOf } from "../../decks/components/DeckShelf";
 import "../styles/game-setup.css";
 import { AdventurePicker } from "../../adventure/components/AdventurePicker";
-import { DraftBlade } from "../../draft/components/DraftBlade";
 import { MultiplayerLobby } from "../../multiplayer/components/MultiplayerLobby";
 import type { MatchSession } from "../../match/session/MatchSession";
 import { cardArtUrl } from "../../../lib/cardArtUrl";
 
-export type SetupMode = "practice" | "hotseat" | "online" | "adventure" | "draft";
+export type SetupMode = "practice" | "hotseat" | "online" | "adventure";
 type Props = {
   mode: SetupMode;
   setMode: (mode: SetupMode) => void;
@@ -30,11 +30,10 @@ type Props = {
   setOpponentId: (id: string) => void;
   start: (skirmish: boolean) => void;
   startAdventure: () => void;
-  openDraft: (preset: string) => void;
   startSession: (session: MatchSession) => void;
 };
 
-/** One deck as a tile: art, name, state and sleeve. Used for the chosen deck and in the deck dialog. */
+/** One deck as a tile in the deck dialog: art, name, state and sleeve. */
 function DeckTile({
   deck,
   ownedCopies,
@@ -81,6 +80,33 @@ function DeckTile({
   );
 }
 
+/** The deck the match is played with, on its own painting: factions, name, size and sleeve. */
+function ChosenDeck({ deck, ready }: { deck: Props["options"][number]; ready: boolean }) {
+  const back = useCardBack(deck.back);
+  return (
+    <div className="setup-hero">
+      <div>
+        <p className="setup-hero-factions">
+          {leanings(deck.cards)
+            .slice(0, 2)
+            .map((faction) => (
+              <span key={faction}>
+                <FactionIcon faction={faction} />
+                {msg(factionInfo[faction]?.name ?? faction)}
+              </span>
+            ))}
+        </p>
+        <h3>{msg(deck.name)}</h3>
+        <small>
+          {deck.cards.length} {msg("cards")}
+          {ready && ` · ${msg("Ready to play")}`}
+        </small>
+      </div>
+      <CardBackFace id={back} className="setup-hero-sleeve" />
+    </div>
+  );
+}
+
 export function GameSetup(props: Props) {
   useLanguage();
   const [picking, setPicking] = useState(false),
@@ -90,13 +116,9 @@ export function GameSetup(props: Props) {
   const missing = chosen ? missingDeckCopies(chosen.cards, props.ownedCopies) : [];
   const issues = chosen ? validateDeck(chosen.cards, registry) : [msg("Choose a deck.")];
   const playable = !!chosen && !issues.length && !missing.length;
-  const playing = props.mode !== "adventure" && props.mode !== "draft";
-  const title =
-    props.mode === "adventure"
-      ? msg("Adventure")
-      : props.mode === "draft"
-        ? msg("Faction draft")
-        : msg("Play a match");
+  const playing = props.mode !== "adventure";
+  const title = playing ? msg("Play a match") : msg("Adventure");
+  const scene = playing && chosen ? showcaseOf(chosen)[0] : undefined;
   useEffect(() => {
     pane.current?.querySelector<HTMLButtonElement>("button")?.focus();
   }, []);
@@ -136,13 +158,21 @@ export function GameSetup(props: Props) {
     <div className="setup-backdrop" onClick={props.close}>
       <section
         ref={pane}
-        className="game-setup-pane"
+        className={`game-setup-pane ${props.mode === "online" ? "busy" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="game-setup-title"
         onClick={(event) => event.stopPropagation()}
         onKeyDown={onKeyDown}
       >
+        {scene && (
+          <span
+            key={scene.id}
+            className="setup-scene"
+            aria-hidden="true"
+            style={{ backgroundImage: `url(${cardArtUrl(scene.id)})` }}
+          />
+        )}
         <header className="setup-heading">
           <h2 id="game-setup-title">{title}</h2>
           <button
@@ -154,6 +184,7 @@ export function GameSetup(props: Props) {
           </button>
         </header>
         <div className="setup-scroll">
+          {playing && chosen && <ChosenDeck deck={chosen} ready={playable} />}
           {playing && (
             <div className="setup-modes setup-opponents" role="group" aria-label={msg("Opponent")}>
               <button
@@ -184,8 +215,6 @@ export function GameSetup(props: Props) {
           )}
           {props.mode === "adventure" ? (
             <AdventurePicker onStarted={props.startAdventure} />
-          ) : props.mode === "draft" ? (
-            <DraftBlade open={props.openDraft} />
           ) : props.mode === "online" ? (
             <MultiplayerLobby
               compact
@@ -196,35 +225,6 @@ export function GameSetup(props: Props) {
             />
           ) : (
             <div className="local-game-setup">
-              <h3 className="setup-label" id="setup-decks">
-                {msg("Your deck")}
-              </h3>
-              {chosen ? (
-                <div className="setup-chosen" aria-labelledby="setup-decks">
-                  <DeckTile
-                    deck={chosen}
-                    ownedCopies={props.ownedCopies}
-                    selected={false}
-                    onPick={() => setPicking(true)}
-                  />
-                  <button
-                    ref={changeButton}
-                    className="setup-change"
-                    onClick={() => setPicking(true)}
-                  >
-                    {msg("Change deck")}
-                    <ChevronDown size={14} />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  ref={changeButton}
-                  className="setup-change"
-                  onClick={() => setPicking(true)}
-                >
-                  {msg("Choose a deck")}
-                </button>
-              )}
               {picking && (
                 <BuilderDialog
                   title={msg("Choose a deck")}
@@ -275,15 +275,25 @@ export function GameSetup(props: Props) {
                       : issues[0]}
                 </p>
               )}
-              <button
-                className="gold-button start-play setup-start"
-                disabled={!playable}
-                onClick={() => props.start(false)}
-              >
-                <BurnEmbers />
-                <span>{msg("Start game")}</span>
-                <Swords size={23} />
-              </button>
+              <div className="setup-actions">
+                <button
+                  ref={changeButton}
+                  className="setup-change"
+                  onClick={() => setPicking(true)}
+                >
+                  {chosen ? msg("Change deck") : msg("Choose a deck")}
+                  <ChevronDown size={16} />
+                </button>
+                <button
+                  className="gold-button start-play setup-start"
+                  disabled={!playable}
+                  onClick={() => props.start(false)}
+                >
+                  <BurnEmbers />
+                  <span>{msg("Start game")}</span>
+                  <Swords size={23} />
+                </button>
+              </div>
             </div>
           )}
         </div>

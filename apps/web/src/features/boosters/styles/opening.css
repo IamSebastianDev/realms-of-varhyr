@@ -1,0 +1,356 @@
+/* Opening a booster at the altar of the Packs page: the same painting, brought to life by the light that gathers in the pack. */
+.modal-backdrop.booster-backdrop {
+  --glow-rgb: 255 208 128;
+  background: var(--black);
+  backdrop-filter: none;
+  animation: altar-in 0.3s ease-out both;
+}
+.booster-backdrop[data-best="rare"] {
+  --glow-rgb: 172 128 255;
+}
+.booster-backdrop[data-best="legendary"] {
+  --glow-rgb: 255 184 72;
+}
+@keyframes altar-in {
+  from {
+    opacity: 0;
+  }
+}
+.altar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Framed like the painting behind the page, so opening a pack does not move the place. */
+.altar-picture {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * 1672 / 941);
+  aspect-ratio: 1672 / 941;
+  translate: -50% -50%;
+  background: url("/art/screen-packs.jpg") center / 100% 100%;
+  filter: saturate(0.9);
+}
+/* The two braziers beside the steps. */
+.altar-fire {
+  position: absolute;
+  left: 22.2%;
+  top: 70.5%;
+  width: 17%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 176 84 / 0.6),
+    rgb(255 130 44 / 0.2) 34%,
+    rgb(255 130 44 / 0) 68%
+  );
+  animation: altar-fire 2.3s ease-in-out infinite;
+}
+.altar-fire + .altar-fire {
+  left: 79%;
+  top: 77%;
+  animation: altar-fire 1.9s -0.7s ease-in-out infinite;
+}
+@keyframes altar-fire {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  23% {
+    opacity: 0.95;
+  }
+  41% {
+    opacity: 0.62;
+  }
+  64% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.7;
+  }
+}
+.altar-shade,
+.altar-light,
+.altar-dark {
+  position: absolute;
+  inset: 0;
+}
+.altar-shade {
+  background: radial-gradient(
+    ellipse 80% 84% at 50% 46%,
+    rgb(var(--shade-rgb) / 0.42),
+    rgb(var(--shade-rgb) / 0.95)
+  );
+  opacity: 0.6;
+  transition: opacity 0.9s;
+}
+/* The shaft of light falling on the altar, in the colour of what is inside. */
+.altar-light {
+  background:
+    radial-gradient(
+      ellipse 24% 96% at 53% 0%,
+      rgb(var(--glow-rgb) / 0.72),
+      rgb(var(--glow-rgb) / 0.26) 48%,
+      rgb(var(--glow-rgb) / 0) 100%
+    ),
+    radial-gradient(
+      ellipse 48% 50% at 50% 46%,
+      rgb(var(--glow-rgb) / 0.42),
+      rgb(var(--glow-rgb) / 0)
+    );
+  opacity: 0;
+}
+[data-phase="gather"] .altar-light {
+  animation: altar-gather var(--gather) cubic-bezier(0.6, 0, 0.9, 0.6) both;
+}
+[data-phase="struck"] .altar-light {
+  animation: altar-strike 1.6s ease-out both;
+}
+[data-phase="cards"] .altar-light {
+  opacity: 0.2;
+  transition: opacity 0.8s;
+}
+[data-phase="cards"] .altar-shade {
+  opacity: 0.96;
+}
+@keyframes altar-gather {
+  to {
+    opacity: 0.8;
+  }
+}
+@keyframes altar-strike {
+  0% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.2;
+  }
+}
+[data-best="legendary"][data-phase="struck"] .altar-shade {
+  opacity: 0.2;
+}
+/* The place goes dark for a legendary, before the card has even turned. */
+.altar-dark {
+  background: rgb(var(--shade-rgb) / 0.86);
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+[data-moment] .altar-dark {
+  opacity: 1;
+}
+
+.booster-backdrop .booster-heading {
+  transition: opacity 0.5s;
+}
+.booster-backdrop:not([data-phase="cards"]) .booster-heading,
+.booster-backdrop[data-moment] :is(.booster-heading, .booster-actions, .booster-close) {
+  opacity: 0;
+}
+.booster-backdrop :is(.booster-actions, .booster-close) {
+  transition: opacity 0.4s;
+}
+.booster-backdrop .booster-heading p {
+  color: var(--ivory);
+  text-shadow: 0 1px 6px var(--black);
+}
+.booster-backdrop .booster-card-back {
+  overflow: hidden;
+  border: 0;
+  background: none;
+}
+.booster-backdrop .booster-card-back::before {
+  display: none;
+}
+.booster-backdrop .booster-card-back > .card-back-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.booster-backdrop .booster-slot {
+  transition: opacity 0.5s;
+}
+.booster-backdrop[data-moment] .booster-slot:not(.chosen) {
+  opacity: 0.12;
+}
+/* The light spills over the whole place, and goes up with the card. */
+.booster-backdrop .booster-light {
+  position: fixed;
+  inset: 0;
+  transition: opacity 0.5s;
+}
+.booster-backdrop[data-moment="risen"] .booster-light {
+  opacity: 0;
+}
+.booster-backdrop .booster-slot.risen {
+  visibility: hidden;
+}
+.booster-backdrop .booster-slot.chosen.charging,
+.booster-backdrop .booster-slot.chosen.charging .booster-card-back {
+  animation-duration: 1.15s;
+}
+
+/* A legendary stands alone. */
+.legend {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 90px;
+  padding: 0 max(8cqw, var(--safe-r)) 0 max(8cqw, var(--safe-l));
+}
+.legend-figure {
+  --w: min(430px, 28cqw, 56cqh);
+  position: relative;
+  justify-self: end;
+}
+.legend-card {
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 512 / 720;
+}
+.legend-card .art-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-shadow:
+    0 0 0 2px rgb(255 214 130 / 0.75),
+    0 0 110px rgb(255 184 72 / 0.42),
+    0 50px 70px -20px rgb(var(--scene-black-rgb) / 0.9);
+}
+.legend-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--w) * 3.1);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgb(255 190 84 / 0.42), rgb(255 190 84 / 0) 52%),
+    repeating-conic-gradient(
+      rgb(255 200 104 / 0) 0 5deg,
+      rgb(255 200 104 / 0.34) 9deg,
+      rgb(255 200 104 / 0) 14deg 26deg
+    );
+  mask-image: radial-gradient(circle, var(--black) 20%, transparent 68%);
+  animation:
+    altar-in 0.9s both,
+    legend-turn 120s linear infinite;
+}
+@keyframes legend-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.legend-words {
+  max-width: 620px;
+}
+.legend-words > * {
+  animation: legend-words 0.8s ease-out both;
+}
+.legend-words > :nth-child(1) {
+  animation-delay: 0.45s;
+}
+.legend-words > :nth-child(2) {
+  animation-delay: 0.55s;
+}
+.legend-words > :nth-child(n + 3) {
+  animation-delay: 0.8s;
+}
+@keyframes legend-words {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+.legend-words small {
+  display: block;
+  font: 500 24px/1 var(--serif);
+  color: rgb(255 205 120);
+}
+.legend-words h3 {
+  margin: 10px 0 12px;
+  font: 500 clamp(46px, 5.6cqw, 88px)/1 var(--serif);
+  color: var(--gilt-white);
+  text-shadow:
+    0 0 50px rgb(255 184 72 / 0.55),
+    0 3px 14px var(--black);
+  text-wrap: balance;
+}
+.legend-words p {
+  margin: 0;
+  font-size: 17px;
+  color: var(--ivory);
+}
+.legend-words blockquote {
+  margin: 26px 0 0;
+  max-width: 48ch;
+  font: italic 500 22px/1.45 var(--serif);
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+.legend-air {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.legend-air i {
+  position: absolute;
+  left: var(--x);
+  bottom: -10px;
+  width: calc(4px * var(--s));
+  height: calc(4px * var(--s));
+  border-radius: 50%;
+  background: rgb(255 214 130);
+  box-shadow: 0 0 10px 2px rgb(255 184 72 / 0.7);
+  opacity: 0;
+  animation: legend-rise var(--d) linear var(--l) infinite;
+}
+@keyframes legend-rise {
+  12% {
+    opacity: 0.9;
+  }
+  65% {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0;
+    transform: translate(40px, -92cqh);
+  }
+}
+.legend-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.legend-hit:focus-visible {
+  outline: none;
+}
+.legend.leaving > :not(.legend-figure),
+.legend.leaving .legend-rays {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.legend.leaving .legend-words > * {
+  animation: none;
+}
+@container stage (max-height: 620px) {
+  .legend {
+    gap: 50px;
+  }
+  .legend-words blockquote {
+    margin-top: 14px;
+    font-size: 17px;
+  }
+}

@@ -13,6 +13,7 @@ export function MulliganDialog() {
   const {
     clearHoverPreview,
     covered,
+    faceOff,
     live,
     mulliganPick,
     online,
@@ -27,7 +28,7 @@ export function MulliganDialog() {
     watching,
   } = useMatch();
   const arriving = useArrivingCards(),
-    open = !watching && view.pending?.kind === "mulligan" && !covered && !thinking,
+    open = !watching && view.pending?.kind === "mulligan" && !covered && !faceOff && !thinking,
     pendingId = view.pending?.kind === "mulligan" ? view.pending.id : null,
     dealt = useRef<string | null>(null);
   // The opening hand is dealt from the library when the dialog first shows, once per mulligan step.
@@ -45,12 +46,13 @@ export function MulliganDialog() {
   }, [open, pendingId]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      {!watching && view.pending?.kind === "mulligan" && !covered && !thinking && (
-        <PeekBackdrop back={msg("Back to your hand")}>
+      {open && view.pending?.kind === "mulligan" && (
+        <PeekBackdrop className="mulligan-backdrop" back={msg("Back to your hand")}>
           <div className="choice-dialog mulligan-dialog">
-            <h2>
+            <h2>{msg("Your opening hand")}</h2>
+            <p>
               {msg("Replace up to")} {view.pending.max} {msg("cards")}
-            </h2>
+            </p>
             <div className="choice-options mulligan-options">
               {view.pending.options.map((id) => {
                 const picked = mulliganPick.includes(id),

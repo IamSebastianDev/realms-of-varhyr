@@ -55,9 +55,11 @@ export function useMatchOverlays(
   // and `state.outcome` object, and treating that as a change closed the card info whenever anything happened.
   const pendingKind = view.pending?.kind,
     over = !!state.outcome,
-    dragging = !!drag;
+    dragging = !!drag,
+    inHand = !!previewRequest && view.cards[previewRequest.cardId]?.zone === "hand";
+  // Moving along the hand turns from card to card at once; only the first one waits, so a passing pointer opens nothing.
+  const readAt = useRef(-1000);
   useEffect(() => {
-    setPreview(null);
     if (
       !previewRequest ||
       actionCard ||
@@ -66,15 +68,38 @@ export function useMatchOverlays(
       covered ||
       (pendingKind && pendingKind !== "mulligan") ||
       over
-    )
+    ) {
+      setPreview(null);
       return;
-    if (previewRequest.pinned) {
+    }
+    if (previewRequest.pinned || (inHand && performance.now() - readAt.current < 260)) {
       setPreview(previewRequest);
       return;
     }
-    const timer = setTimeout(() => setPreview(previewRequest), 420);
+    setPreview(null);
+    const timer = setTimeout(() => setPreview(previewRequest), inHand ? 170 : 420);
     return () => clearTimeout(timer);
-  }, [previewRequest, actionCard, dragging, panel, covered, pendingKind, over]);
+  }, [previewRequest, inHand, actionCard, dragging, panel, covered, pendingKind, over]);
+  /** The hand card that is held up to be read; elsewhere, and where there is no room, the floating panel is used. */
+  const reading =
+    preview &&
+    !preview.pinned &&
+    !actionCard &&
+    !dragging &&
+    !panel &&
+    !covered &&
+    !pendingKind &&
+    !over &&
+    view.cards[preview.cardId]?.zone === "hand" &&
+    stageWidth() >= 901
+      ? preview.cardId
+      : null;
+  useEffect(() => {
+    if (reading)
+      return () => {
+        readAt.current = performance.now();
+      };
+  }, [reading]);
   // A new game state closes the preview only when the card it shows has left its place; otherwise the card info stays open
   // while the opponent plays or the clock runs. A different viewer always closes it.
   const shownAt = useRef<string | null>(null);
@@ -182,6 +207,7 @@ export function useMatchOverlays(
         }
       : { left: 10, top: 100 };
   return {
+    reading,
     previewCard,
     previewDef,
     previewStats,

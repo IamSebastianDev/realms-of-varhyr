@@ -1,69 +1,60 @@
 import { t as msg, useLanguage } from "@realms/ui/i18n";
 import type { CSSProperties } from "react";
 import type { CardDefinition } from "@realms/contracts";
-import { ArtCard } from "@realms/ui/CardPresentation";
+import { ArtCard, cardAbilityDescriptions } from "@realms/ui/CardPresentation";
+import { elementColor, SPELL_LEAVES, type Element } from "../lib/fx/elements";
+import type { Point } from "../lib/fx/field";
 
-export type SpellTone = "damage" | "heal" | "arcane";
 export type SpellFx = {
   id: string;
   card: CardDefinition;
   caster: "mine" | "theirs";
-  tone: SpellTone;
-  from: { x: number; y: number };
-  to: { x: number; y: number } | null;
+  element: Element;
+  /** Seconds the card is held up before the spell goes off. */
+  delay: number;
+  /** Where the card comes from, where it is shown, and what it strikes. */
+  start?: Point;
+  from: Point;
+  to: Point[];
 };
 
-const toneColor: Record<SpellTone, string> = {
-  damage: "#ff9a6b",
-  heal: "#9fe0a0",
-  arcane: "#7fd0dc",
-};
-export const spellTone = (card: CardDefinition): SpellTone =>
-  card.cast?.some((a) => a.id === "damage")
-    ? "damage"
-    : card.cast?.some((a) => a.id === "heal")
-      ? "heal"
-      : "arcane";
-
-/** Screen-space presentation only: the engine has already resolved the spell, which would otherwise vanish into the discard pile. */
+/**
+ * The card of a spell, held up for a moment until the spell itself leaves it (lib/fx/spells paints that part).
+ * Presentation only: the engine has already resolved the spell, which would otherwise vanish into the discard pile.
+ */
 export function SpellCast({ casts }: { casts: SpellFx[] }) {
   useLanguage();
   return (
     <div className="spell-casts" aria-hidden="true">
-      {casts.map((fx) => {
-        const color = toneColor[fx.tone],
-          { from, to } = fx;
-        const path = to
-          ? `M ${from.x} ${from.y} Q ${(from.x + to.x) / 2 + (to.x >= from.x ? 40 : -40)} ${Math.min(from.y, to.y) - 70} ${to.x} ${to.y}`
-          : "";
-        return (
-          <div
-            key={fx.id}
-            className={`spell-cast ${fx.caster}`}
-            style={{ "--spell-color": color } as CSSProperties}
-          >
-            <div className="spell-reveal" style={{ left: from.x, top: from.y }}>
-              <ArtCard detail={false} card={fx.card} reduced />
-              <span className="spell-caption">
-                {fx.caster === "mine" ? msg("You cast") : msg("Opponent casts")}
-                <b>{msg(fx.card.name)}</b>
-              </span>
-            </div>
-            {to && (
-              <>
-                <svg>
-                  <path d={path} pathLength={1} className="spell-bolt" />
-                </svg>
-                <b
-                  className="spell-orb"
-                  style={{ offsetPath: `path("${path}")` } as CSSProperties}
-                />
-                <i className="spell-impact" style={{ left: to.x, top: to.y }} />
-              </>
+      {casts.map(({ id, card, caster, element, delay, start, from }) => (
+        <div
+          key={id}
+          className={`spell-reveal ${caster}`}
+          style={
+            {
+              left: from.x,
+              top: from.y,
+              "--spell-color": elementColor[element],
+              "--spell-time": `${delay + SPELL_LEAVES + 0.12}s`,
+              "--from-x": `${start ? start.x - from.x : 0}px`,
+              "--from-y": `${start ? start.y - from.y : 60}px`,
+            } as CSSProperties
+          }
+        >
+          <ArtCard detail={false} card={card} reduced />
+          <span className="spell-caption">
+            {caster === "mine" ? msg("You cast") : msg("Opponent casts")}
+            <b>{msg(card.name)}</b>
+            {caster === "theirs" && (
+              <small>
+                {cardAbilityDescriptions(card)
+                  .map((ability) => ability.description)
+                  .join(" ")}
+              </small>
             )}
-          </div>
-        );
-      })}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }

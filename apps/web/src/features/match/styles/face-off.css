@@ -1,0 +1,378 @@
+/* Before a match: two painted halves of the screen meet along a slanted seam, then draw apart over the battlefield. */
+.face-off {
+  /* Where the seam runs: left of the middle at the top, right of it at the bottom. */
+  --high: 43%;
+  --low: 57%;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+.face-off::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--black);
+}
+.face-off.meet::before {
+  animation: fo-reveal 0.01s 0.7s both;
+}
+.face-off.part::before {
+  opacity: 0;
+}
+@keyframes fo-reveal {
+  to {
+    opacity: 0;
+  }
+}
+.fo-side {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.fo-side.you {
+  --off: -62%;
+  clip-path: polygon(0 0, var(--high) 0, var(--low) 100%, 0 100%);
+}
+.fo-side.foe {
+  --off: 62%;
+  clip-path: polygon(var(--high) 0, 100% 0, 100% 100%, var(--low) 100%);
+}
+.face-off.wait .fo-side,
+.face-off.wait .fo-seam,
+.face-off.wait .fo-first {
+  visibility: hidden;
+}
+.face-off.meet .fo-side {
+  animation: fo-in 0.62s cubic-bezier(0.5, 0, 0.75, 0.6) both;
+}
+.face-off.part .fo-side {
+  transform: translateX(var(--off));
+  transition: transform 0.6s cubic-bezier(0.6, 0, 0.9, 0.5);
+}
+@keyframes fo-in {
+  from {
+    transform: translateX(var(--off));
+  }
+}
+.fo-art {
+  position: absolute;
+  inset: -2% 0;
+  width: 60%;
+  background: var(--surface) center 18% / cover;
+  filter: brightness(0.5) saturate(0.85);
+}
+.fo-side.foe .fo-art {
+  left: auto;
+  right: 0;
+}
+/* The slow drift that keeps the pictures alive while the sides stand. */
+.face-off.meet .fo-art {
+  animation: fo-drift 3.4s ease-out both;
+}
+@keyframes fo-drift {
+  from {
+    transform: scale(1.12);
+  }
+}
+.fo-side.secret .fo-art {
+  background-position: center;
+  filter: brightness(0.26) blur(3px);
+}
+.fo-side::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 60% 70% at 30% 100%,
+      color-mix(in srgb, var(--tint, var(--bronze)) 26%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(20deg, rgb(var(--shade-rgb) / 0.86) 8%, rgb(var(--shade-rgb) / 0) 52%);
+}
+.fo-side.foe::after {
+  background:
+    radial-gradient(
+      ellipse 60% 70% at 70% 0%,
+      color-mix(in srgb, var(--tint, var(--bronze)) 26%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(200deg, rgb(var(--shade-rgb) / 0.86) 8%, rgb(var(--shade-rgb) / 0) 52%);
+}
+
+.fo-cards {
+  --w: min(228px, 14.5cqw, 29cqh);
+  position: absolute;
+  z-index: 1;
+  top: 35cqh;
+  left: 23.5cqw;
+  width: 0;
+  height: 0;
+}
+.foe .fo-cards {
+  top: 65cqh;
+  left: 76.5cqw;
+}
+.fo-cards > div {
+  position: absolute;
+  width: var(--w);
+  aspect-ratio: 512 / 720;
+  left: calc(var(--w) * -0.5);
+  top: calc(var(--w) * -0.703);
+  transform: translateX(calc(var(--n) * var(--w) * 0.8))
+    translateY(calc(var(--n) * var(--n) * var(--w) * 0.12)) rotate(calc(var(--n) * 7deg)) scale(0.9);
+}
+.fo-cards > .lead {
+  z-index: 1;
+  transform: none;
+}
+.face-off.meet .fo-cards > div {
+  animation: fo-card 0.8s calc(0.3s + (var(--n) + 1) * 0.07s) cubic-bezier(0.16, 0.86, 0.24, 1) both;
+}
+@keyframes fo-card {
+  from {
+    opacity: 0;
+    transform: translateY(150px) rotate(0) scale(0.86);
+  }
+}
+.fo-cards :is(.art-card, .card-back-face) {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  pointer-events: none;
+  box-shadow: 0 26px 44px -10px rgb(var(--scene-black-rgb) / 0.85);
+}
+
+.fo-name {
+  position: absolute;
+  z-index: 2;
+  left: max(64px, var(--safe-l));
+  bottom: 60px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.foe .fo-name {
+  left: auto;
+  bottom: auto;
+  right: max(64px, var(--safe-r));
+  top: 60px;
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.fo-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  box-shadow:
+    0 0 0 2px rgb(var(--bronze-rgb) / 0.8),
+    0 0 0 7px rgb(var(--shade-rgb) / 0.7),
+    0 0 50px rgb(var(--scene-black-rgb) / 0.8);
+}
+.fo-face > svg {
+  width: 60px;
+  height: 60px;
+  color: var(--gilt-pale);
+}
+.fo-name b {
+  display: block;
+  font: 500 62px/1.05 var(--serif);
+  color: var(--gilt-white);
+  text-shadow: 0 3px 16px var(--black);
+}
+.fo-name small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 17px;
+  color: var(--ivory);
+  text-shadow: 0 2px 8px var(--black);
+}
+.fo-name small svg {
+  width: 20px;
+  height: 20px;
+  color: var(--tint);
+}
+
+/* Steel on steel: the seam lights up where the halves strike each other. */
+.fo-seam {
+  position: absolute;
+  inset: 0;
+}
+.fo-seam i {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    calc(var(--high) - 2px) 0,
+    calc(var(--high) + 2px) 0,
+    calc(var(--low) + 2px) 100%,
+    calc(var(--low) - 2px) 100%
+  );
+  background: linear-gradient(
+    rgb(var(--gilt-rgb) / 0.1),
+    var(--gilt-pale) 50%,
+    rgb(var(--gilt-rgb) / 0.1)
+  );
+}
+.fo-seam::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 90cqh;
+  height: 90cqh;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--gilt-rgb) / 0.75), rgb(var(--gilt-rgb) / 0) 62%);
+}
+.fo-seam span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  color: var(--gilt-pale);
+  background: radial-gradient(circle at 40% 30%, rgb(44 38 30), rgb(16 13 10) 74%);
+  box-shadow:
+    0 0 0 2px var(--gilt),
+    0 0 0 8px rgb(var(--shade-rgb) / 0.75),
+    0 0 44px rgb(var(--gilt-rgb) / 0.5);
+}
+.fo-seam svg {
+  width: 44px;
+  height: 44px;
+}
+.face-off.meet .fo-seam i {
+  animation: fo-appear 0.12s 0.56s both;
+}
+.face-off.meet .fo-seam::before {
+  animation: fo-flash 0.9s 0.56s ease-out both;
+}
+.face-off.meet .fo-seam span {
+  animation: fo-strike 0.5s 0.54s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.face-off.part .fo-seam::before {
+  opacity: 0;
+}
+.face-off.part :is(.fo-seam, .fo-first) {
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+@keyframes fo-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fo-flash {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  16% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@keyframes fo-strike {
+  from {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+.fo-first {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 66px);
+  margin: 0;
+  padding: 6px 20px;
+  translate: -50% 0;
+  border-radius: 99px;
+  font: 500 19px/1.2 var(--serif);
+  color: var(--gilt-pale);
+  background: rgb(var(--shade-rgb) / 0.8);
+}
+.face-off.meet .fo-first {
+  animation: fo-appear 0.5s 0.95s both;
+}
+
+@container stage (max-width: 1240px) {
+  .fo-name b {
+    font-size: 46px;
+  }
+}
+@container stage (max-height: 620px) {
+  .fo-name {
+    bottom: 26px;
+    gap: 16px;
+  }
+  .foe .fo-name {
+    top: 26px;
+  }
+  .fo-face {
+    width: 78px;
+    height: 78px;
+  }
+  .fo-name b {
+    font-size: 38px;
+  }
+  .fo-name small {
+    font-size: 14px;
+  }
+  .fo-seam span {
+    width: 66px;
+    height: 66px;
+  }
+  .fo-seam svg {
+    width: 32px;
+    height: 32px;
+  }
+  .fo-first {
+    top: calc(50% + 48px);
+  }
+}
+
+/* The opening hand lies on the field itself: no blur, only the light drawn in around the cards. */
+.modal-backdrop.mulligan-backdrop:has(> .choice-dialog) {
+  background: radial-gradient(
+    ellipse 74% 62% at 50% 50%,
+    rgb(var(--shade-rgb) / 0.36),
+    rgb(var(--shade-rgb) / 0.76) 90%
+  );
+  backdrop-filter: none;
+  animation: fo-appear 0.4s both;
+}
+/* These cards are the hand: it is not shown twice. */
+.app:has(> :is(.face-off, .mulligan-backdrop:not(.peeking))) .hand-zone {
+  opacity: 0;
+}
+.choice-dialog.mulligan-dialog h2 {
+  margin: 0;
+  font-size: 54px;
+  color: var(--gilt-white);
+}
+.choice-dialog.mulligan-dialog > p {
+  margin: 4px 0 0;
+  font-size: 16px;
+  color: var(--ivory);
+  text-shadow: 0 1px 6px var(--black);
+}
+.reduce-motion .mulligan-backdrop {
+  animation: none;
+}

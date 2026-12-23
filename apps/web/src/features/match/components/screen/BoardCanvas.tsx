@@ -6,22 +6,32 @@ const Board = lazy(() =>
   import("@realms/renderer/Board").then((module) => ({ default: module.Board })),
 );
 
+import { other } from "@realms/core";
+import type { SlotFaces } from "@realms/renderer/Board";
+import { cardBackArt, cardBackById } from "../../../card-backs/lib/cardBacks";
+import { fxField } from "../../lib/fx/field";
 import { useMatch } from "../../MatchContext";
 
-export function BoardCanvas() {
+export function BoardCanvas({ faces }: { faces: SlotFaces }) {
   const {
-    ambient,
+    arena,
     beginPlay,
+    drag,
     draft,
     hoverBoard,
+    hoverLane,
     inspectBoard,
+    laneAtX,
     live,
+    opponent,
+    ownBack,
     posesRef,
     reduced,
     selectBoard,
     selected,
     selectedActivation,
     selectedLegal,
+    setFieldShown,
     setSlotLayout,
     stage,
     startAttackDrag,
@@ -37,6 +47,7 @@ export function BoardCanvas() {
         fallback={<div className="board-loading">{msg("The sanctum is taking shape…")}</div>}
       >
         <Board
+          field={arena}
           view={view}
           viewer={viewer}
           registry={registry}
@@ -62,9 +73,17 @@ export function BoardCanvas() {
           onHover={hoverBoard}
           onDragStart={startAttackDrag}
           onLayout={setSlotLayout}
+          onShown={() => setFieldShown(true)}
           reduced={reduced}
           poses={posesRef}
-          ambient={ambient}
+          lane={drag ? laneAtX(drag.x) : hoverLane}
+          faces={faces}
+          effects={fxField.board}
+          upcoming={view.hand.map((id) => registry.cards[view.cards[id].definitionId].art)}
+          sleeves={{
+            [viewer]: cardBackArt(cardBackById(ownBack).id),
+            [other(viewer)]: cardBackArt(cardBackById(opponent.cardBack).id),
+          }}
         />
       </Suspense>
     </>

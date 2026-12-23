@@ -80,23 +80,6 @@
   color: var(--gilt);
 }
 /* The library pile in a match shows your deck's back. */
-.app .library-count .card-back-face {
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  aspect-ratio: auto;
-  border-radius: 3px;
-  box-shadow: none;
-}
-.app .library-count.has-back {
-  border-color: rgb(var(--bronze-rgb) / 0.4);
-  background: none;
-}
-.app .library-count.has-back::before,
-.app .library-count.has-back > svg {
-  display: none;
-}
 
 /* The sleeve and deck pickers float on a dark, shadowy screen instead of sitting in a panel. */
 .builder-dialog-backdrop:has(.back-grid),

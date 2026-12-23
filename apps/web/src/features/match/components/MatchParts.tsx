@@ -1,10 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
-import { BookOpen, Hand } from "lucide-react";
 import { t as msg, useLanguage } from "@realms/ui/i18n";
 import type { CardDefinition, PlayerId } from "@realms/contracts";
 import { CardBackFace } from "../../card-backs/components/CardBackFace";
 
-/** Small presentational pieces of the match screen: player names, pile counters and the deck icon. */
+/** Small presentational pieces of the match screen: player names, piles and the opponent's hand. */
 /** A player name that always stays on one line: the type shrinks until it fits its box. */
 export function FitName({ name }: { name: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -26,45 +25,31 @@ export function FitName({ name }: { name: string }) {
   }, [name]);
   return <h2 ref={ref}>{name}</h2>;
 }
-export function LibraryCount({
+export function LibraryPile({
   count,
   back,
   player,
 }: {
   count: number;
   back?: string;
-  player?: PlayerId;
+  player: PlayerId;
 }) {
   useLanguage();
   return (
     <div
-      className={`library-count ${count <= 6 ? "library-low" : ""} ${back ? "has-back" : ""}`}
+      className={`hud-pile hud-library ${count <= 6 ? "is-low" : ""} ${count ? "" : "is-empty"}`}
+      // The pile gets visibly thinner as it is drawn.
+      style={{ ["--stack" as string]: `${Math.min(12, Math.ceil(count / 3))}px` }}
       data-library={player}
       title={msg("{v0} cards in library. Drawing the last card loses the game.", { v0: count })}
       aria-label={msg("{v0} cards in library", { v0: count })}
     >
-      {back ? <CardBackFace id={back} /> : <BookOpen size={15} />}
+      {count > 0 && <CardBackFace id={back} />}
       <strong>{count}</strong>
-      <small>{msg("LIBRARY")}</small>
     </div>
   );
 }
-export function HandCount({ count, player }: { count: number; player?: PlayerId }) {
-  useLanguage();
-  return (
-    <div
-      className="library-count hand-count"
-      data-hand={player}
-      title={msg("{v0} {v1} in hand", { v0: count, v1: count === 1 ? "card" : "cards" })}
-      aria-label={msg("{v0} {v1} in hand", { v0: count, v1: count === 1 ? "card" : "cards" })}
-    >
-      <Hand size={15} />
-      <strong>{count}</strong>
-      <small>{msg("HAND")}</small>
-    </div>
-  );
-}
-export function DiscardCount({
+export function DiscardPile({
   count,
   top,
   onOpen,
@@ -76,7 +61,7 @@ export function DiscardCount({
   useLanguage();
   return (
     <button
-      className="discard-count"
+      className={`hud-pile hud-discard ${top ? "" : "is-empty"}`}
       onClick={onOpen}
       title={msg("{v0} {v1} in the discard pile. Click to view.", {
         v0: count,
@@ -84,19 +69,30 @@ export function DiscardCount({
       })}
       aria-label={msg("Open discard pile, {v0} cards", { v0: count })}
     >
-      <span className={`discard-top ${top ? "" : "empty"}`}>
-        {top && <img src={top.art} alt="" draggable={false} />}
-      </span>
+      {top && <img src={top.art} alt="" draggable={false} />}
       <strong>{count}</strong>
-      <small>{msg("DISCARD")}</small>
     </button>
   );
 }
-export function LayersIcon() {
+/** The opponent's hand, held at the top edge of the screen with its backs to you. */
+export function EnemyHand({
+  count,
+  back,
+  player,
+}: {
+  count: number;
+  back?: string;
+  player: PlayerId;
+}) {
   useLanguage();
+  const label = msg("{v0} {v1} in hand", { v0: count, v1: count === 1 ? "card" : "cards" });
   return (
-    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor">
-      <path d="M2 5l6-3 6 3-6 3Zm0 3l6 3 6-3M2 11l6 3 6-3" />
-    </svg>
+    <div className="enemy-hand" data-hand={player} title={label} aria-label={label}>
+      {Array.from({ length: Math.min(count, 10) }, (_, i) => (
+        <span key={i} style={{ ["--fan" as string]: i - (Math.min(count, 10) - 1) / 2 }}>
+          <CardBackFace id={back} />
+        </span>
+      ))}
+    </div>
   );
 }

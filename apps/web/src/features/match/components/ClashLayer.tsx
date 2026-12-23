@@ -14,10 +14,9 @@ export type FxBatch = {
   caption?: string;
 };
 type Box = { x: number; y: number; w: number; h: number };
-const embers = [0, 1, 2, 3, 4, 5, 6, 7];
 
 /**
- * Screen-space accents around a fight: damage numbers, an impact flash where a card is hit, embers where one falls.
+ * Screen-space accents around a fight: damage numbers and an impact flash where a card is hit. Sparks and fire are painted by lib/fx.
  * The cards themselves are never drawn here; they are the real cards, moved by useCardMotion.
  */
 export function ClashLayer({
@@ -57,9 +56,7 @@ export function ClashLayer({
     if (!lifeKey) return;
     const els = [...new Set(lifeKey.split(",").map((k) => k.split(":")[1] as PlayerId))]
       .map((id) =>
-        document.querySelector(
-          `.player-banner.${id === viewer ? "own" : "opponent"} .life-counter`,
-        ),
+        document.querySelector(`.player-hud.${id === viewer ? "own" : "opponent"} .hud-life`),
       )
       .filter(Boolean) as Element[];
     els.forEach((el) => {
@@ -83,9 +80,7 @@ export function ClashLayer({
   };
   const lifeBox = (player: PlayerId): Box | null => {
     const r = maybeRectOf(
-      document.querySelector(
-        `.player-banner.${player === viewer ? "own" : "opponent"} .life-counter`,
-      ),
+      document.querySelector(`.player-hud.${player === viewer ? "own" : "opponent"} .hud-life`),
     );
     return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
   };
@@ -111,42 +106,14 @@ export function ClashLayer({
         >
           {batch.poses.map((pose) => {
             const c = centre(pose, batch.poses);
-            if (
-              !c ||
-              (pose.mode !== "hit" &&
-                pose.mode !== "die" &&
-                pose.mode !== "arrive" &&
-                pose.mode !== "strike")
-            )
-              return null;
+            if (!c || pose.mode !== "hit") return null;
             return (
               <span
                 key={`${pose.id}-${pose.mode}`}
-                className={`clash-fx ${pose.mode}`}
+                className="clash-fx"
                 style={{ left: c.x, top: c.y, width: c.box.w, height: c.box.h } as CSSProperties}
               >
-                {pose.mode === "hit" && (
-                  <>
-                    <i className="clash-flash" />
-                    <i className="clash-burst" />
-                  </>
-                )}
-                {pose.mode === "strike" && <i className="clash-burst" />}
-                {pose.mode === "die" && <i className="clash-shock" />}
-                {pose.mode === "die" &&
-                  embers.map((i) => (
-                    <i
-                      key={i}
-                      className="ember"
-                      style={
-                        {
-                          "--a": `${i * 45 + 14}deg`,
-                          "--d": `${34 + (i % 3) * 14}px`,
-                        } as CSSProperties
-                      }
-                    />
-                  ))}
-                {pose.mode === "arrive" && <i className="clash-ring" />}
+                <i className="clash-flash" />
               </span>
             );
           })}

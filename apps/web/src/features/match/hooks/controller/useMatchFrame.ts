@@ -1,7 +1,6 @@
 import { type PlayerId } from "@realms/contracts";
-import { arenaForMatch } from "../../lib/arenas";
-import { factionInfo, registry } from "@realms/content";
 import { other } from "@realms/core";
+import { arenaFor } from "@realms/renderer/arena/scene";
 import { modeLegal } from "../../lib/cardInteraction";
 import { useDraftForecast } from "../useDraftForecast";
 import { useEffect, useMemo } from "react";
@@ -23,6 +22,7 @@ export function useMatchFrame(
     covered,
     draft,
     enemyPoolRef,
+    faceOff,
     historyIndex,
     hotseat,
     initial,
@@ -92,17 +92,6 @@ export function useMatchFrame(
       combat: displayedState.combat,
     };
   }, [frame, displayedState, clash]);
-  const ambient = useMemo(() => {
-    const tally: Record<string, number> = {};
-    for (const side of ["p1", "p2"] as PlayerId[])
-      for (const id of view.players[side].board)
-        if (id)
-          for (const f of registry.cards[view.cards[id].definitionId]?.factions ?? [])
-            tally[f] = (tally[f] ?? 0) + 1;
-    const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0];
-    return factionInfo[top ?? ""]?.color ?? "#d1bd86";
-  }, [view]);
-  const arena = useMemo(() => arenaForMatch(initial, registry), [initial]);
   const banner = useTurnBanner({
     view,
     viewer,
@@ -113,6 +102,7 @@ export function useMatchFrame(
     reduced,
     clash,
   });
+  const arena = arenaFor(sessionSnapshot.matchId);
   const actor = view.legal.actor,
     thinking = !!bot?.thinking,
     botGate = bot?.gate ?? null;
@@ -126,7 +116,7 @@ export function useMatchFrame(
     actor === viewer &&
     (!online || (!!connection?.connected && !connection.busy));
   // The opponent waits while the screen is busy showing the last move or the player is looking elsewhere.
-  const hold = !!clash || covered || historyIndex !== null || screen !== "match";
+  const hold = !!clash || covered || faceOff || historyIndex !== null || screen !== "match";
   useEffect(() => {
     if (match.kind === "live") match.setHold(hold);
   }, [match, hold]);
@@ -179,7 +169,6 @@ export function useMatchFrame(
     stepping,
     displayedState,
     view,
-    ambient,
     arena,
     banner,
     actor,

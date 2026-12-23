@@ -46,7 +46,7 @@ const missingLabel = (n: number) =>
   n === 1 ? msg("1 card missing") : msg("{v0} cards missing", { v0: n });
 
 /** The factions a deck leans on, strongest first. Neutral cards add nothing. */
-function leanings(cards: string[]): string[] {
+export function leanings(cards: string[]): string[] {
   const weight = new Map<string, number>();
   for (const id of cards)
     for (const faction of registry.cards[id]?.factions ?? [])

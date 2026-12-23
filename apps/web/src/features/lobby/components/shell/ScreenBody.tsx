@@ -6,7 +6,9 @@ import { SettingsPage } from "../../../settings/components/SettingsPage";
 import { StartPage } from "../StartPage";
 import { Store } from "../../../store/components/Store";
 import { t as msg } from "@realms/ui/i18n";
+import { draftPresets } from "@realms/draft";
 import { readRun } from "../../../adventure/stores/adventureStore";
+import { setActiveDraft } from "../../../draft/stores/draftStore";
 
 import { CollectionBrowser } from "./CollectionBrowser";
 import { useLobbyContext } from "../../LobbyContext.tsx";
@@ -51,7 +53,10 @@ export function ScreenBody() {
           canResume={canResume}
           resumeLabel={props.resumeLabel}
           play={() => openSetup("practice")}
-          draft={() => openSetup("draft")}
+          draft={() => {
+            setActiveDraft(draftPresets[0]!.id);
+            navigate("draft");
+          }}
           resume={() => navigate("match")}
           newAdventure={() => {
             const run = readRun();

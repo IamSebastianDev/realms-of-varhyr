@@ -1,26 +1,13 @@
-/* Faction draft: the blade stripes, the overview, the pick screen, the deckbuilder and the payout. */
+/* Faction draft: the faction stripes, the overview, the pick screen, the deckbuilder and the payout. */
 .draft-stripe .draft-stripe-status {
   color: var(--gold-bright);
 }
 .draft-stripe[aria-checked="true"] {
   border-color: var(--tint, var(--gilt));
 }
-.draft-goal {
-  margin: 0;
-  color: rgb(231 230 228);
-}
-.draft-blade .draft-stripe {
-  min-height: 112px;
-}
 .draft-stripe:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-.draft-run-line {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0 0 18px;
 }
 .faction-choice {
   display: grid;
@@ -106,9 +93,6 @@
 .draft-deck .start-play.start-play {
   width: 100%;
   margin-top: 4px;
-}
-.draft-blade .setup-label {
-  margin: 18px 0 10px;
 }
 .draft-page .art-card,
 .draft-payout-dialog .art-card {

@@ -7,6 +7,7 @@ import {
   resolveLaneDrop,
 } from "../../lib/cardInteraction";
 import { handDropIndex, moveInOrder, orderedHand } from "../../lib/handOrder";
+import { flyBack, held, letGo } from "../../lib/flight";
 import { type PlayerId } from "@realms/contracts";
 import { laneBlocks, other } from "@realms/core";
 import { t as msg } from "@realms/ui/i18n";
@@ -41,9 +42,11 @@ export function useMatchDrag(
     displayedState,
     draftLanes,
     enemyPlayerRef,
+    laneAtX,
     live,
     ownPlayerRef,
     panel,
+    reduced,
     sendTarget,
     setActionCard,
     setAttackers,
@@ -94,9 +97,15 @@ export function useMatchDrag(
       boxes,
     );
   }
+  /** Above the hand a dragged card belongs to the table. */
+  const overTable = (y: number) => {
+    const hand = maybeRectOf(document.querySelector(".hand-scroll"));
+    return !hand || y < hand.top;
+  };
   const dragEnabled = live && !panel && !view.pending && !state.outcome && stage === "none";
   const {
     drag,
+    at: dragAt,
     start: startDrag,
     suppressClick,
   } = useCardDrag(
@@ -124,10 +133,12 @@ export function useMatchDrag(
       const slot = handSlot(point);
       if (slot !== null) {
         setHandOrder(moveInOrder(hand, point.cardId, slot));
+        if (!reduced) flyBack(point.cardId, held.at);
         return;
       }
       const drop = resolveDrop(view, viewer, registry, point.cardId, hitZone(point));
       if (!drop) {
+        if (!reduced) flyBack(point.cardId, held.at);
         setError(
           view.legal.playable.some((a) => a.cardId === point.cardId)
             ? msg("Card returned to hand. Drop onto a highlighted slot or target.")
@@ -136,7 +147,9 @@ export function useMatchDrag(
         return;
       }
       setSelected(drop.cardId);
-      beginPlay(drop);
+      const from = letGo(point.cardId);
+      // Something is still to be chosen: the card waits for that in the hand.
+      if (!beginPlay(drop) && !reduced) flyBack(point.cardId, from);
     },
     () => {
       setActionCard(null);
@@ -147,6 +160,8 @@ export function useMatchDrag(
       setPreview(null);
       setError("");
     },
+    (point) =>
+      JSON.stringify([hitZone(point), handSlot(point), laneAtX(point.x), overTable(point.y)]),
   );
   const handSpot = drag ? handSlot(drag) : null;
   const handIds = drag && handSpot !== null ? moveInOrder(hand, drag.cardId, handSpot) : hand;
@@ -199,6 +214,8 @@ export function useMatchDrag(
     dragEnabled,
     handIds,
     drag,
+    dragAt,
+    overTable,
     startDrag,
     suppressClick,
     dragDef,

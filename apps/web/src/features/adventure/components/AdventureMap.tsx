@@ -22,7 +22,9 @@ import {
 } from "react";
 import { options, text, type AdventureDef, type NodeType, type RunState } from "@realms/adventure";
 import { t as msg, useLanguage } from "@realms/ui/i18n";
-import { clampPan, focusPosition } from "../lib/mapLayout";
+import { useAudio } from "../../../app/providers/AudioProvider";
+import { clampPan, focusPosition, placesAhead, walk } from "../lib/mapLayout";
+import type { Journey, PlaceState } from "./AdventureTable";
 
 const Table = lazy(() => import("./AdventureTable"));
 export const nodeInfo: Record<NodeType, { name: string; Icon: ComponentType<{ size?: number }> }> =
@@ -77,32 +79,10 @@ export function AdventureMap({
   const [ready, setReady] = useState(false),
     [failed, setFailed] = useState(false);
   const [highlighted, setHighlighted] = useState<string | null>(null);
-  const [palette, setPalette] = useState<{
-    bronze: string;
-    gold: string;
-    wood: string;
-    ivory: string;
-    ink: string;
-    torch: string;
-    halo: string;
-    haloLight: string;
-  }>();
+  const [journey, setJourney] = useState<Journey | null>(null);
+  const { playEffect } = useAudio();
   const onReady = useCallback(() => setReady(true), []);
   const onFailure = useCallback(() => setFailed(true), []);
-  useEffect(() => {
-    const css = getComputedStyle(host.current!);
-    const value = (name: string) => css.getPropertyValue(name).trim();
-    setPalette({
-      bronze: value("--parchment-dark"),
-      gold: value("--gilt"),
-      wood: value("--wood-light"),
-      ivory: value("--ivory"),
-      ink: value("--ink-brown"),
-      torch: value("--torchlight"),
-      halo: value("--adventure-halo"),
-      haloLight: value("--adventure-halo-light"),
-    });
-  }, []);
   const focus = (id: string) => {
     const node = def.nodes.find((entry) => entry.id === id);
     if (node) {
@@ -126,11 +106,42 @@ export function AdventureMap({
     el.addEventListener("wheel", wheel, { passive: false });
     return () => el.removeEventListener("wheel", wheel);
   }, [failed]);
-  // Hovering a chip should not reconstruct the scene's route geometry.
+  // The figure walks to the place first; the run moves on when it has arrived.
+  const arrive = useRef(travel);
+  arrive.current = travel;
+  function depart(id: string) {
+    const from = def.nodes.find((node) => node.id === run.at),
+      to = def.nodes.find((node) => node.id === id);
+    if (journey || !from || !to) return;
+    if (reduced || failed || !ready) return travel(id);
+    target.current = focusPosition(to);
+    setHighlighted(null);
+    setJourney({ from, to, start: performance.now() });
+  }
+  useEffect(() => {
+    if (!journey) return;
+    const { steps, ms } = walk(journey.from, journey.to),
+      late = performance.now() - journey.start,
+      timers = Array.from({ length: steps }, (_, i) =>
+        window.setTimeout(() => playEffect("map.step"), ((i + 0.8) * ms) / steps - late),
+      );
+    timers.push(
+      window.setTimeout(
+        () => {
+          setJourney(null);
+          arrive.current(journey.to.id);
+        },
+        ms + 140 - late,
+      ),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [journey, playEffect]);
+  // Hovering a place should not reconstruct the scene's route geometry.
   const reachable = useMemo(() => new Set(options(run, def)), [run, def]);
   const states = useMemo(() => {
-    const visited = new Set(run.visited);
-    return new Map(
+    const visited = new Set(run.visited),
+      ahead = placesAhead(def, reachable);
+    return new Map<string, PlaceState>(
       def.nodes.map(
         (node) =>
           [
@@ -141,7 +152,9 @@ export function AdventureMap({
                 ? "visited"
                 : reachable.has(node.id)
                   ? "open"
-                  : "ahead",
+                  : ahead.has(node.id)
+                    ? "ahead"
+                    : "lost",
           ] as const,
       ),
     );
@@ -150,7 +163,7 @@ export function AdventureMap({
   return (
     <div
       ref={host}
-      className={`adv-map ${failed ? "is-flat" : ready ? "is-3d" : "is-loading"}`}
+      className={`adv-map ${failed ? "is-flat" : ready ? "is-3d" : "is-loading"} ${journey ? "is-travelling" : ""}`}
       role="group"
       aria-label={msg("Route map")}
       aria-busy={!ready && !failed}
@@ -182,13 +195,14 @@ export function AdventureMap({
         }
       }}
     >
-      {palette && !failed && (
+      {!failed && (
         <TableBoundary failed={onFailure}>
           <Suspense fallback={null}>
             <Table
               def={def}
               states={states}
               highlighted={highlighted}
+              journey={journey}
               target={target}
               labels={labels}
               wake={wake}
@@ -196,7 +210,6 @@ export function AdventureMap({
               active={active}
               ready={onReady}
               failed={onFailure}
-              palette={palette}
             />
           </Suspense>
         </TableBoundary>
@@ -239,7 +252,7 @@ export function AdventureMap({
               data-node={node.id}
               className={`adv-node ${node.type} ${state}`}
               style={failed ? { left: `${node.x}%`, top: `${node.y}%` } : undefined}
-              disabled={!reachable.has(node.id)}
+              disabled={!reachable.has(node.id) || !!journey}
               aria-label={`${msg(name)}: ${label}`}
               aria-current={node.id === run.at ? "location" : undefined}
               title={msg(name)}
@@ -256,7 +269,8 @@ export function AdventureMap({
                 if (state === "open") setHighlighted(node.id);
               }}
               onBlur={() => setHighlighted((current) => (current === node.id ? null : current))}
-              onClick={() => travel(node.id)}
+              data-silent
+              onClick={() => depart(node.id)}
             >
               <Icon size={14} />
               <span>{label}</span>

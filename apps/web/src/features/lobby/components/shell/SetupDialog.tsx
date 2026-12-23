@@ -1,5 +1,4 @@
 import { GameSetup } from "../GameSetup";
-import { setActiveDraft } from "../../../draft/stores/draftStore";
 
 import { useLobbyContext } from "../../LobbyContext.tsx";
 
@@ -25,11 +24,6 @@ export function SetupDialog() {
           startAdventure={() => {
             setSetup(null);
             navigate("adventure");
-          }}
-          openDraft={(preset) => {
-            setActiveDraft(preset);
-            setSetup(null);
-            navigate("draft");
           }}
           startSession={props.startSession}
         />

@@ -43,7 +43,7 @@
 .adv-error {
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: 74px;
   transform: translateX(-50%);
   z-index: 7;
   margin: 0;
@@ -55,14 +55,14 @@
 .adv-hint {
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: 24px;
   transform: translateX(-50%);
   margin: 0;
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: rgb(var(--shade-rgb) / 0.85);
-  color: var(--muted);
-  font-size: 13px;
+  padding: 10px 90px;
+  background: linear-gradient(90deg, transparent, rgb(var(--shade-rgb) / 0.8) 40% 60%, transparent);
+  color: var(--gilt-pale);
+  font: 500 17px var(--serif);
+  pointer-events: none;
 }
 .adv-actions {
   display: flex;
@@ -83,40 +83,62 @@
   top: 10px;
 }
 
-/* Top bar */
+/* What floats over the table: the name of the tale on the left, purse and deck on the right. */
 .adv-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 18px;
-  border-bottom: 1px solid rgb(var(--bronze-rgb) / 0.33);
-  background: rgb(var(--shade-rgb) / 0.7);
+  padding: 18px 22px 44px;
+  background: linear-gradient(180deg, rgb(var(--shade-rgb) / 0.86), transparent);
+  pointer-events: none;
+}
+.adv-bar > * {
+  pointer-events: auto;
 }
 .adv-title {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
   margin-right: auto;
   min-width: 0;
+  pointer-events: none;
 }
 .adv-title h1 {
   margin: 0;
-  font: 700 22px var(--serif);
-  color: var(--gold-bright);
+  font: 700 27px/1.1 var(--serif);
+  color: var(--gilt-pale);
+  text-shadow: 0 2px 10px var(--black);
+}
+.adv-title h1::after {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: 7px 0 6px;
+  background: linear-gradient(90deg, rgb(var(--bronze-rgb) / 0.8), transparent);
 }
 .adv-faction {
   color: var(--tint, var(--muted));
   font-size: 13px;
+  text-shadow: 0 1px 4px var(--black);
+}
+.adv-bar .adv-purse {
+  margin-right: 8px;
+  font-size: 21px;
+  text-shadow: 0 1px 6px var(--black);
 }
 
-/* A tactile route table. The WebGL models and HTML controls share projected positions. */
+/* The war table. The WebGL models and HTML controls share projected positions. */
 .adv-map {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
   touch-action: none;
-  background: var(--wood-dark) url("/adventures/shared/textures/wood-color.webp") center / 700px;
+  cursor: grab;
+  background: var(--bg);
+}
+.adv-map:active {
+  cursor: grabbing;
 }
 .adv-map::after {
   content: "";
@@ -125,8 +147,8 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse at 50% 55%,
-    transparent 40%,
-    rgb(var(--scene-black-rgb) / 0.44)
+    transparent 46%,
+    rgb(var(--scene-black-rgb) / 0.5)
   );
 }
 .adv-canvas {
@@ -168,36 +190,42 @@
 .is-3d .adv-node > svg {
   display: none;
 }
+/* A name lies under its place like a strip of dark cloth. Open places always show theirs. */
 .adv-node span {
   position: absolute;
-  top: 96px;
+  top: 88px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 5px 12px;
+  padding: 5px 38px 6px;
   white-space: nowrap;
-  font: 700 18px/1.25 var(--serif);
+  font: 600 16px/1.25 var(--serif);
   color: var(--bronze-text);
-  border: 1px solid;
-  border-color: var(--button-edge);
-  background: var(--corners-button), var(--button-fill);
-  box-shadow: var(--button-shadow);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--shade-rgb) / 0.84) 36% 64%,
+    transparent
+  );
+  text-shadow: 0 1px 4px var(--black);
   pointer-events: none;
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.18s;
 }
 .adv-node:hover,
 .adv-node:focus-visible {
   z-index: 2;
 }
 .adv-node:hover span,
-.adv-node:focus-visible span {
-  visibility: visible;
+.adv-node:focus-visible span,
+.adv-node.open span {
+  opacity: 1;
 }
-.adv-node.ahead span {
-  opacity: 0.85;
+.is-travelling .adv-node span {
+  opacity: 0;
 }
-.adv-node.visited span {
+.adv-node.visited:hover span,
+.adv-node.lost:hover span {
   opacity: 0.6;
-  text-decoration: line-through;
 }
 .adv-node.open {
   cursor: pointer;
@@ -213,14 +241,18 @@
     0 0 0 3px var(--gilt-bright),
     0 0 18px var(--gilt);
 }
-.adv-node.open span,
-.adv-node.current span {
-  color: var(--ivory);
-  background: var(--corners-button), var(--button-fill);
-  text-shadow: none;
+.adv-node.open span {
+  color: var(--gilt-pale);
 }
-.adv-node.open:hover span {
+.adv-node.open:hover span,
+.adv-node.open:focus-visible span {
   color: var(--gilt-white);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--shade-rgb) / 0.95) 32% 68%,
+    transparent
+  );
 }
 .adv-node:focus-visible {
   outline: 2px solid var(--gilt-bright);
@@ -245,10 +277,13 @@
   grid-template-columns: repeat(2, auto);
   gap: 7px 16px;
   padding: 12px 16px;
-  color: var(--ivory);
-  border-top: 1px solid rgb(var(--bronze-rgb) / 0.45);
-  background: rgb(var(--shade-rgb) / 0.82);
-  font-size: 11px;
+  color: var(--ink-3);
+  background: radial-gradient(
+    120% 120% at 0 100%,
+    rgb(var(--shade-rgb) / 0.86) 45%,
+    transparent 78%
+  );
+  font-size: 12px;
 }
 .adv-map-key span {
   display: flex;
@@ -262,7 +297,7 @@
   display: grid;
   place-items: center;
   color: var(--ivory);
-  background: var(--wood-dark);
+  background: var(--bg);
   opacity: 1;
   visibility: visible;
   transition:
@@ -296,6 +331,11 @@
 .adv-map.is-flat {
   overflow: auto;
   touch-action: pan-y;
+}
+/* These belong to the window, not to the sheet that scrolls in it; the places carry their icons here. */
+.adv-map.is-flat::after,
+.is-flat .adv-map-tools {
+  display: none;
 }
 .is-flat .adv-locations {
   position: relative;
@@ -341,7 +381,30 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* Scenes: one painting, text over a shaded part of it. The painting moves; the text and the controls never do. */
+/* A painting behind a scene. Its shader hangs it from the top and lets it run out into the dark; the same picture lies
+   underneath for the moment before the first frame, and for browsers without WebGL. */
+.adv-painting {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--bg) center top / cover no-repeat;
+}
+/* Rendered with room around the stage, as the shader lays it: see layPicture. */
+.adv-place .adv-painting {
+  background-size: auto min(136.7cqh, 76.9cqw);
+  background-position: 50% 48.4%;
+}
+.adv-painting canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.adv-painting.is-ready canvas {
+  opacity: 1;
+}
+
+/* Scenes: a painting, and the text on its shaded lower part. The painting moves; the text and the controls never do. */
 .adv-scene {
   position: absolute;
   inset: 0;
@@ -349,65 +412,75 @@
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  background: rgb(var(--shade-rgb) / 0.96);
+  background: var(--bg);
+  animation: adv-appear 0.5s ease both;
 }
-.adv-scene-art {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      90% 80% at 50% 30%,
-      color-mix(in srgb, var(--tint, rgb(var(--bronze-rgb))) 38%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(180deg, var(--surface-raised), var(--bg));
-  /* Story paintings have a shared 16:9 frame. Keep the entire composition visible
-     even when the game window has a different aspect ratio. */
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-color: var(--bg);
-}
-.adv-scene-art::after {
+.adv-scene::before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 40%, transparent 60%, rgb(var(--shade-rgb) / 0.55));
+}
+/* The shade is as tall as the text, however long that is. */
+.adv-scene-text {
+  --side: max(48px, calc(50% - 612px));
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-height: 78%;
+  overflow-y: auto;
+  padding: 120px var(--side) 46px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px 64px;
   background: linear-gradient(
     0deg,
-    rgb(var(--shade-rgb) / 0.98),
-    rgb(var(--shade-rgb) / 0.87) 20%,
-    rgb(var(--shade-rgb) / 0.32) 48%,
-    transparent 70%
+    rgb(var(--shade-rgb) / 0.96),
+    rgb(var(--shade-rgb) / 0.86) 40%,
+    rgb(var(--shade-rgb) / 0.62) 68%,
+    transparent
   );
 }
-.adv-scene-text {
-  position: relative;
-  width: min(1120px, 100%);
-  max-height: 68%;
-  overflow-y: auto;
-  margin: 0 auto;
-  padding: 52px 38px 38px;
-  display: grid;
-  gap: 18px;
-  background: none;
-}
-.adv-scene-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgb(var(--bronze-rgb) / 0.45);
+.adv-scene-text.has-choices {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
 }
 .adv-scene-text h2 {
+  margin: 0 0 18px;
+  font: 700 40px/1.1 var(--serif);
+  color: var(--gilt-pale);
+  text-shadow: 0 2px 14px var(--black);
+}
+.adv-scene-text h2::after {
+  content: "";
+  display: block;
+  width: 340px;
+  max-width: 100%;
+  height: 1px;
+  margin-top: 14px;
+  background: linear-gradient(90deg, rgb(var(--bronze-rgb) / 0.85), transparent);
+}
+.adv-scene-text p {
   margin: 0;
-  font: 700 32px var(--serif);
-  color: var(--gold-bright);
+  min-height: 4.4em;
+  max-width: 62ch;
+  font: 400 25px/1.5 var(--serif);
+  color: var(--bronze-text);
+  text-shadow: 0 2px 8px var(--black);
+  animation: adv-appear 0.6s ease both;
+}
+.adv-scene-actions {
+  display: grid;
+  gap: 10px;
+  justify-items: end;
 }
 .adv-scene-progress {
   display: flex;
-  gap: 9px;
-  flex-shrink: 0;
+  gap: 10px;
+  margin-top: 8px;
+  padding-right: 4px;
 }
 .adv-scene-progress i {
   width: 7px;
@@ -416,58 +489,296 @@
   transform: rotate(45deg);
   opacity: 0.6;
 }
-.adv-scene-progress i.is-current {
+.adv-scene-progress i.is-read {
   background: var(--bronze-bright);
   opacity: 1;
 }
-.adv-scene-text small {
-  color: var(--tint, var(--muted));
-}
-.adv-scene-text p {
-  margin: 0;
-  max-width: 66ch;
-  font: 400 27px/1.48 var(--serif);
-  color: var(--white);
-  text-shadow: 0 2px 8px rgb(var(--shade-rgb) / 0.9);
-}
-.adv-scene-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-}
-.adv-scene-actions .bronze-button {
-  text-align: left;
-  padding: 13px 22px;
-  font-size: 18px;
+.adv-onward,
+.adv-choice {
   cursor: pointer;
+  background: var(--corners-button), rgb(var(--shade-rgb) / 0.78);
 }
-.adv-scene-actions .bronze-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.adv-onward {
+  padding: 15px 40px;
+  font-size: 19px;
 }
-.adv-scene-actions .bronze-button:focus-visible {
+.adv-choice {
+  position: relative;
+  width: 100%;
+  padding: 15px 20px 15px 44px;
+  text-align: left;
+  font-size: 18px;
+}
+.adv-choice::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -5px;
+  border: 1px solid var(--bronze);
+  transform: rotate(45deg);
+}
+.adv-choice:hover:not(:disabled)::before,
+.adv-choice:focus-visible::before {
+  background: var(--bronze-bright);
+}
+.adv-onward:focus-visible,
+.adv-choice:focus-visible {
   outline: 2px solid var(--bronze-bright);
   outline-offset: 3px;
 }
+.adv-choice:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@keyframes adv-appear {
+  from {
+    opacity: 0;
+  }
+}
 
-/* Pick packs, shops and camps */
-.adv-offer {
+/* Spoils, market and camp: cards laid out on a place seen from above. */
+.adv-place {
   position: absolute;
   inset: 0;
   z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow: hidden;
+  background: var(--bg);
+  animation: adv-appear 0.45s ease both;
+}
+.adv-place > :not(.adv-painting) {
+  position: relative;
+  z-index: 1;
+}
+.adv-place header {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 22px 120px 14px;
+  color: var(--ink-3);
+  text-align: center;
+  background: radial-gradient(60% 100% at 50% 40%, rgb(var(--shade-rgb) / 0.82), transparent);
+}
+/* The camp fire burns right below its heading. */
+.adv-place.is-camp header span {
+  padding: 3px 44px 4px;
+  color: var(--ink-2);
+  background: radial-gradient(closest-side, rgb(var(--shade-rgb) / 0.88) 55%, transparent);
+}
+.adv-place h2 {
+  margin: 0;
+  font: 700 36px/1.1 var(--serif);
+  color: var(--gilt-pale);
+  text-shadow: 0 2px 12px var(--black);
+}
+.adv-place h2::after {
+  content: "";
+  display: block;
+  width: 260px;
+  height: 1px;
+  margin: 9px auto 2px;
+  background: linear-gradient(90deg, transparent, rgb(var(--bronze-rgb) / 0.85), transparent);
+}
+.adv-place header span {
+  text-shadow: 0 1px 5px var(--black);
+}
+.adv-place .adv-purse {
+  font-size: 23px;
+}
+.adv-place .adv-purse b {
+  animation: adv-count 0.4s ease-out;
+}
+@keyframes adv-count {
+  from {
+    transform: scale(1.35);
+    color: var(--gilt-white);
+  }
+}
+.adv-place footer {
+  display: flex;
   gap: 12px;
-  padding: 18px;
-  background: rgb(var(--shade-rgb) / 0.95);
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding: 12px 120px 26px;
+}
+.adv-place footer .outline-button {
+  background: var(--corners-button), rgb(var(--shade-rgb) / 0.82);
+}
+.adv-place-cards {
+  --card: min(17cqw, 38cqh, 270px);
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: min(2.2cqw, 34px);
+  width: 100%;
+  min-height: 0;
+}
+.is-market .adv-place-cards {
+  --card: min(13.2cqw, 34cqh, 212px);
+  gap: min(1.1cqw, 18px);
+}
+.adv-place-cards.is-deck {
+  --card: min(8.4cqw, 20cqh, 136px);
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 8px 16px;
+  max-width: 1240px;
+  overflow-y: auto;
+}
+.adv-laid {
+  --lean: calc(var(--from-middle) * 0.7deg);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: var(--card);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  rotate: var(--lean);
+  transition:
+    rotate 0.2s ease-out,
+    translate 0.2s ease-out,
+    filter 0.2s;
+  animation: adv-lay 0.5s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  animation-delay: calc(0.12s + var(--i) * 0.07s);
+}
+.is-deck .adv-laid {
+  --lean: 0deg;
+  gap: 2px;
+  animation-delay: calc(var(--i) * 0.018s);
+}
+@keyframes adv-lay {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) rotate(-5deg) scale(1.12);
+  }
+}
+.adv-laid .art-card {
+  width: 100%;
+  box-shadow:
+    0 2px 3px rgb(var(--scene-black-rgb) / 0.8),
+    0 14px 22px rgb(var(--scene-black-rgb) / 0.55);
+  transition: box-shadow 0.2s;
+}
+.adv-laid small {
+  min-height: 1.4em;
+  color: var(--ink-3);
+  text-shadow: 0 1px 4px var(--black);
+}
+.adv-laid.pick {
+  cursor: pointer;
+}
+.adv-laid:not(.is-sold):hover,
+.adv-laid.pick:focus-visible {
+  rotate: 0deg;
+  translate: 0 -8px;
+}
+.adv-laid:not(.is-sold):hover .art-card,
+.adv-laid.pick:focus-visible .art-card {
+  box-shadow:
+    0 0 0 1px rgb(var(--gilt-rgb) / 0.65),
+    0 0 26px rgb(var(--gilt-rgb) / 0.22),
+    0 26px 32px rgb(var(--scene-black-rgb) / 0.6);
+}
+.adv-laid.pick:focus-visible {
+  outline: 0;
+}
+.adv-laid.pick:disabled {
+  cursor: not-allowed;
+  filter: brightness(0.6);
+}
+.adv-laid.is-sold .art-card {
+  filter: grayscale(0.7) brightness(0.45);
+}
+/* The chosen card goes to the deck; what is left waits for it. */
+.adv-laid.is-taken {
+  z-index: 3;
+  animation: adv-take 0.42s cubic-bezier(0.5, 0, 0.8, 0.5) forwards;
+}
+.is-busy .adv-laid {
+  pointer-events: none;
+}
+.is-busy .adv-laid:not(.is-taken) {
+  filter: brightness(0.62);
+}
+@keyframes adv-take {
+  30% {
+    opacity: 1;
+    transform: translateY(-26px) scale(1.06);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(210px) scale(0.42);
+  }
+}
+.adv-laid-actions {
+  display: flex;
+  gap: 8px;
+}
+.adv-laid-actions button {
+  min-width: 92px;
+}
+.adv-laid-actions .outline-button {
+  background: var(--corners-button), rgb(var(--shade-rgb) / 0.82);
+}
+/* What a card costs, on a strip of leather. */
+.adv-price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 96px;
+  padding: 8px 18px;
+  border: 1px solid;
+  border-color: var(--button-edge);
+  border-radius: 4px;
+  background: var(--corners-button), rgb(var(--shade-rgb) / 0.88);
+  box-shadow: 0 5px 12px rgb(var(--scene-black-rgb) / 0.5);
+  color: var(--gilt-bright);
+  font: 700 19px/1 var(--serif);
+  cursor: pointer;
+}
+.adv-price:hover:not(:disabled) {
+  border-color: rgb(var(--gilt-rgb) / 0.7);
+  color: var(--gilt-white);
+}
+.adv-price:disabled {
+  opacity: 1;
+  color: var(--ink-2);
+  cursor: not-allowed;
+}
+.adv-price:focus-visible {
+  outline: 2px solid var(--gilt-bright);
+  outline-offset: 3px;
+}
+
+/* The run's deck, over whatever is open. */
+.adv-offer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  background: rgb(var(--shade-rgb) / 0.93);
   overflow: auto;
+  animation: adv-appear 0.25s ease both;
 }
 .adv-offer h2 {
   margin: 6px 0 0;
-  font: 700 26px var(--serif);
-  color: var(--gold-bright);
+  font: 700 28px var(--serif);
+  color: var(--gilt-pale);
   text-align: center;
 }
 .adv-offer header {
@@ -476,84 +787,27 @@
   gap: 4px;
   color: var(--muted);
 }
-.adv-offer > p {
-  margin: 0;
-  color: var(--muted);
-  text-align: center;
-}
-.adv-offer footer {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  color: var(--muted);
-}
-.adv-offer-cards {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-content: center;
-  justify-content: space-evenly;
-  flex: 1 1 auto;
-  width: 100%;
-  max-width: 1500px;
-  gap: 18px;
-}
 .adv-offer-cards.deck {
+  display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   align-content: flex-start;
   justify-content: center;
-  flex: none;
-  max-width: 1100px;
+  gap: 14px 18px;
+  width: 100%;
+  max-width: 1240px;
 }
 .adv-offer-card {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   justify-items: center;
-  width: clamp(140px, min(18cqw, 30cqh), 280px);
-  background: none;
-  border: 0;
-  padding: 0;
-  color: inherit;
-}
-.adv-shop .adv-offer-card {
-  width: clamp(130px, min(15cqw, 23cqh), 230px);
-}
-.adv-offer-card.pick {
-  cursor: pointer;
-}
-.adv-offer-card.pick:hover {
-  transform: translateY(-3px);
-}
-.adv-offer-card.sold {
-  opacity: 0.5;
+  width: clamp(110px, min(10.5cqw, 24cqh), 170px);
 }
 .adv-offer-card .art-card {
   width: 100%;
 }
-.adv-offer-cards.deck .adv-offer-card {
-  width: clamp(100px, min(10cqw, 18cqh), 150px);
-}
 .adv-offer-card small {
   color: var(--muted);
-}
-.adv-offer-actions {
-  display: flex;
-  gap: 6px;
-}
-.adv-deck-pick {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 6px;
-  width: min(900px, 100%);
-}
-.adv-deck-pick button {
-  width: 100%;
-  text-align: left;
 }
 
 /* Deck view */
@@ -595,42 +849,182 @@
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 }
 
-/* Selection in the play dialog */
-.adv-picker {
-  display: grid;
-  gap: 16px;
+/* Selection in the play dialog: every adventure is a door as large as the panel allows. */
+.adv-doors {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
-.adv-stripes {
-  display: grid;
-  gap: 10px;
+.adv-door {
+  position: relative;
+  isolation: isolate;
+  flex: 1 0 auto;
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 150px 40px 40px;
 }
-.adv-stripe {
-  width: 100%;
-  min-height: 96px;
-  border-left: 6px solid var(--tint, var(--gilt));
+.adv-door-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: center / cover no-repeat;
+  animation: setup-scene 0.7s ease-out both;
+}
+.adv-door-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgb(var(--shade-rgb) / 0.96),
+    rgb(var(--shade-rgb) / 0.8) 30%,
+    rgb(var(--shade-rgb) / 0) 66% 82%,
+    rgb(var(--shade-rgb) / 0.66)
+  );
+}
+.adv-door p {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ivory);
+  text-shadow: 0 1px 6px var(--black);
+  text-wrap: pretty;
+}
+.adv-door h3 {
+  margin: 8px 0 12px;
+  font: 500 54px/1.02 var(--serif);
+  color: var(--gilt-white);
+  text-shadow: 0 2px 16px var(--black);
+  text-wrap: balance;
+}
+.adv-door > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 26px;
+}
+.adv-door small {
+  max-width: 36ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.adv-door .gold-button {
+  flex: none;
+  min-height: 60px;
+  padding: 0 26px 0 30px;
+  gap: 14px;
+  font: 600 24px/1 var(--serif);
+}
+.adv-door .adv-door-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  font-size: 15px;
+}
+.adv-door-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@container stage (max-height: 640px) {
+  .adv-door {
+    min-height: 0;
+    padding: 90px 24px 20px;
+  }
+  .adv-door h3 {
+    margin: 4px 0 6px;
+    font-size: 38px;
+  }
+  .adv-door p {
+    font-size: 15px;
+  }
+  .adv-door > div {
+    margin-top: 14px;
+  }
+}
+@container stage (max-width: 700px) {
+  .adv-door {
+    padding-inline: 20px;
+  }
+  .adv-door h3 {
+    font-size: 40px;
+  }
+  .adv-door > div {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
 }
 
-/* End of the run */
+/* End of the run: the last painting, and what is brought home from it. */
+.adv-summary {
+  justify-content: flex-end;
+  padding: 0;
+  text-align: left;
+  background: var(--bg);
+}
+.adv-summary.lost .adv-painting {
+  filter: grayscale(0.7) brightness(0.62);
+}
+.adv-summary-body {
+  --side: max(48px, calc(50% - 640px));
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 60px;
+  width: 100%;
+  max-height: 100%;
+  padding: 130px var(--side) 52px;
+  background: linear-gradient(
+    0deg,
+    rgb(var(--shade-rgb) / 0.97),
+    rgb(var(--shade-rgb) / 0.84) 45%,
+    rgb(var(--shade-rgb) / 0.56) 72%,
+    transparent
+  );
+}
+.adv-summary-kicker {
+  margin: 0 0 6px;
+  color: var(--bronze);
+  font: 500 21px var(--serif);
+  text-shadow: 0 1px 6px var(--black);
+}
 .adv-summary h1 {
   margin: 0;
-  font: 700 36px var(--serif);
-  color: var(--gold-bright);
+  font: 700 60px/1.05 var(--serif);
+  color: var(--gilt-pale);
+  text-shadow: 0 3px 22px var(--black);
+}
+.adv-summary h1::after {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: 20px 0 4px;
+  background: linear-gradient(90deg, rgb(var(--bronze-rgb) / 0.9), transparent);
 }
 .adv-summary.lost h1 {
   color: var(--ink-3);
 }
 .adv-summary dl {
   display: flex;
-  gap: 28px;
-  margin: 8px 0;
+  gap: 52px;
+  margin: 18px 0 28px;
 }
 .adv-summary dt {
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--ink-3);
+  font-size: 14px;
 }
 .adv-summary dd {
   margin: 2px 0 0;
-  font: 700 26px var(--serif);
+  font: 700 38px var(--serif);
+  color: var(--gilt-bright);
 }
 @media (max-width: 700px) {
   .adv-map-key {
@@ -650,94 +1044,265 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgb(var(--shade-rgb) / 0.72);
+  background: radial-gradient(
+    80% 90% at 50% 50%,
+    rgb(var(--shade-rgb) / 0.86),
+    rgb(var(--shade-rgb) / 0.66)
+  );
+  animation: adv-appear 0.35s ease both;
 }
-.adv-dialog-backdrop > .adv-offer {
+/* The enemy: three of their own, shoulder to shoulder, the leader in front. */
+.adv-battle {
   position: relative;
-  inset: auto;
-  width: min(1400px, 100%);
-  height: min(720px, 100%);
-  border: 1px solid var(--plate-edge);
-  background: var(--corners-plate), var(--plate-bg);
-  box-shadow: var(--plate-shadow);
+  display: grid;
+  width: min(1120px, 100%);
+  max-height: 100%;
 }
-.adv-dialog-backdrop .adv-offer-card {
-  width: clamp(120px, min(15cqw, 24cqh), 225px);
+.adv-battle-line {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: min(58cqh, 540px);
+  mask-image: linear-gradient(180deg, var(--black) 58%, transparent);
 }
-.adv-battle-dialog,
-.adv-recruit-dialog {
-  width: min(670px, 100%);
+.adv-battle-line > span {
+  position: relative;
+  flex: 0 1 370px;
   overflow: hidden;
-  border: 1px solid var(--plate-edge);
-  background: var(--corners-plate), var(--plate-bg);
-  box-shadow: var(--plate-shadow);
+  clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
+  filter: brightness(0.62) saturate(0.85);
+  animation: adv-ride-left 0.7s cubic-bezier(0.2, 0.7, 0.25, 1) 0.12s both;
 }
-.adv-battle-art {
-  width: 100%;
-  aspect-ratio: 16/9;
-  max-height: 290px;
-  background-position: center;
-  background-size: cover;
-  border-bottom: 1px solid rgb(var(--bronze-rgb) / 0.4);
+.adv-battle-line > span:last-child {
+  animation-name: adv-ride-right;
 }
-.adv-battle-copy,
-.adv-recruit-copy {
-  padding: 26px 34px 30px;
+.adv-battle-line > span + span {
+  margin-left: -34px;
+}
+.adv-battle-line > span.is-leader {
+  z-index: 1;
+  flex-basis: 430px;
+  filter: none;
+  animation: adv-ride-in 0.6s cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+.adv-battle-line i,
+.adv-battle-line .is-painting {
+  background: center 22% / cover no-repeat;
+}
+.adv-battle-line i {
+  position: absolute;
+  inset: 0;
+  animation: adv-loom 16s ease-in-out infinite alternate;
+}
+.adv-battle-line .is-painting {
+  flex: 1 1 auto;
+  clip-path: none;
+  filter: none;
+}
+.is-elite .adv-battle-line > span.is-leader {
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--tint) 60%, transparent));
+}
+@keyframes adv-ride-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(1.05);
+  }
+}
+@keyframes adv-ride-left {
+  from {
+    opacity: 0;
+    transform: translateX(-90px);
+  }
+}
+@keyframes adv-ride-right {
+  from {
+    opacity: 0;
+    transform: translateX(90px);
+  }
+}
+@keyframes adv-loom {
+  to {
+    transform: scale(1.07) translateY(-1.5%);
+  }
+}
+.adv-battle-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  margin-top: -120px;
+  padding: 26px 40px 8px;
+  text-align: center;
+  background: radial-gradient(closest-side, rgb(var(--shade-rgb) / 0.92) 40%, transparent);
 }
 .adv-battle-copy small,
 .adv-recruit-copy small {
   color: var(--bronze);
+  font: 500 17px var(--serif);
 }
-.adv-battle-copy h2,
-.adv-recruit-copy h2 {
-  margin: 8px 0 12px;
-  color: var(--bronze-bright);
-  font: 700 32px var(--serif);
+.adv-battle-copy small {
+  color: color-mix(in srgb, var(--tint, var(--bronze)) 70%, var(--white));
+}
+.adv-battle-copy h2 {
+  margin: 4px 0 0;
+  color: var(--gilt-pale);
+  font: 700 46px/1.1 var(--serif);
+  text-shadow: 0 3px 18px var(--black);
+}
+.adv-battle-copy h2::after {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: 14px 0;
+  background: linear-gradient(90deg, transparent, rgb(var(--bronze-rgb) / 0.85), transparent);
 }
 .adv-battle-copy p,
 .adv-recruit-copy p {
   margin: 0 0 18px;
+  max-width: 54ch;
   color: var(--bronze-text);
-  font: 400 20px/1.45 var(--serif);
+  font: 400 21px/1.45 var(--serif);
 }
-.adv-recruit-dialog {
+.adv-battle-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 25px;
-  width: min(800px, 100%);
+  gap: 22px;
+}
+.adv-battle-actions .gold-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 44px;
+  font-size: 19px;
+}
+.adv-battle-life {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--danger-text);
+  font: 700 26px/1 var(--serif);
+}
+.adv-recruit {
+  display: flex;
+  align-items: center;
+  gap: 52px;
+  width: min(900px, 100%);
 }
 .adv-recruit-card {
-  flex: 0 0 220px;
+  position: relative;
+  flex: 0 0 min(310px, 46cqh);
+  animation: adv-lay 0.7s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+.adv-recruit-card::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(var(--gilt-rgb) / 0.34), transparent);
 }
 .adv-recruit-card .art-card {
   width: 100%;
 }
-.adv-recruit-copy .bronze-button {
-  padding: 12px 25px;
+.adv-recruit-copy h2 {
+  margin: 8px 0 14px;
+  color: var(--gilt-pale);
+  font: 700 42px/1.1 var(--serif);
+}
+.adv-recruit-copy .gold-button {
+  margin-top: 6px;
+  padding: 13px 40px;
+  font-size: 18px;
+}
+.adv-summary-legends {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
 }
 .adv-summary h2 {
-  margin: 8px 0 0;
+  margin: 0;
   font: 600 23px var(--serif);
   color: var(--bronze-bright);
 }
 .adv-summary-cards {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
-  max-width: 95%;
-  overflow: auto;
+  gap: 18px;
 }
 .adv-summary-cards > div {
-  flex: 0 0 110px;
-  display: grid;
-  gap: 4px;
-  font-size: 12px;
+  width: min(196px, 30cqh);
+  animation: adv-lay 0.6s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  animation-delay: calc(0.3s + var(--i) * 0.14s);
+}
+.adv-summary-cards:has(> :nth-child(4)) > div {
+  width: min(140px, 22cqh);
 }
 .adv-summary-cards .art-card {
   width: 100%;
 }
-
+.adv-summary .gold-button {
+  padding: 13px 44px;
+  font-size: 18px;
+}
 .adv-summary-error {
   color: var(--danger-text);
+}
+/* Low screens: a phone on its side. */
+@container stage (max-height: 620px) {
+  .adv-scene-text {
+    padding: 50px 28px 22px;
+    max-height: 92%;
+  }
+  .adv-scene-text h2 {
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+  .adv-scene-text p {
+    font-size: 17px;
+    min-height: 0;
+  }
+  .adv-place header {
+    padding: 8px 60px 4px;
+  }
+  .adv-place h2 {
+    font-size: 24px;
+  }
+  .adv-place footer {
+    padding: 4px 60px 10px;
+  }
+  .adv-battle-copy {
+    margin-top: -90px;
+    padding-top: 8px;
+  }
+  .adv-battle-copy h2 {
+    font-size: 28px;
+  }
+  .adv-battle-copy h2::after {
+    margin: 6px 0;
+  }
+  .adv-battle-copy p,
+  .adv-recruit-copy p {
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .adv-summary h1 {
+    font-size: 34px;
+  }
+  .adv-summary h1::after {
+    margin: 6px auto 0;
+  }
+  .adv-summary dd {
+    font-size: 22px;
+  }
+  .adv-summary dl {
+    margin: 6px 0 10px;
+  }
+  .adv-summary-body {
+    padding: 30px 28px 18px;
+  }
+}
+.reduce-motion :is(.adv-scene, .adv-place, .adv-offer, .adv-dialog-backdrop, .adv-laid),
+.reduce-motion :is(.adv-scene-text p, .adv-battle-line > span, .adv-battle-line i, .adv-purse b),
+.reduce-motion :is(.adv-recruit-card, .adv-summary-cards > div) {
+  animation: none;
 }

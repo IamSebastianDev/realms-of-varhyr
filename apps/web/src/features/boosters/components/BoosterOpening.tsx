@@ -8,9 +8,13 @@ import type { BoosterPack } from "@realms/content/boosters";
 import type { CardDefinition } from "@realms/contracts";
 import type { BoosterCardReward } from "../lib/boosterRewards";
 import { ArtCard } from "@realms/ui/CardPresentation";
+import { rectOf, type StageRect } from "@realms/ui/stage";
 import { CrownIcon } from "../../../components/Crowns";
+import { CardBackFace } from "../../card-backs/components/CardBackFace";
 import type { LightBurst } from "./BoosterLight3D";
+import { LegendaryMoment } from "./LegendaryMoment";
 import { carouselPack, hasWebGL, SceneBoundary } from "./packScene";
+import "../styles/opening.css";
 
 const BoosterBurst3D = lazy(() => import("./BoosterBurst3D"));
 const BoosterLight3D = lazy(() => import("./BoosterLight3D"));
@@ -21,6 +25,12 @@ export type OpenBooster = {
   saved: boolean;
   pack: BoosterPack;
 };
+
+/** How long a tapped card trembles before it turns: a legendary keeps the player waiting. */
+const TREMBLE = 700,
+  LONG_TREMBLE = 1150,
+  /** From the turn of a legendary until it rises. */
+  TURN = 620;
 
 export const packColor = (pack: BoosterPack) => ({ "--pack-color": pack.color });
 export const packSymbol = (pack: BoosterPack) => <FactionIcon faction={pack.icon} />;
@@ -70,6 +80,14 @@ export function BoosterOpening({
     [charging, setCharging] = useState<number[]>([]),
     [bursts, setBursts] = useState<number[]>([]),
     [lights, setLights] = useState<LightBurst[]>([]);
+  // The light over the altar gathers in the colour of the best card inside, breaks when the pack does, and dims for the cards.
+  const best = (["legendary", "rare"] as const).find((rarity) =>
+      pack.cards.some((_, index) => rarityOf(index) === rarity),
+    ),
+    [began, setBegan] = useState(false),
+    [struck, setStruck] = useState(reduced);
+  /** The legendary the whole place holds its breath for: `from` is known once it rises. */
+  const [moment, setMoment] = useState<{ index: number; from?: StageRect } | null>(null);
   const [skip, setSkip] = useState(false),
     [broken, setBroken] = useState(false),
     [armed] = useState(true);
@@ -86,17 +104,24 @@ export function BoosterOpening({
     closeRef.current?.focus();
   }, []);
   const { playEffect } = useAudio();
-  // The pack is heard as it is seen: a tearing build-up from the click, then the burst when the shards fly (BURST in BoosterBurst3D is 1.5 s).
+  // The pack is heard as it is seen: a tearing build-up of a second and a half, then the burst when the shards fly.
+  const charge = best === "legendary" ? 2.1 : 1.5;
   useEffect(() => {
-    if (!armed) return;
+    if (!armed || (scene3d && !began)) return;
     if (reduced) {
       playEffect("pack.burst");
       return;
     }
-    playEffect("pack.open");
-    const timer = window.setTimeout(() => playEffect("pack.burst"), scene3d ? 1500 : 850);
-    return () => window.clearTimeout(timer);
-  }, [armed, reduced, scene3d, playEffect]);
+    const at = scene3d ? charge * 1000 : 850,
+      timers = [
+        window.setTimeout(() => playEffect("pack.open"), Math.max(0, at - 1500)),
+        window.setTimeout(() => {
+          playEffect("pack.burst");
+          setStruck(true);
+        }, at),
+      ];
+    return () => timers.forEach(window.clearTimeout);
+  }, [armed, began, reduced, scene3d, charge, playEffect]);
   useEffect(() => {
     if (complete && !suspended && document.activeElement === document.body)
       closeRef.current?.focus();
@@ -132,7 +157,9 @@ export function BoosterOpening({
 
   // A tap on a face-down card: it shakes, turns over and bursts.
   function flip(index: number) {
-    if (shown.includes(index) || charging.includes(index) || skip) return;
+    if (shown.includes(index) || charging.includes(index) || skip || moment) return;
+    const legend = rarityOf(index) === "legendary" && !pack.cards[index].crowns && !reduced;
+    if (legend) setMoment({ index });
     setCharging((list) => [...list, index]);
     window.setTimeout(
       () => {
@@ -140,9 +167,15 @@ export function BoosterOpening({
         setShown((list) => (list.includes(index) ? list : [...list, index]));
         setBursts((list) => [...list, index]);
         addLight(index);
+        playEffect(legend ? "pack.burst" : "card.flip");
       },
-      reduced ? 0 : 700,
+      reduced ? 0 : legend ? LONG_TREMBLE : TREMBLE,
     );
+    if (legend)
+      window.setTimeout(() => {
+        const face = dialogRef.current?.querySelector(`[data-slot="${index}"]`);
+        setMoment(face ? { index, from: rectOf(face) } : null);
+      }, LONG_TREMBLE + TURN);
   }
 
   // Light comes up behind the card that turned: its centre, in the light canvas' own pixels.
@@ -187,14 +220,13 @@ export function BoosterOpening({
       waiting = special && !visible;
     return (
       <div
-        className={`booster-slot ${visible ? "revealed" : ""} ${reward.crowns ? "is-reclaimed" : ""} rarity-${card.rarity} ${waiting ? "waiting" : ""} ${charging.includes(index) ? "charging" : ""}`}
+        className={`booster-slot ${visible ? "revealed" : ""} ${reward.crowns ? "is-reclaimed" : ""} rarity-${card.rarity} ${waiting ? "waiting" : ""} ${charging.includes(index) ? "charging" : ""} ${moment?.index === index ? (moment.from ? "risen" : "chosen") : ""}`}
         key={index}
         data-slot={index}
       >
         <div className="booster-flip">
           <div className="booster-card-back" aria-hidden="true">
-            <Crown size={32} />
-            <span>V</span>
+            <CardBackFace />
           </div>
           <div className="booster-card-front" aria-hidden={!visible} inert={!visible}>
             {reward.crowns ? (
@@ -236,8 +268,20 @@ export function BoosterOpening({
       className={`modal-backdrop booster-backdrop ${reduced ? "reduced-motion" : ""}`}
       aria-hidden={suspended || undefined}
       inert={suspended}
-      style={packColor(pack.pack) as React.CSSProperties}
+      data-phase={opened ? "cards" : struck ? "struck" : began || !scene3d ? "gather" : "wait"}
+      data-best={best}
+      data-moment={moment ? (moment.from ? "risen" : "near") : undefined}
+      style={{ ...packColor(pack.pack), "--gather": `${charge}s` } as React.CSSProperties}
     >
+      <div className="altar" aria-hidden="true">
+        <div className="altar-picture">
+          <i className="altar-fire" />
+          <i className="altar-fire" />
+        </div>
+        <div className="altar-shade" />
+        <div className="altar-light" />
+        <div className="altar-dark" />
+      </div>
       <section
         ref={dialogRef}
         className="booster-dialog"
@@ -281,7 +325,10 @@ export function BoosterOpening({
                     <BoosterBurst3D
                       pack={carouselPack(pack.pack)}
                       tagline={msg("FIVE CARDS")}
+                      charge={charge}
+                      light={best}
                       go={armed}
+                      began={() => setBegan(true)}
                       done={() => setOpened(true)}
                     />
                   </Suspense>
@@ -360,6 +407,16 @@ export function BoosterOpening({
           )}
         </footer>
       </section>
+      {moment?.from && (
+        <LegendaryMoment
+          card={registry.cards[pack.cards[moment.index].id]}
+          from={moment.from}
+          close={() => {
+            setMoment(null);
+            closeRef.current?.focus();
+          }}
+        />
+      )}
     </div>
   );
 }

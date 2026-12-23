@@ -27,18 +27,23 @@ export function useCardDrag(
   revision: number,
   onDrop: (drag: CardDrag) => void,
   onStart: () => void,
+  /** What the pointer is over. `drag` only changes with this; for every step in between there is `at`. */
+  sense: (drag: CardDrag) => string,
 ) {
   const [drag, setDrag] = useState<CardDrag | null>(null);
   const pointer = useRef<PointerDrag | null>(null),
     dragFrame = useRef(0),
+    over = useRef(""),
+    at = useRef({ x: 0, y: 0 }),
     suppressUntil = useRef(0);
-  const callbacks = useRef({ onDrop, onStart });
-  callbacks.current = { onDrop, onStart };
+  const callbacks = useRef({ onDrop, onStart, sense });
+  callbacks.current = { onDrop, onStart, sense };
   function finish(drop: boolean) {
     const current = pointer.current;
     pointer.current = null;
     cancelAnimationFrame(dragFrame.current);
     dragFrame.current = 0;
+    over.current = "";
     setDrag(null);
     if (!current) return;
     if (current.element?.hasPointerCapture(current.pointerId))
@@ -69,11 +74,18 @@ export function useCardDrag(
       }
       if (current.active) {
         event.preventDefault();
+        at.current = { x: current.x, y: current.y };
         if (!dragFrame.current) {
           dragFrame.current = requestAnimationFrame(() => {
             dragFrame.current = 0;
             const latest = pointer.current;
-            if (latest?.active) setDrag({ cardId: latest.cardId, x: latest.x, y: latest.y });
+            if (!latest?.active) return;
+            const point = { cardId: latest.cardId, x: latest.x, y: latest.y },
+              now = callbacks.current.sense(point);
+            // The whole match reads this state, so it is spared the steps that change nothing.
+            if (now === over.current) return;
+            over.current = now;
+            setDrag(point);
           });
         }
       }
@@ -121,5 +133,5 @@ export function useCardDrag(
     };
     element?.setPointerCapture(event.pointerId);
   }
-  return { drag, start, suppressClick: () => Date.now() < suppressUntil.current };
+  return { drag, at, start, suppressClick: () => Date.now() < suppressUntil.current };
 }

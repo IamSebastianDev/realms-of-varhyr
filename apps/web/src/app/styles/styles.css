@@ -273,15 +273,6 @@ select option {
   min-height: 0;
   position: relative;
 }
-.player-banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 6px 0;
-  height: 65px;
-  flex-shrink: 0;
-}
 .avatar {
   width: 45px;
   height: 45px;
@@ -296,77 +287,11 @@ select option {
   font: 26px var(--serif);
   flex-shrink: 0;
 }
-.enemy-avatar {
-  background: radial-gradient(circle, #75566877, #151412);
-  border-color: #ab949b66;
-  color: #bfa8b9;
-}
-.player-name .eyebrow {
-  font-size: 8px;
-  letter-spacing: 1.4px;
-}
-.player-name h2 {
-  font: 500 23px/1.12 var(--serif);
-  color: #e2ddca;
-  margin: 2px 0;
-}
 .player-factions {
   font-size: 8px;
   letter-spacing: 0.7px;
   color: #7f7d77;
   white-space: nowrap;
-}
-.player-meta {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 10px;
-  color: #94928f;
-}
-.player-meta > span,
-.player-meta > button {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-.player-meta > button {
-  padding: 0;
-}
-.life-counter {
-  height: 52px;
-  min-width: 54px;
-  position: relative;
-  display: grid;
-  grid-template-columns: 13px 1fr;
-  align-items: center;
-  padding: 1px 0 0 9px;
-  margin-left: 8px;
-  border-left: 1px solid #b2afa822;
-}
-.life-counter > span {
-  color: #aa867b;
-  font-size: 10px;
-  align-self: end;
-  padding-bottom: 17px;
-}
-.life-counter strong {
-  font: 500 35px/0.9 var(--serif);
-  text-align: center;
-  color: #e5dfc9;
-  align-self: end;
-  padding-bottom: 12px;
-}
-.life-counter small {
-  grid-column: 1/3;
-  text-align: center;
-  font-size: 7px;
-  letter-spacing: 1.5px;
-  color: #93918d;
-  position: absolute;
-  bottom: 1px;
-  left: 8px;
-  right: 0;
 }
 .opponent-hand {
   height: 25px;
@@ -428,30 +353,6 @@ select option {
 .row-label.bottom {
   bottom: 4px;
 }
-.board-divider {
-  position: absolute;
-  pointer-events: none;
-  left: 5%;
-  right: 5%;
-  top: 50%;
-  height: 14px;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  margin-top: -7px;
-}
-.board-divider i {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #b6af7933);
-  flex: 1;
-}
-.board-divider i:last-child {
-  transform: rotate(180deg);
-}
-.board-divider span {
-  font-size: 16px;
-  color: #b4a27465;
-}
 .board-key-row {
   position: absolute;
   left: 6%;
@@ -486,27 +387,6 @@ select option {
 }
 .board-key-row button:focus-visible {
   opacity: 1;
-}
-.own.player-banner {
-  margin-top: 6px;
-  height: 63px;
-  border-top: 1px solid #a7a49e1c;
-}
-.energy-meter {
-  margin-left: auto;
-  display: flex;
-  align-items: flex-end;
-  flex-direction: column;
-  gap: 4px;
-  padding: 4px 3px;
-}
-.energy-meter .eyebrow {
-  font-size: 7px;
-  letter-spacing: 1px;
-}
-.own .player-meta {
-  margin-left: 12px;
-  gap: 10px;
 }
 .right-rail {
   display: flex;
@@ -859,11 +739,6 @@ select option {
   font-size: 23px;
   line-height: 0;
   letter-spacing: 2px;
-  animation: pulse 1.5s infinite;
-}
-.targetable .enemy-avatar {
-  border-color: #e5ab8f;
-  box-shadow: 0 0 18px #ed95534d;
   animation: pulse 1.5s infinite;
 }
 .toast {
@@ -1421,9 +1296,6 @@ select option {
   .tactical-note p {
     font-size: 25px;
   }
-  .player-name h2 {
-    font-size: 26px;
-  }
   .right-rail {
     padding-left: 5px;
   }
@@ -1548,15 +1420,6 @@ select option {
   .inspector > p {
     font-size: 9px;
   }
-  .player-name h2 {
-    font-size: 21px;
-  }
-  .player-meta {
-    gap: 10px;
-  }
-  .player-banner {
-    gap: 8px;
-  }
   .player-factions {
     font-size: 7px;
   }
@@ -1634,12 +1497,6 @@ select option {
   }
   .primary-action {
     margin-left: auto;
-  }
-  .player-meta {
-    gap: 9px;
-  }
-  .life-counter {
-    min-width: 48px;
   }
   .tactical-note p {
     font-size: 22px;
@@ -1720,45 +1577,9 @@ select option {
     height: 36px;
     font-size: 22px;
   }
-  .player-name h2 {
-    font-size: 21px;
-  }
-  .player-banner {
-    height: 55px;
-  }
-  .own.player-banner {
-    height: 57px;
-  }
   .player-factions {
     font-size: 7px;
     letter-spacing: 0.1px;
-  }
-  .player-meta {
-    font-size: 9px;
-    gap: 9px;
-  }
-  .player-meta > span:nth-child(1) {
-    display: none;
-  }
-  .life-counter {
-    height: 45px;
-    min-width: 44px;
-    margin-left: 0;
-  }
-  .life-counter strong {
-    font-size: 31px;
-  }
-  .life-counter small {
-    font-size: 6px;
-  }
-  .life-counter > span {
-    font-size: 8px;
-  }
-  .energy-meter .eyebrow {
-    font-size: 6px;
-  }
-  .own .player-meta {
-    display: none;
   }
   .hand-zone {
     padding: 5px 14px;
@@ -1832,9 +1653,6 @@ select option {
   }
   .row-label.bottom {
     bottom: 0;
-  }
-  .board-divider {
-    gap: 18px;
   }
   .side-panel {
     padding: 24px 23px;
@@ -1946,12 +1764,6 @@ select option {
   .player-factions {
     font-size: 6px;
   }
-  .player-meta {
-    gap: 7px;
-  }
-  .player-name h2 {
-    font-size: 19px;
-  }
   .action-prompt p {
     max-width: 125px;
   }
@@ -2020,9 +1832,6 @@ select option {
 .flat-slot.active {
   border-color: #d4b272;
 }
-.life-counter strong {
-  animation: life-change 0.3s ease-out;
-}
 @keyframes life-change {
   from {
     transform: scale(1.2);
@@ -2069,6 +1878,9 @@ select option {
 }
 .board-card-label {
   position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
   border: 1px solid transparent;
   border-radius: 3px;
   transition:
@@ -2143,23 +1955,24 @@ select option {
 }
 .drag-ghost {
   position: fixed;
-  z-index: var(--z-coach);
+  left: 0;
+  top: 0;
+  z-index: var(--z-drag);
   pointer-events: none;
-  transform: translate(-50%, -75%);
-  width: 136px;
-  filter: drop-shadow(0 15px 20px #0008);
+  filter: drop-shadow(0 26px 22px #0009);
 }
-.drag-card {
-  width: 136px;
-  height: 191px;
-  border: 2px solid #e4c78d;
-  transform: rotate(-3deg);
+.drag-body,
+.drag-body .drag-card {
+  width: 100%;
+  height: 100%;
 }
-.drag-ghost > span {
-  display: block;
-  position: absolute;
-  top: 100%;
-  left: 50%;
+.drag-body {
+  will-change: transform;
+}
+.drag-hint {
+  position: fixed;
+  z-index: var(--z-drag);
+  pointer-events: none;
   transform: translateX(-50%);
   white-space: nowrap;
   background: #151412ef;
@@ -2170,7 +1983,7 @@ select option {
   font-size: 11px;
   margin-top: 12px;
 }
-.drag-ghost > span.valid {
+.drag-hint.valid {
   background: #1f1e1c;
   color: #f6e7b9;
   border-color: #e6ca88;
@@ -2240,7 +2053,6 @@ select option {
 }
 .board-card-label {
   transition:
-    top 0.18s ease-out,
     background 0.15s,
     box-shadow 0.15s;
 }
@@ -2419,49 +2231,6 @@ select option {
 .arena-shell {
   grid-template-columns: 172px minmax(0, 1fr);
 }
-.energy-meter {
-  position: relative;
-  display: grid;
-  grid-template-columns: 24px auto;
-  gap: 2px 9px;
-  min-width: 122px;
-  padding: 10px 15px;
-  margin-left: 24px;
-  border: 1px solid #bdad6a40;
-  border-radius: 6px;
-  background: radial-gradient(ellipse at 20% 50%, #b6a35416, #13120fc9);
-  box-shadow: inset 0 0 18px #b5aa6810;
-}
-.energy-meter .pool-icon {
-  grid-row: 1 / 3;
-  align-self: center;
-  color: #d3bf81;
-  filter: drop-shadow(0 0 6px #dfcf9270);
-}
-.energy-meter .eyebrow {
-  font-size: 8px;
-  letter-spacing: 1px;
-}
-.energy-meter .energy-bundle {
-  min-height: 21px;
-  line-height: 1.2;
-}
-.energy-meter.receiving-energy {
-  border-color: #e2ca86a0;
-  box-shadow:
-    0 0 22px #d5c68830,
-    inset 0 0 18px #b5aa6822;
-}
-.opponent-pool {
-  margin-left: auto;
-  opacity: 0.85;
-}
-.own .energy-meter {
-  margin-left: auto;
-}
-.opponent-pool + .player-meta {
-  margin-left: 16px;
-}
 .pinned-preview {
   display: block;
   pointer-events: auto;
@@ -2566,9 +2335,6 @@ select option {
   .arena-shell {
     grid-template-columns: 132px minmax(0, 1fr);
   }
-  .energy-meter {
-    margin-left: 14px;
-  }
 }
 @container stage (max-width: 950px) {
   .arena-shell {
@@ -2581,33 +2347,6 @@ select option {
 @container stage (max-width: 700px) {
   .topbar nav {
     gap: 13px;
-  }
-  .energy-meter {
-    min-width: 75px;
-    grid-template-columns: 14px auto;
-    gap: 1px 4px;
-    padding: 6px;
-    margin-left: auto;
-  }
-  .energy-meter .pool-icon {
-    width: 13px;
-  }
-  .energy-meter .eyebrow {
-    font-size: 5px;
-    letter-spacing: 0.4px;
-  }
-  .energy-meter .energy-bundle {
-    font-size: 15px;
-    min-height: 18px;
-  }
-  .opponent-pool + .player-meta {
-    display: none;
-  }
-  .player-banner {
-    gap: 7px;
-  }
-  .player-name h2 {
-    font-size: 19px;
   }
   .player-factions {
     font-size: 6px;
@@ -2786,37 +2525,6 @@ select option {
 .topbar nav {
   gap: 22px;
 }
-.player-banner {
-  height: 55px;
-}
-.player-name .eyebrow {
-  font-size: 8px;
-}
-.player-name h2 {
-  font-size: 24px;
-}
-.player-meta {
-  display: none;
-}
-.life-counter {
-  margin-left: 16px;
-  border: 0;
-  min-width: 52px;
-}
-.own.player-banner {
-  height: 55px;
-  margin-top: 0;
-}
-.energy-meter {
-  padding: 7px 12px;
-  min-width: 115px;
-  border-color: #aeaba330;
-  background: #12110ea6;
-  box-shadow: none;
-}
-.energy-meter .pool-icon {
-  filter: none;
-}
 .board-status {
   position: absolute;
   top: 7px;
@@ -2955,25 +2663,6 @@ select option {
   .arena-shell {
     padding: 8px 18px 0;
   }
-  .player-banner,
-  .own.player-banner {
-    height: 53px;
-  }
-  .player-name h2 {
-    font-size: 20px;
-  }
-  .player-name .eyebrow {
-    font-size: 6px;
-  }
-  .energy-meter {
-    min-width: 76px;
-    padding: 6px;
-    gap: 1px 4px;
-  }
-  .life-counter {
-    margin-left: 2px;
-    min-width: 42px;
-  }
   .board-status {
     top: 4px;
     right: 4px;
@@ -3049,15 +2738,9 @@ select option {
   .arena-shell {
     padding-inline: 12px;
   }
-  .player-name h2 {
-    font-size: 18px;
-  }
   .avatar {
     width: 32px;
     height: 32px;
-  }
-  .life-counter strong {
-    font-size: 29px;
   }
   .board-status {
     top: 3px;
@@ -3127,24 +2810,9 @@ select option {
 .hand-caption p {
   color: #b9b6b0;
 }
-.player-name h2 {
-  color: #f2ecd4;
-}
 .avatar {
   background: radial-gradient(circle, #928d8155, #2d2b27);
   color: #d1cec6;
-}
-.enemy-avatar {
-  background: radial-gradient(circle, #a3849666, #4e4851);
-  color: #e5cbdb;
-}
-.energy-meter {
-  background: #282723bd;
-  border-color: #c8c4bb40;
-}
-.energy-meter .eyebrow,
-.life-counter small {
-  color: #c3c0ba;
 }
 .hand-card.unaffordable img {
   filter: saturate(0.85) brightness(1.02);
@@ -3169,35 +2837,9 @@ select option {
 .gold-button {
   background: linear-gradient(110deg, #e5cd96, #c6ad73);
 }
-.library-count {
-  display: grid;
-  grid-template-columns: 14px auto;
-  align-items: center;
-  gap: 1px 5px;
-  margin-left: 4px;
-  min-width: 44px;
-  color: #d0cec8;
-}
-.library-count svg {
-  width: 14px;
-  height: 14px;
-}
-.library-count strong {
-  font: 500 25px/1 var(--serif);
-}
-.library-count small {
-  grid-column: 1 / 3;
-  font-size: 6px;
-  letter-spacing: 1px;
-  text-align: center;
-  color: #bfbcb6;
-}
 .library-low,
 .library-low small {
   color: #f1c890;
-}
-.life-counter {
-  margin-left: 2px;
 }
 .hover-preview,
 .choice-dialog,
@@ -3217,65 +2859,6 @@ select option {
   background: #292824;
   color: #f0edde;
   border-color: #bab5ac55;
-}
-@container stage (max-width: 700px) {
-  .player-banner {
-    gap: 7px;
-  }
-  .library-count {
-    min-width: 32px;
-    margin-left: 0;
-    gap: 1px 3px;
-  }
-  .library-count svg {
-    width: 11px;
-    height: 11px;
-  }
-  .library-count strong {
-    font-size: 21px;
-  }
-  .library-count small {
-    font-size: 5px;
-    letter-spacing: 0.6px;
-  }
-  .energy-meter {
-    min-width: 72px;
-    max-width: 150px;
-  }
-}
-@container stage (max-width: 480px) {
-  .player-name {
-    min-width: 0;
-  }
-  .player-name h2 {
-    font-size: 17px;
-  }
-  .player-banner {
-    gap: 5px;
-  }
-  .energy-meter {
-    margin-left: auto;
-    min-width: 62px;
-    padding: 5px;
-    grid-template-columns: 11px auto;
-  }
-  .energy-meter .pool-icon {
-    width: 11px;
-  }
-  .energy-meter .energy-bundle {
-    font-size: 13px;
-    gap: 4px;
-  }
-  .energy-meter .energy-bundle b {
-    font-size: 11px;
-  }
-  .life-counter {
-    min-width: 34px;
-    padding-left: 3px;
-  }
-  .life-counter strong {
-    font-size: 27px;
-  }
 }
 /* Exhaustion dims the illustration and frame, preserving readable card facts. */
 .flat-slot.exhausted-slot img {

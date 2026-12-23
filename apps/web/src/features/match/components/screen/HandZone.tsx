@@ -6,6 +6,8 @@ import { registry } from "@realms/content";
 
 import { useMatch } from "../../MatchContext";
 import { KEEP_FLIGHT, useArrivingCards } from "../../lib/drawFx";
+import { rememberHand } from "../../lib/flight";
+import { useEffect } from "react";
 
 export function HandZone() {
   const {
@@ -17,6 +19,7 @@ export function HandZone() {
     pinPreview,
     quickBegin,
     quickPlay,
+    reading,
     reduced,
     requestPreview,
     selected,
@@ -31,6 +34,12 @@ export function HandZone() {
     view,
   } = useMatch();
   const arriving = useArrivingCards();
+  // Once the cards have settled into their places.
+  const order = handIds.join();
+  useEffect(() => {
+    const timer = window.setTimeout(() => rememberHand(order.split(",")), 260);
+    return () => window.clearTimeout(timer);
+  }, [order]);
   return (
     <>
       <section className="hand-zone">
@@ -73,7 +82,7 @@ export function HandZone() {
               }}
               selected={selected === id}
               disabled={!targets.includes(id) && !view.legal.playable.some((a) => a.cardId === id)}
-              className={`hand-card ${arriving[id] ? `draw-in ${arriving[id].mode}` : ""} ${targets.includes(id) ? "rally-target" : ""} ${drag?.cardId === id ? "drag-source" : ""} ${dragEnabled && view.legal.playable.some((a) => a.cardId === id) ? "draggable" : ""}`}
+              className={`hand-card ${arriving[id] ? `draw-in ${arriving[id].mode}` : ""} ${targets.includes(id) ? "rally-target" : ""} ${drag?.cardId === id ? "drag-source" : ""} ${reading === id ? "is-read" : ""} ${dragEnabled && view.legal.playable.some((a) => a.cardId === id) ? "draggable" : ""}`}
               interaction={{
                 id: `hand-${id}`,
                 style: {

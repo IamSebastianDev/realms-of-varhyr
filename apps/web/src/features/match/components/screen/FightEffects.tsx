@@ -3,6 +3,8 @@ import { DrawFlow } from "../DrawFlow";
 import { EnergyFlow } from "../EnergyFlow";
 import { FactionAbilityEffects } from "../FactionAbilityEffects";
 import { SpellCast } from "../SpellCast";
+import { FxCanvas } from "../FxCanvas";
+import { fxField } from "../../lib/fx/field";
 import { factionAuras } from "../../lib/factionEffects";
 import { registry } from "@realms/content";
 
@@ -44,8 +46,16 @@ export function FightEffects() {
         board={boardRef.current}
         slots={slotLayout}
         viewer={viewer}
-        onSkip={clash ? () => setClash(null) : undefined}
+        onSkip={
+          clash
+            ? () => {
+                fxField.clear();
+                setClash(null);
+              }
+            : undefined
+        }
       />
+      <FxCanvas />
     </>
   );
 }

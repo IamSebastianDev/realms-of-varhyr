@@ -258,15 +258,7 @@
   }
 }
 
-/* Opening a booster: just a near-opaque dark backdrop tinted by the pack; the 3D pack bursts across the whole window, then the cards are dealt. */
-.booster-backdrop {
-  background: radial-gradient(
-    ellipse 75% 65% at 50% 45%,
-    color-mix(in srgb, var(--pack-color) 17%, #060504) 0%,
-    #030303 72%
-  );
-  background-color: #030303fa;
-}
+/* Opening a booster: the 3D pack bursts across the whole window, then the cards are dealt. Where it happens is in boosters/styles/opening.css. */
 .booster-backdrop .booster-dialog {
   border: 0;
   background: none;
@@ -294,11 +286,6 @@
 }
 .booster-backdrop .booster-heading h2 {
   text-shadow: 0 0 28px color-mix(in srgb, var(--pack-color) 55%, transparent);
-}
-.booster-backdrop .booster-card-back {
-  background:
-    repeating-linear-gradient(45deg, #d0b77708 0 1px, transparent 1px 10px),
-    radial-gradient(color-mix(in srgb, var(--pack-color) 30%, #080807), #060606);
 }
 
 /* The dealt cards use the whole window width, like the other screens. */
@@ -804,10 +791,8 @@
   }
 }
 
-/* The light canvas sits behind the cards and reaches past them, so the glow can spill over the stage. */
+/* The light canvas sits behind the cards. */
 .booster-backdrop .booster-light {
-  position: absolute;
-  inset: -40% -25% -30% -25%;
   pointer-events: none;
 }
 /* The store's boosters are pictures; the offer in focus sits in the middle and the other waits beside it, dimmer and smaller. */

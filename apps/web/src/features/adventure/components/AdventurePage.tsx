@@ -5,9 +5,11 @@ import {
   act as engineAct,
   adventureRules,
   enemyOf,
+  eventOf,
   expandDeck,
   finishFight,
   giveUp,
+  options,
   text,
   type Action,
   type Choice,
@@ -30,9 +32,12 @@ import {
   saveRun,
   useAdventureRun,
 } from "../stores/adventureStore";
+import { endPainting, paintingOf, picturesNear } from "../lib/adventureMedia";
+import { preparePainting, putEaselAway } from "../lib/painting";
 import { AdventureMap } from "./AdventureMap";
 import { DeckView } from "./DeckView";
 import { BattleIntro, EventScene, ImproveView, PickView, RecruitView, ShopView } from "./Scenes";
+import { Painting } from "./Painting";
 import { ArtCard } from "@realms/ui/CardPresentation";
 import "../styles/adventure.css";
 
@@ -74,6 +79,12 @@ export function AdventurePage(props: Props) {
       setError(cause instanceof Error ? cause.message : msg("Could not save adventure rewards."));
     }
   }, [run?.earned.length, run?.id, run?.stage, run?.collected?.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Have the pictures that can come next on the graphics card before their scenes open.
+  useEffect(() => {
+    if (run && def) for (const { url } of picturesNear(def, run)) preparePainting(url);
+  }, [run?.at, run?.stage, run?.view?.kind, def]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => putEaselAway, []);
 
   function launch(next: RunState) {
     const fight = next.fight!,
@@ -153,7 +164,15 @@ export function AdventurePage(props: Props) {
       </main>,
     );
   if (run.stage === "over")
-    return shell(<Summary run={run} leave={props.leave} error={error} onError={setError} />);
+    return shell(
+      <Summary
+        run={run}
+        reduced={props.reduced}
+        leave={props.leave}
+        error={error}
+        onError={setError}
+      />,
+    );
 
   const view = run.view;
   const showDeck = () => setDeck(true);
@@ -228,6 +247,7 @@ export function AdventurePage(props: Props) {
               def={def}
               run={run}
               view={view}
+              reduced={props.reduced}
               next={() => doAction({ type: "continue" })}
               choose={choose}
             />
@@ -242,43 +262,39 @@ export function AdventurePage(props: Props) {
               next={() => doAction({ type: "skip" })}
             />
           )}
-          {(view.kind === "pick" || view.kind === "shop" || view.kind === "improve") && (
-            <div className="adv-dialog-backdrop">
-              {view.kind === "pick" && (
-                <PickView
-                  run={run}
-                  view={view}
-                  reduced={props.reduced}
-                  take={(card) => doAction({ type: "take", card })}
-                  skip={() => doAction({ type: "skip" })}
-                  showDeck={showDeck}
-                />
-              )}
-              {view.kind === "shop" && (
-                <ShopView
-                  def={def}
-                  run={run}
-                  view={view}
-                  reduced={props.reduced}
-                  buy={(card) => doAction({ type: "buy", card })}
-                  leave={() => doAction({ type: "skip" })}
-                  showDeck={showDeck}
-                />
-              )}
-              {view.kind === "improve" && (
-                <ImproveView
-                  run={run}
-                  view={view}
-                  reduced={props.reduced}
-                  minimum={adventureRules.minimumCards}
-                  take={(card) => doAction({ type: "take", card })}
-                  exchange={(out, card) => doAction({ type: "exchange", out, card })}
-                  remove={(card) => doAction({ type: "remove", card })}
-                  skip={() => doAction({ type: "skip" })}
-                  showDeck={showDeck}
-                />
-              )}
-            </div>
+          {view.kind === "pick" && (
+            <PickView
+              run={run}
+              view={view}
+              reduced={props.reduced}
+              take={(card) => doAction({ type: "take", card })}
+              skip={() => doAction({ type: "skip" })}
+              showDeck={showDeck}
+            />
+          )}
+          {view.kind === "shop" && (
+            <ShopView
+              def={def}
+              run={run}
+              view={view}
+              reduced={props.reduced}
+              buy={(card) => doAction({ type: "buy", card })}
+              leave={() => doAction({ type: "skip" })}
+              showDeck={showDeck}
+            />
+          )}
+          {view.kind === "improve" && (
+            <ImproveView
+              run={run}
+              view={view}
+              reduced={props.reduced}
+              minimum={adventureRules.minimumCards}
+              take={(card) => doAction({ type: "take", card })}
+              exchange={(out, card) => doAction({ type: "exchange", out, card })}
+              remove={(card) => doAction({ type: "remove", card })}
+              skip={() => doAction({ type: "skip" })}
+              showDeck={showDeck}
+            />
           )}
         </>
       )}
@@ -356,11 +372,13 @@ export function AdventurePage(props: Props) {
 /** How the run ended. The deck belongs to the run; only the boosters collected along the way stay with the account. */
 function Summary({
   run,
+  reduced,
   leave,
   error,
   onError,
 }: {
   run: RunState;
+  reduced: boolean;
   leave: () => void;
   error: string;
   onError: (error: string) => void;
@@ -374,65 +392,67 @@ function Summary({
       className={`adv-page adv-summary ${won ? "won" : "lost"}`}
       aria-label={msg("Adventure summary")}
     >
-      <h1>{won ? msg("Adventure complete") : msg("The adventure ends here")}</h1>
-      <p className="adv-sub">{text(def.name, language)}</p>
-      <dl>
+      <Painting picture={endPainting(def, run)} reduced={reduced} />
+      <div className="adv-summary-body">
         <div>
-          <dt>{msg("Places visited")}</dt>
-          <dd>{run.visited.length}</dd>
+          <p className="adv-summary-kicker">{text(def.name, language)}</p>
+          <h1>{won ? msg("Adventure complete") : msg("The adventure ends here")}</h1>
+          <dl>
+            <div>
+              <dt>{msg("Places visited")}</dt>
+              <dd>{run.visited.length}</dd>
+            </div>
+            <div>
+              <dt>{msg("Cards in your deck")}</dt>
+              <dd>{run.deck.length}</dd>
+            </div>
+            <div>
+              <dt>{msg("Boosters collected")}</dt>
+              <dd>{boosters}</dd>
+            </div>
+          </dl>
+          {error && (
+            <p role="alert" className="adv-summary-error">
+              {error}
+            </p>
+          )}
+          <button
+            className="gold-button"
+            onClick={() => {
+              try {
+                updateCollection((current) => applyPayouts(current, run), { requireSave: true });
+                saveRun(null);
+                leave();
+              } catch (cause) {
+                onError(
+                  cause instanceof Error ? cause.message : msg("Could not save adventure rewards."),
+                );
+              }
+            }}
+          >
+            {msg("Main menu")}
+          </button>
         </div>
-        <div>
-          <dt>{msg("Cards in your deck")}</dt>
-          <dd>{run.deck.length}</dd>
-        </div>
-        <div>
-          <dt>{msg("Boosters collected")}</dt>
-          <dd>{boosters}</dd>
-        </div>
-      </dl>
-      {!!run.collected?.length && (
-        <>
-          <h2>{msg("Legendaries discovered")}</h2>
-          <p className="adv-sub">
-            {error
-              ? msg("Rewards could not be saved. Try again before leaving.")
-              : msg("Added to your collection. Duplicates become crowns.")}
-          </p>
-          <div className="adv-summary-cards">
-            {run.collected.map((id) => {
-              const card = adventureContent.cards[id];
-              return card ? (
-                <div key={id}>
-                  <ArtCard card={card} reduced />
-                  <span>{msg(card.name)}</span>
-                </div>
-              ) : null;
-            })}
+        {!!run.collected?.length && (
+          <div className="adv-summary-legends">
+            <h2>{msg("Legendaries discovered")}</h2>
+            <div className="adv-summary-cards">
+              {run.collected.map((id, index) => {
+                const card = adventureContent.cards[id];
+                return card ? (
+                  <div key={id} style={{ ["--i" as string]: index }}>
+                    <ArtCard card={card} reduced={reduced} />
+                  </div>
+                ) : null;
+              })}
+            </div>
+            <p className="adv-sub">
+              {error
+                ? msg("Rewards could not be saved. Try again before leaving.")
+                : msg("Added to your collection. Duplicates become crowns.")}
+            </p>
           </div>
-        </>
-      )}
-      {error && (
-        <p role="alert" className="adv-summary-error">
-          {error}
-        </p>
-      )}
-      <div className="adv-actions">
-        <button
-          className="gold-button"
-          onClick={() => {
-            try {
-              updateCollection((current) => applyPayouts(current, run), { requireSave: true });
-              saveRun(null);
-              leave();
-            } catch (cause) {
-              onError(
-                cause instanceof Error ? cause.message : msg("Could not save adventure rewards."),
-              );
-            }
-          }}
-        >
-          {msg("Main menu")}
-        </button>
+        )}
       </div>
     </main>
   );

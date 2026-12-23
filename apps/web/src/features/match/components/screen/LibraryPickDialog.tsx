@@ -9,9 +9,9 @@ import { useMatch } from "../../MatchContext";
 
 /** Search results: the chosen card goes to the hand. A multiple search picks a set, then Apply. */
 export function LibraryPickDialog() {
-  const { covered, reduced, send, thinking, view, watching } = useMatch();
+  const { clash, covered, reduced, send, thinking, view, watching } = useMatch();
   const pending = view.pending;
-  if (watching || pending?.kind !== "library-pick" || covered || thinking) return null;
+  if (watching || pending?.kind !== "library-pick" || covered || thinking || clash) return null;
   return (
     <PeekBackdrop back={msg("Back to the choice")}>
       <div className="choice-dialog mulligan-dialog">

@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
+import { existsSync } from "node:fs";
 import {
+  ambienceLoop,
+  battlefieldBed,
   spellEffect,
   effectAliases,
   effectFor,
@@ -8,6 +11,7 @@ import {
 } from "../src/features/audio/catalog";
 import { AudioController, type AudioSettings } from "../src/features/audio/audioController";
 import { registry } from "@realms/content";
+import { arenas } from "@realms/renderer/arena/scene";
 import { defaultPreferences, parsePreferences } from "@realms/ui/preferences";
 
 describe("sound catalog", () => {
@@ -25,6 +29,50 @@ describe("sound catalog", () => {
     // A new spell needs no audio work: without a listed element or a known effect it plays `spell.cast`.
     for (const spell of Object.values(registry.cards).filter((card) => card.type === "spell"))
       expect(effects[spellEffect(spell)], spell.id).toBeDefined();
+  });
+});
+
+describe("battlefield sounds", () => {
+  it("has a recording for every battlefield", () => {
+    for (const { id } of arenas) {
+      expect(battlefieldBed(id), id).toBe(id);
+      expect(existsSync(new URL(`../../../assets/ambience/${id}.m4a`, import.meta.url)), id).toBe(
+        true,
+      );
+    }
+    expect(battlefieldBed("nowhere")).toBeNull();
+  });
+  it("loops a recording inside its margins", async () => {
+    const { context, log } = fakeContext();
+    const played: { loopStart?: number; loopEnd?: number }[] = [];
+    const make = context.createBufferSource.bind(context);
+    context.createBufferSource = () => {
+      const source = make();
+      played.push(source);
+      return source;
+    };
+    context.decodeAudioData = async () => ({ duration: 42 }) as AudioBuffer;
+    const audio = new AudioController(
+      track(),
+      [],
+      settings(),
+      () => context,
+      () => {},
+      { ambience: { lake: ["lake.m4a"] } },
+      async () => new ArrayBuffer(8),
+    );
+    audio.unlock();
+    audio.setAmbience("lake");
+    // Asked for again while it is still loading, as a remounted screen does.
+    audio.setAmbience(null);
+    audio.setAmbience("lake");
+    expect(log.sources).toBe(0);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(log.sources).toBe(1);
+    expect(played[0]).toMatchObject({
+      loopStart: ambienceLoop.start,
+      loopEnd: ambienceLoop.start + ambienceLoop.length,
+    });
   });
 });
 

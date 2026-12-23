@@ -6,10 +6,10 @@ import { registry } from "@realms/content";
 import { useMatch } from "../../MatchContext";
 
 export function HandDiscardDialog() {
-  const { covered, reduced, send, thinking, view, watching } = useMatch();
+  const { clash, covered, reduced, send, thinking, view, watching } = useMatch();
   return (
     <>
-      {!watching && view.pending?.kind === "hand-discard" && !covered && !thinking && (
+      {!watching && view.pending?.kind === "hand-discard" && !covered && !thinking && !clash && (
         <PeekBackdrop back={msg("Back to the choice")}>
           <div className="choice-dialog mulligan-dialog">
             <h2>

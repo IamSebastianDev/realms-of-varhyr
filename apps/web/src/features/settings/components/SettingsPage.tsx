@@ -193,18 +193,18 @@ export function PreferenceControls({ part }: { part?: "general" | "audio" }) {
               </label>
             </div>
           </section>
-          <section className="settings-group" aria-label={msg("Ambience")} aria-disabled="true">
+          <section className="settings-group" aria-label={msg("Ambience")}>
             <div>
               <h2>{msg("Ambience")}</h2>
-              <p>{msg("Coming later.")}</p>
+              <p>{msg("Fire, wind and waves on the battlefield.")}</p>
             </div>
             <div className="settings-audio-controls">
               <button
-                className="toggle"
+                className={`toggle ${preferences.ambience ? "on" : ""}`}
                 role="switch"
-                aria-checked={false}
+                aria-checked={preferences.ambience}
                 aria-label={msg("Ambience")}
-                disabled
+                onClick={() => updatePreferences({ ambience: !preferences.ambience })}
               >
                 <span />
               </button>
@@ -215,9 +215,11 @@ export function PreferenceControls({ part }: { part?: "general" | "audio" }) {
                   min="0"
                   max="100"
                   step="1"
-                  disabled
+                  disabled={!preferences.ambience}
                   value={Math.round(preferences.ambienceVolume * 100)}
-                  readOnly
+                  onChange={(event) =>
+                    updatePreferences({ ambienceVolume: Number(event.target.value) / 100 })
+                  }
                 />
                 <output>{Math.round(preferences.ambienceVolume * 100)}%</output>
               </label>

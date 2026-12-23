@@ -1,10 +1,9 @@
 import { toStageX } from "@realms/ui/stage";
-import { useRef, type CSSProperties } from "react";
+import { useRef } from "react";
 import { CombatArrows } from "../CombatArrows";
 import { t as msg } from "@realms/ui/i18n";
 import { registry } from "@realms/content";
 
-import { LaneBands } from "./LaneBands";
 import { BoardCanvas } from "./BoardCanvas";
 import { TurnBanner } from "./TurnBanner";
 import { SlotLabels } from "./SlotLabels";
@@ -14,7 +13,6 @@ import { useMatch } from "../../MatchContext";
 
 export function BoardScene() {
   const {
-    ambient,
     boardRef,
     clash,
     drag,
@@ -28,12 +26,12 @@ export function BoardScene() {
     visibleBlocks,
     visibleLanes,
   } = useMatch();
-  const lastHoverLane = useRef<number | null>(null);
+  const lastHoverLane = useRef<number | null>(null),
+    faces = useRef<Record<string, HTMLElement | null>>({});
   return (
     <div
       ref={boardRef}
       className={`board-scene ${spellDrop ? "spell-drop-ready" : ""} ${spellDrop && dropPlay && dropZone?.area !== "player" ? "spell-drop-over" : ""}`}
-      style={{ "--ambient": ambient } as CSSProperties}
       onPointerMove={(e) => {
         if (!drag) {
           const lane = laneAtX(toStageX(e.clientX));
@@ -57,15 +55,9 @@ export function BoardScene() {
             : msg("Drop anywhere here to cast")}
         </span>
       )}
-      <LaneBands />
-      <div className="board-mist" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
-      <BoardCanvas />
+      <BoardCanvas faces={faces} />
       <TurnBanner />
-      <SlotLabels />
+      <SlotLabels faces={faces} />
       <CombatArrows
         view={view}
         slots={slotLayout}
@@ -74,11 +66,6 @@ export function BoardScene() {
         registry={registry}
       />
       <LaneLabels />
-      <div className="board-divider">
-        <i />
-        <span>✦</span>
-        <i />
-      </div>
       <KeyRows />
     </div>
   );

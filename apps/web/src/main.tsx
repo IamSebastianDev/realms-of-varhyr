@@ -11,6 +11,7 @@ import "./features/audio/audio.css";
 import { App } from "./app/App";
 import "./app/styles/detail-chrome.css";
 import "./features/match/styles/arena.css";
+import "./features/match/styles/hud.css";
 import "./features/decks/styles/deck-builder.css";
 import "./features/collection/styles/collection.css";
 import "./features/multiplayer/styles/multiplayer.css";

@@ -3,8 +3,10 @@ import { X } from "lucide-react";
 import { t as msg } from "@realms/ui/i18n";
 import { positionName } from "@realms/contracts";
 import { registry } from "@realms/content";
+import { effectiveCost } from "@realms/core";
 
 import { useMatch } from "../../MatchContext";
+import { HandReader } from "./HandReader";
 
 export function CardPreview() {
   const {
@@ -22,10 +24,20 @@ export function CardPreview() {
     previewWidth,
     previewX,
     previewY,
+    reading,
     reduced,
     state,
     view,
   } = useMatch();
+  if (reading && preview && previewDef)
+    return (
+      <HandReader
+        key={reading}
+        card={{ ...previewDef, cost: effectiveCost(view, reading, registry) }}
+        anchor={preview}
+        reduced={reduced}
+      />
+    );
   return (
     <>
       {preview &&

@@ -1,22 +1,14 @@
 import { t as msg, useLanguage } from "@realms/ui/i18n";
 import { useEffect, useState, type ReactNode, type CSSProperties } from "react";
-import {
-  ArrowRight,
-  Download,
-  Heart,
-  Layers,
-  Skull,
-  Sparkles,
-  Swords,
-  Zap,
-  Flame,
-  Gift,
-} from "lucide-react";
+import { ArrowRight, Download, Heart } from "lucide-react";
 import type { GameState, PlayerId, Registry } from "@realms/contracts";
 import { other } from "@realms/core";
-import { CrownAmount } from "../../../components/Crowns";
+import { ArtCard } from "@realms/ui/CardPresentation";
+import { CrownIcon } from "../../../components/Crowns";
 import { PeekBackdrop } from "./Peek";
-import { matchStats, type SideStats } from "../lib/matchStats";
+import { decidingCard, matchStats, type SideStats } from "../lib/matchStats";
+import { cardArtUrl } from "../../../lib/cardArtUrl";
+import packArt from "../../../../../../assets/boosters/store-pack.webp";
 
 type Reward = { crowns: number; boosters: number; saved: boolean } | null;
 type Props = {
@@ -24,10 +16,13 @@ type Props = {
   viewer: PlayerId;
   registry: Registry;
   reduced: boolean;
-  symbol: ReactNode;
+  /** A player's portrait, or their faction's mark. */
+  face: (id: PlayerId) => ReactNode;
   reward: Reward;
   onMenu: () => void;
   onAgain?: () => void;
+  /** Why the same match cannot be played again; shown in place of the button. */
+  againBlocked?: string;
   onExport?: () => void;
   onReview?: () => void;
   reviewLabel?: string;
@@ -62,30 +57,82 @@ function Count({ to, delay = 0, reduced }: { to: number; delay?: number; reduced
   return <>{value}</>;
 }
 
-type Row = { key: string; label: string; icon: ReactNode; pick: (s: SideStats) => number };
+type Row = { key: string; label: string; pick: (s: SideStats) => number };
 const rows: Row[] = [
-  { key: "damage", label: "Damage dealt", icon: <Swords size={14} />, pick: (s) => s.damageDealt },
-  {
-    key: "kills",
-    label: "Creatures destroyed",
-    icon: <Skull size={14} />,
-    pick: (s) => s.creaturesDestroyed,
-  },
-  { key: "played", label: "Cards played", icon: <Layers size={14} />, pick: (s) => s.cardsPlayed },
-  { key: "attacks", label: "Attacks launched", icon: <Flame size={14} />, pick: (s) => s.attacks },
-  { key: "energy", label: "Energy channelled", icon: <Zap size={14} />, pick: (s) => s.energy },
-  { key: "healed", label: "Life restored", icon: <Heart size={14} />, pick: (s) => s.healed },
+  { key: "damage", label: "Damage dealt", pick: (s) => s.damageDealt },
+  { key: "kills", label: "Creatures destroyed", pick: (s) => s.creaturesDestroyed },
+  { key: "played", label: "Cards played", pick: (s) => s.cardsPlayed },
+  { key: "attacks", label: "Attacks launched", pick: (s) => s.attacks },
+  { key: "energy", label: "Energy channelled", pick: (s) => s.energy },
+  { key: "healed", label: "Life restored", pick: (s) => s.healed },
 ];
+
+/** One side of the field: portrait, name and the life it had left. */
+function Side({
+  name,
+  life,
+  face,
+  winner,
+  reduced,
+  foe = false,
+}: {
+  name: string;
+  life: number;
+  face: ReactNode;
+  winner: boolean;
+  reduced: boolean;
+  foe?: boolean;
+}) {
+  return (
+    <div className={`ms-side ${foe ? "foe" : "you"} ${winner ? "winner" : ""}`}>
+      <span className="ms-face">{face}</span>
+      <span className="ms-name">
+        <b>{msg(name)}</b>
+        <small>
+          <Heart size={13} aria-hidden="true" />
+          <Count to={Math.max(0, life)} delay={500} reduced={reduced} /> {msg("life left")}
+        </small>
+      </span>
+    </div>
+  );
+}
+
+const SHOWN_FALLEN = 7;
+/** The dead of one side, as small darkened pictures. */
+function Fallen({ label, ids, registry }: { label: string; ids: string[]; registry: Registry }) {
+  const more = ids.length - SHOWN_FALLEN;
+  return (
+    <div>
+      <small>{label}</small>
+      {ids.length ? (
+        <ul>
+          {ids.slice(0, more > 0 ? SHOWN_FALLEN - 1 : SHOWN_FALLEN).map((id, i) => (
+            <li
+              key={i}
+              title={msg(registry.cards[id].name)}
+              aria-label={msg(registry.cards[id].name)}
+              style={{ backgroundImage: `url(${cardArtUrl(id)})` }}
+            />
+          ))}
+          {more > 0 && <li className="more">+{more + 1}</li>}
+        </ul>
+      ) : (
+        <p>{msg("None fell")}</p>
+      )}
+    </div>
+  );
+}
 
 export function MatchSummary({
   state,
   viewer,
   registry,
   reduced,
-  symbol,
+  face,
   reward,
   onMenu,
   onAgain,
+  againBlocked,
   onExport,
   onReview,
   reviewLabel = msg("Review this match"),
@@ -117,178 +164,173 @@ export function MatchSummary({
     them = stats[foe];
   const shown = rows.filter((row) => row.pick(me) + row.pick(them) > 0);
   const step = (i: number): CSSProperties => ({ "--i": i }) as CSSProperties;
-  const biggest = Math.max(me.biggestHit, them.biggestHit);
-  const chips: { label: string; value: string; note?: string }[] = [
-    { label: msg("Turns fought"), value: String(state.turn) },
-    ...(biggest
-      ? [
-          {
-            label: msg("Biggest blow"),
-            value: `−${biggest}`,
-            note:
-              me.biggestHit >= them.biggestHit
-                ? state.players[viewer].name
-                : state.players[foe].name,
-          },
-        ]
-      : []),
-    ...([
-      me.topAttacker && {
-        label: msg("Most aggressive"),
-        value: me.topAttacker.name,
-        note: msg("{v0} {v1}", {
-          v0: me.topAttacker.attacks,
-          v1: me.topAttacker.attacks === 1 ? "attack" : "attacks",
-        }),
-      },
-    ].filter(Boolean) as { label: string; value: string; note?: string }[]),
-  ];
-  const Plate = ({ id, side }: { id: PlayerId; side: "you" | "foe" }) => (
-    <div className={`ms-plate ${side} ${outcome === id ? "winner" : ""}`}>
-      <span className="ms-plate-name">{id === viewer ? msg("You") : state.players[id].name}</span>
-      <span className="ms-plate-life">
-        <Heart size={14} />
-        <b>
-          <Count to={Math.max(0, state.players[id].life)} delay={350} reduced={reduced} />
-        </b>
-        <small>{msg("life left")}</small>
-      </span>
-      {outcome === id && (
-        <span className="ms-plate-crown" aria-label={msg("Winner")}>
-          ♛
-        </span>
-      )}
-    </div>
-  );
-  const fallen = (s: SideStats) =>
-    s.fallen.length ? (
-      <p>
-        {s.fallen
-          .slice(0, 6)
-          .map((name) => msg(name))
-          .join(" · ")}
-        {s.fallen.length > 6 ? msg(" · +{v0} more", { v0: s.fallen.length - 6 }) : ""}
-      </p>
-    ) : (
-      <p className="none">{msg("None fell")}</p>
-    );
+  const again = againBlocked ? undefined : onAgain,
+    hero = decidingCard(state, registry),
+    biggest = Math.max(me.biggestHit, them.biggestHit),
+    top = me.topAttacker;
+  const facts = [
+    state.turn === 1 ? msg("1 turn fought") : msg("{v0} turns fought", { v0: state.turn }),
+    biggest > 0 &&
+      msg("Biggest blow: {v0} by {v1}", {
+        v0: biggest,
+        v1: state.players[me.biggestHit >= them.biggestHit ? viewer : foe].name,
+      }),
+    top &&
+      msg("Most attacks: {v0}, {v1}", {
+        v0: msg(top.name),
+        v1: top.attacks,
+      }),
+  ].filter(Boolean);
   return (
     <PeekBackdrop className={`ms-backdrop ${tone}`} back={msg("Back to the summary")}>
-      <div className={`ms ${tone}`} role="dialog" aria-label={msg("Match summary")}>
-        <div className="ms-embers" aria-hidden="true">
-          {Array.from({ length: 14 }, (_, i) => (
-            <i
-              key={i}
-              style={
-                {
-                  "--x": `${(i * 37) % 100}%`,
-                  "--d": `${6 + (i % 5)}s`,
-                  "--l": `${-(i * 1.3)}s`,
-                } as CSSProperties
-              }
-            />
-          ))}
-        </div>
-        <header className="ms-head">
-          <span className="ms-mark">{drew ? "✦" : symbol}</span>
-          <h2>{verdict}</h2>
-          <p>{sub}</p>
-        </header>
-        <div className="ms-plates">
-          <Plate id={viewer} side="you" />
-          <span className="ms-vs">vs</span>
-          <Plate id={foe} side="foe" />
-        </div>
-        <div className="ms-tape">
-          {shown.map((row, i) => {
-            const a = row.pick(me),
-              b = row.pick(them),
-              top = Math.max(a, b, 1);
-            return (
-              <div
-                className={`ms-row ${a > b ? "lead-you" : b > a ? "lead-foe" : ""}`}
-                style={step(i)}
-                key={row.key}
-              >
-                <span className="ms-val you">
-                  <Count to={a} delay={250 + i * 90} reduced={reduced} />
-                </span>
-                <span className="ms-bar you">
-                  <i style={{ "--w": `${(a / top) * 100}%` } as CSSProperties} />
-                </span>
-                <span className="ms-label">
-                  {row.icon}
-                  {msg(row.label)}
-                </span>
-                <span className="ms-bar foe">
-                  <i style={{ "--w": `${(b / top) * 100}%` } as CSSProperties} />
-                </span>
-                <span className="ms-val foe">
-                  <Count to={b} delay={250 + i * 90} reduced={reduced} />
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <div className="ms-chips">
-          {chips.map((chip) => (
-            <div key={msg(chip.label)} className="ms-chip">
-              <small>{msg(chip.label)}</small>
-              <b>{msg(chip.value)}</b>
-              {chip.note && <em>{chip.note}</em>}
+      <div className="ms-air" aria-hidden="true">
+        {Array.from({ length: 16 }, (_, i) => (
+          <i
+            key={i}
+            style={
+              {
+                "--x": `${(i * 37 + 4) % 100}%`,
+                "--d": `${9 + (i % 5) * 1.6}s`,
+                "--l": `${-(i * 1.7)}s`,
+                "--s": 0.6 + (i % 4) * 0.3,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+      <div
+        className={`ms ${tone} ${hero ? "" : "no-hero"}`}
+        role="dialog"
+        aria-label={msg("Match summary")}
+      >
+        {hero && (
+          <figure className="ms-hero">
+            <span className="ms-glow" aria-hidden="true" />
+            <div className="ms-card">
+              <ArtCard card={hero.card} reduced={reduced} />
             </div>
-          ))}
-        </div>
-        <div className="ms-fallen">
-          <div>
-            <small>{msg("Your fallen")}</small>
-            {fallen(me)}
-          </div>
-          <div>
-            <small>{msg("Their fallen")}</small>
-            {fallen(them)}
-          </div>
-        </div>
-        {reward && (
-          <div className="ms-reward" role="status">
-            <span className="ms-reward-title">
-              <Sparkles size={13} />
-              {msg("Spoils of victory")}
-            </span>
-            <div>
-              <CrownAmount amount={reward.crowns} />
-              <span className="ms-booster">
-                <Gift size={17} />+{reward.boosters} {msg("Realm’s Bounty booster")}
-              </span>
-            </div>
-            <small>
-              {reward.saved
-                ? msg("Added to your collection.")
-                : msg("Available this session; browser storage could not save the reward.")}
-            </small>
-          </div>
+            <figcaption>
+              {hero.blow
+                ? msg("Struck the last blow")
+                : won
+                  ? msg("Led your side")
+                  : msg("Led the other side")}
+            </figcaption>
+          </figure>
         )}
-        <div className="ms-actions">
-          <button className="outline-button" onClick={onMenu}>
-            {menuLabel ?? msg("Main menu")}
-          </button>
-          {onAgain && (
-            <button className="gold-button" onClick={onAgain}>
-              {msg("Play again")}
-              <ArrowRight size={16} />
-            </button>
+        <div className="ms-story">
+          <header className="ms-head">
+            <h2>{verdict}</h2>
+            <p>{sub}</p>
+          </header>
+          <div className="ms-lives">
+            <Side
+              name={state.players[viewer].name}
+              life={state.players[viewer].life}
+              face={face(viewer)}
+              winner={won}
+              reduced={reduced}
+            />
+            <Side
+              name={state.players[foe].name}
+              life={state.players[foe].life}
+              face={face(foe)}
+              winner={outcome === foe}
+              reduced={reduced}
+              foe
+            />
+          </div>
+          {reward && (
+            <div className="ms-reward" role="status">
+              <span className="ms-prize">
+                <CrownIcon tilt />
+                <span>
+                  <b>
+                    <Count to={reward.crowns} delay={900} reduced={reduced} />
+                  </b>
+                  <small>{msg("crowns")}</small>
+                </span>
+              </span>
+              <span className="ms-prize">
+                <img src={packArt} alt="" draggable={false} />
+                <span>
+                  <b>{reward.boosters}</b>
+                  <small>{reward.boosters === 1 ? msg("booster") : msg("boosters")}</small>
+                </span>
+              </span>
+              {!reward.saved && (
+                <small className="ms-unsaved">
+                  {msg("Available this session; browser storage could not save the reward.")}
+                </small>
+              )}
+            </div>
           )}
-          {onExport && (
-            <button className="outline-button" onClick={onExport}>
-              {msg("Save replay")}
-              <Download size={15} />
-            </button>
+          <div className="ms-tape">
+            {shown.map((row, i) => {
+              const a = row.pick(me),
+                b = row.pick(them),
+                most = Math.max(a, b, 1);
+              return (
+                <div
+                  className={`ms-row ${a > b ? "lead-you" : b > a ? "lead-foe" : ""}`}
+                  style={step(i)}
+                  key={row.key}
+                >
+                  <span className="ms-val you">
+                    <Count to={a} delay={700 + i * 70} reduced={reduced} />
+                  </span>
+                  <span className="ms-bar you">
+                    <i style={{ "--w": `${(a / most) * 100}%` } as CSSProperties} />
+                  </span>
+                  <span className="ms-label">{msg(row.label)}</span>
+                  <span className="ms-bar foe">
+                    <i style={{ "--w": `${(b / most) * 100}%` } as CSSProperties} />
+                  </span>
+                  <span className="ms-val foe">
+                    <Count to={b} delay={700 + i * 70} reduced={reduced} />
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="ms-facts">
+            {facts.map((fact, i) => (
+              <span key={i}>{fact}</span>
+            ))}
+          </p>
+          {me.fallen.length + them.fallen.length > 0 && (
+            <div className="ms-fallen">
+              <Fallen label={msg("Your fallen")} ids={me.fallen} registry={registry} />
+              <Fallen label={msg("Their fallen")} ids={them.fallen} registry={registry} />
+            </div>
           )}
-          {onReview && (
-            <button className="text-button" onClick={onReview}>
-              {reviewLabel}
+          <div className="ms-actions">
+            {again && (
+              <button className="gold-button" onClick={again}>
+                {msg("Play again")}
+                <ArrowRight size={16} />
+              </button>
+            )}
+            <button className={again ? "outline-button" : "gold-button"} onClick={onMenu}>
+              {menuLabel ?? msg("Main menu")}
             </button>
-          )}
+            {onReview && (
+              <button className="outline-button" onClick={onReview}>
+                {reviewLabel}
+              </button>
+            )}
+            {onExport && (
+              <button className="outline-button" onClick={onExport}>
+                {msg("Save replay")}
+                <Download size={15} />
+              </button>
+            )}
+            {onAgain && againBlocked && (
+              <p className="ms-blocked" role="status">
+                {againBlocked}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </PeekBackdrop>

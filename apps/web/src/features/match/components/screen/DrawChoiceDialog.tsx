@@ -6,8 +6,9 @@ import { registry } from "@realms/content";
 import { useMatch } from "../../MatchContext";
 
 export function DrawChoiceDialog() {
-  const { covered, discardTop, reduced, send, thinking, view, viewer, watching, you } = useMatch();
-  const open = !watching && view.pending?.kind === "draw" && !covered && !thinking,
+  const { clash, covered, discardTop, reduced, send, thinking, view, viewer, watching, you } =
+    useMatch();
+  const open = !watching && view.pending?.kind === "draw" && !covered && !thinking && !clash,
     pendingId = view.pending?.kind === "draw" ? view.pending.id : null,
     dealt = useRef<string | null>(null);
   // The cards fly in from the library when the dialog first shows, once per choice (not again after a look at the board).
@@ -25,7 +26,7 @@ export function DrawChoiceDialog() {
   }, [open, pendingId]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      {!watching && view.pending?.kind === "draw" && !covered && !thinking && (
+      {!watching && view.pending?.kind === "draw" && !covered && !thinking && !clash && (
         <DrawChoice
           reduced={reduced}
           cards={(view.pending.options as string[]).map((id) => ({

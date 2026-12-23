@@ -102,6 +102,22 @@ export function useMatchLifecycle(
     if (setupDeck === id) setSetupDeck(defaultDeckId);
     return null;
   }
+  /** The deck a new local match would be played with. */
+  function deckFor(id: string, override?: CustomDeck) {
+    const custom =
+        override ??
+        savedDecks.find((d) => d.id === id) ??
+        (customDeck?.id === id ? customDeck : undefined),
+      starter: DeckName = starterOptions.some((d) => d.id === id) ? id : defaultDeckId,
+      chosen = custom ?? starterOptions.find((d) => d.id === starter);
+    const lacking =
+      !!chosen && missingDeckCopies(chosen.cards, collection.counts).length > 0
+        ? msg("You do not own enough copies to play this deck.")
+        : undefined;
+    return { custom, starter, lacking };
+  }
+  /** Why "Play again" cannot start; a match kept from before may use cards that are no longer owned. */
+  const againBlocked = local && state.outcome ? deckFor(customDeck?.id ?? deck).lacking : undefined;
   function reset(
     isSkirmish: boolean,
     nextMode: Mode = mode,
@@ -111,16 +127,9 @@ export function useMatchLifecycle(
     nextOpponent: string = setupOpponent,
   ) {
     if (!local) return;
-    const custom =
-      override ??
-      savedDecks.find((d) => d.id === nextDeck) ??
-      (customDeck?.id === nextDeck ? customDeck : undefined);
-    const starter: DeckName = starterOptions.some((d) => d.id === nextDeck)
-      ? nextDeck
-      : defaultDeckId;
-    const chosen = custom ?? starterOptions.find((d) => d.id === starter);
-    if (chosen && missingDeckCopies(chosen.cards, collection.counts).length) {
-      setError(msg("You do not own enough copies to play this deck."));
+    const { custom, starter, lacking } = deckFor(nextDeck, override);
+    if (lacking) {
+      setError(lacking);
       return;
     }
     let next: GameState, chosenOpponent;
@@ -205,6 +214,7 @@ export function useMatchLifecycle(
     navigate,
     saveDeck,
     deleteDeck,
+    againBlocked,
     reset,
     startTutorialMatch,
     endTutorial,

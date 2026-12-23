@@ -7,9 +7,9 @@ import { useMatch } from "../../MatchContext";
 
 /** Reprise: pick a spell in your discard pile. It is then cast for free through the usual casting flow. */
 export function RepriseDialog() {
-  const { covered, reduced, send, thinking, view, watching } = useMatch();
+  const { clash, covered, reduced, send, thinking, view, watching } = useMatch();
   const pending = view.pending;
-  if (watching || pending?.kind !== "reprise" || covered || thinking) return null;
+  if (watching || pending?.kind !== "reprise" || covered || thinking || clash) return null;
   return (
     <PeekBackdrop back={msg("Back to the choice")}>
       <div className="choice-dialog mulligan-dialog">

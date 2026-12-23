@@ -1,5 +1,6 @@
 import type { PlayerId, PlayerView } from "@realms/contracts";
 import { t as msg } from "@realms/ui/i18n";
+import { starterOptions } from "../../decks/lib/decks";
 
 /** What the match screen says in words, as pure functions of the situation: easy to read and to test. */
 export type MatchSituation = {
@@ -162,4 +163,9 @@ export function phaseStatusLabel({ view, viewer, online, thinking }: MatchSituat
 
 /** The built-in names of the two seats are translated; a chosen name is shown as it is. */
 export const playerName = (name: string) =>
-  name === "You" || name === "Sparring partner" ? msg(name) : name;
+  name === "You" ||
+  name === "Sparring partner" ||
+  // The computer goes by the name of the deck it plays.
+  starterOptions.some((deck) => deck.name === name)
+    ? msg(name)
+    : name;

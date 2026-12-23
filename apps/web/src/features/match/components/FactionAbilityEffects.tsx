@@ -78,10 +78,10 @@ export function FactionAbilityEffects({
     const side = spot.player === viewer ? "own" : "opponent";
     const node =
       spot.area === "pool"
-        ? document.querySelector(`.player-banner.${side} .energy-meter`)
+        ? document.querySelector(`.player-hud.${side} .hud-energy`)
         : spot.player === viewer
           ? document.querySelector(".hand-scroll")
-          : document.querySelector(`.player-banner.${side} .hand-count`);
+          : document.querySelector(".enemy-hand");
     const rect = maybeRectOf(node);
     return rect ? { x: rect.left, y: rect.top, w: rect.width, h: rect.height } : undefined;
   };

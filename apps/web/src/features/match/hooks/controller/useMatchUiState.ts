@@ -2,15 +2,22 @@ import { type Draft, type PreviewRequest } from "../../lib/matchTypes";
 import { type PlayerId } from "@realms/contracts";
 import { type SlotLayout } from "@realms/renderer/Board";
 import { decisionPlayer } from "@realms/core";
+import { isFresh } from "../../lib/faceOff";
 import { useRef, useState } from "react";
 
 import type { useMatchBasics } from "./useMatchBasics";
 
 /** Selections, open panels, refs to the board and every other piece of screen-local state. */
 export function useMatchUiState(c: ReturnType<typeof useMatchBasics>) {
-  const { historySteps, sessionSnapshot, state, watching } = c;
+  const { commands, historySteps, reduced, sessionSnapshot, setup, state, watching } = c;
   const [viewer, setViewer] = useState<PlayerId>(sessionSnapshot.seat ?? decisionPlayer(state)),
     [covered, setCovered] = useState(false);
+  /** The two sides are being introduced; nothing is dealt until they step aside. */
+  const [faceOff, setFaceOff] = useState(
+    () => !watching && !reduced && !setup?.tutorial && isFresh(state, commands.length),
+  );
+  /** The battlefield has been drawn, so nothing heavy is left to disturb what moves in front of it. */
+  const [fieldShown, setFieldShown] = useState(false);
   const [selected, setSelected] = useState<string | null>(null),
     [, setHovered] = useState<string | null>(null),
     [draft, setDraft] = useState<Draft | null>(null),
@@ -44,6 +51,10 @@ export function useMatchUiState(c: ReturnType<typeof useMatchBasics>) {
     setViewer,
     covered,
     setCovered,
+    faceOff,
+    setFaceOff,
+    fieldShown,
+    setFieldShown,
     selected,
     setSelected,
     setHovered,

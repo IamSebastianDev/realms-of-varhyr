@@ -59,11 +59,7 @@ const rect = (selector: string) => {
   const box = maybeRectOf(document.querySelector(selector));
   return box && box.width > 0 && box.height > 0 ? box : null;
 };
-/**
- * Finds a spot that hides nothing that matters. With the side column (wide screens) the panel takes the battle log's slot, or failing
- * that the opponent's energy and pile area, so no life total is ever covered. In stacked layouts it sits in the largest vertical gap
- * between the topbar, banners, board and hand.
- */
+/** The coach stands to the right of the board, between the opponent's piles and the turn button, so no life total is ever covered. */
 function useAnchor(enabled: boolean): Box | null {
   const [box, setBox] = useState<Box | null>(null);
   useEffect(() => {
@@ -72,69 +68,29 @@ function useAnchor(enabled: boolean): Box | null {
       return;
     }
     const read = () => {
-      const opponent = rect(".player-banner.opponent"),
-        own = rect(".player-banner.own"),
-        board = rect(".board-scene");
-      if (!opponent || !own || !board) {
+      const top = rect(".hud-piles.opponent"),
+        bottom = rect(".phase-orbit") ?? rect(".primary-action");
+      if (!top || !bottom) {
         setBox(null);
         return;
       }
-      const next = (top: number, bottom: number, left: number, width: number) => ({
-        left: Math.round(left),
-        top: Math.round(top),
-        width: Math.round(width),
-        height: Math.round(bottom - top),
-      });
-      if (board.left >= opponent.right - 4) {
-        const pill = rect(".match-status"),
-          column = pill && Math.abs(pill.left - opponent.left) < 40 ? pill.bottom : opponent.bottom;
-        const slotTop = Math.max(opponent.bottom, column) + 10;
-        if (own.top - 10 - slotTop >= 190) {
-          setBox(next(slotTop, own.top - 10, opponent.left, opponent.width));
-          return;
-        }
-        const identity =
-          Math.max(
-            ...[".player-banner.opponent .portrait", ".player-banner.opponent .player-name"].map(
-              (selector) => rect(selector)?.bottom ?? opponent.top,
-            ),
-          ) + 8;
-        setBox(
-          own.top - 10 - identity >= 150
-            ? next(identity, own.top - 10, opponent.left, opponent.width)
-            : null,
-        );
+      // Dialogs lay their cards across the middle; then the coach stands below them.
+      if (document.querySelector(".choice-dialog")) {
+        setBox({
+          left: Math.round(stageWidth() / 2 - 390),
+          top: Math.round(stageHeight() - 182),
+          width: 780,
+          height: 176,
+        });
         return;
       }
-      const dialog = rect(".choice-dialog"),
-        stack = [
-          ...(dialog
-            ? [dialog]
-            : [".topbar", ".player-banner.opponent", ".board-scene", ".player-banner.own"].map(
-                rect,
-              )),
-        ].filter((r): r is StageRect => !!r);
-      const cards = [...document.querySelectorAll(".hand-scroll .hand-card")]
-        .map((element) => rectOf(element))
-        .filter((r) => r.width > 0);
-      const handTop = cards.length ? Math.min(...cards.map((r) => r.top)) : stageHeight(),
-        handBottom = cards.length ? Math.max(...cards.map((r) => r.bottom)) : stageHeight();
-      const bands = [
-        ...stack.map((r) => [r.top, r.bottom]),
-        ...(dialog ? [] : [[handTop, handBottom]]),
-      ].sort((x, y) => x[0] - y[0]);
-      let best: { top: number; bottom: number } | null = null,
-        edge = 0;
-      for (const [top, bottom] of [...bands, [stageHeight(), stageHeight()]]) {
-        if (top - edge > (best ? best.bottom - best.top : 0)) best = { top: edge, bottom: top };
-        edge = Math.max(edge, bottom);
-      }
-      const width = Math.min(420, stageWidth() - 24);
-      setBox(
-        best && best.bottom - best.top >= 150
-          ? next(best.top + 8, best.bottom - 8, (stageWidth() - width) / 2, width)
-          : null,
-      );
+      const width = Math.round(Math.min(320, Math.max(250, stageWidth() / 2 - 490)));
+      setBox({
+        left: Math.round(stageWidth() - width - 16),
+        top: Math.round(top.bottom + 24),
+        width,
+        height: Math.round(bottom.top - top.bottom - 60),
+      });
     };
     read();
     const timer = window.setInterval(read, 300);

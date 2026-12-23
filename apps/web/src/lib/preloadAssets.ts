@@ -3,7 +3,7 @@ import { registry } from "@realms/content";
 import { cardBacks, cardBackArt } from "../features/card-backs/lib/cardBacks";
 import { audioUrls } from "../app/providers/AudioProvider";
 import { preloadPacks } from "../features/boosters/components/packScene";
-import { factionArenas, fallbackArena } from "../features/match/lib/arenas";
+import { arenas } from "@realms/renderer/arena/scene";
 import { adventures } from "../features/adventure/stores/adventureStore";
 import { adventureArtworkUrls } from "../features/adventure/lib/adventureMedia";
 
@@ -86,9 +86,13 @@ export function preloadAssets(
     [msg("Loading card backs"), cardBacks.map((back) => image(cardBackArt(back.id)))],
     [
       msg("Loading battlefields"),
-      unique([fallbackArena.art, ...Object.values(factionArenas).map((arena) => arena.art)]).map(
-        image,
-      ),
+      // A match shows one of them, so only the small pictures are kept decoded.
+      arenas
+        .flatMap(({ art: { still, ...live } }) => [
+          image(still),
+          ...Object.values(live).map(fetched),
+        ])
+        .concat(fetched("/art/battlefield/rocks.webp")),
     ],
     [msg("Loading sound"), unique(Object.values(audioUrls.effects).flat()).map(fetched)],
     [msg("Loading booster packs"), [() => preloadPacks()]],

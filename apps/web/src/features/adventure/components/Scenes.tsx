@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Layers, Swords } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Heart, Layers, Swords } from "lucide-react";
 import { factionInfo } from "@realms/content";
 import {
   available,
@@ -14,24 +14,25 @@ import {
 } from "@realms/adventure";
 import { ArtCard } from "@realms/ui/CardPresentation";
 import { t as msg, useLanguage } from "@realms/ui/i18n";
+import { useAudio } from "../../../app/providers/AudioProvider";
 import { SilverIcon } from "../../../components/Crowns";
+import { paintingOf, places, vanguard, type PlaceName } from "../lib/adventureMedia";
 import { adventureContent } from "../stores/adventureStore";
-import { factionArenas, fallbackArena } from "../../match/lib/arenas";
+import { Painting } from "./Painting";
 
-const artUrl = (def: AdventureDef, name?: string) =>
-  name ? `/adventures/${def.id}/${name}.webp` : undefined;
-
-/** An authored scene: a framed painting, text over it, and either Continue or the choices. Reading is never timed. */
+/** An authored scene: a painting, text over it, and either Continue or the choices. Reading is never timed. */
 export function EventScene({
   def,
   run,
   view,
+  reduced,
   next,
   choose,
 }: {
   def: AdventureDef;
   run: RunState;
   view: Extract<View, { kind: "event" }>;
+  reduced: boolean;
   next: () => void;
   choose: (choice: Choice) => void;
 }) {
@@ -39,9 +40,8 @@ export function EventScene({
   const event = eventOf(def, view.event);
   if (!event) return null;
   const last = view.beat >= event.beats.length - 1,
-    chosen = event.choices?.find((choice) => choice.id === view.chosen);
-  const art = artUrl(def, event.beats[view.beat]?.art ?? event.art),
-    tint = factionInfo[def.faction]?.color;
+    chosen = event.choices?.find((choice) => choice.id === view.chosen),
+    choices = !chosen && last && event.choices?.length ? event.choices : null;
   const body = chosen ? text(chosen.result, language) : text(event.beats[view.beat], language);
   return (
     <section
@@ -49,43 +49,42 @@ export function EventScene({
       role="dialog"
       aria-modal="true"
       aria-label={text(event.title, language) || msg("Story")}
-      style={{ ["--tint" as string]: tint }}
+      style={{ ["--tint" as string]: factionInfo[def.faction]?.color }}
     >
-      <div
-        className="adv-scene-art"
-        style={art ? { backgroundImage: `url("${art}")` } : undefined}
+      <Painting
+        picture={paintingOf(def, event.beats[view.beat]?.art ?? event.art)}
+        reduced={reduced}
       />
-      <div className="adv-scene-text">
-        <div className="adv-scene-heading">
+      <div className={`adv-scene-text ${choices ? "has-choices" : ""}`}>
+        <div className="adv-scene-story">
           {event.title && <h2>{text(event.title, language)}</h2>}
-          <span className="adv-scene-progress" aria-hidden="true">
-            {event.beats.map((_, index) => (
-              <i key={index} className={index === view.beat ? "is-current" : ""} />
-            ))}
-          </span>
+          <p key={`${view.beat}-${view.chosen ?? ""}`} aria-live="polite">
+            {body}
+          </p>
         </div>
-        <p key={`${view.beat}-${view.chosen ?? ""}`} aria-live="polite">
-          {body}
-        </p>
         <div className="adv-scene-actions">
-          {chosen || !last || !event.choices?.length ? (
-            <button className="bronze-button" onClick={next} autoFocus>
+          {choices ? (
+            choices.map((choice) => (
+              <button
+                key={choice.id}
+                className="bronze-button adv-choice"
+                disabled={!available(run, choice.when)}
+                onClick={() => choose(choice)}
+              >
+                {text(choice.label, language)}
+              </button>
+            ))
+          ) : (
+            <button className="bronze-button adv-onward" onClick={next} autoFocus>
               {msg("Continue")}
             </button>
-          ) : (
-            event.choices.map((choice) => {
-              const open = available(run, choice.when);
-              return (
-                <button
-                  key={choice.id}
-                  className="bronze-button"
-                  disabled={!open}
-                  onClick={() => choose(choice)}
-                >
-                  {text(choice.label, language)}
-                </button>
-              );
-            })
+          )}
+          {event.beats.length > 1 && (
+            <span className="adv-scene-progress" aria-hidden="true">
+              {event.beats.map((_, index) => (
+                <i key={index} className={index <= view.beat ? "is-read" : ""} />
+              ))}
+            </span>
           )}
         </div>
       </div>
@@ -93,7 +92,7 @@ export function EventScene({
   );
 }
 
-/** The opponent waiting at a battle location. */
+/** The opponent waiting at a battle location: its own painting, or the ones who ride in front. */
 export function BattleIntro({
   def,
   view,
@@ -106,30 +105,46 @@ export function BattleIntro({
   const language = useLanguage();
   const enemy = enemyOf(def, view.enemy);
   if (!enemy) return null;
+  const painted = paintingOf(def, enemy.art)?.url,
+    riders = painted ? [] : vanguard(enemy);
+  // The leader stands in the middle and in front.
+  const line = [riders[1], riders[0], riders[2]].filter(Boolean);
   return (
     <div className="adv-dialog-backdrop">
       <section
-        className="adv-battle-dialog"
+        className={`adv-battle ${view.elite ? "is-elite" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={text(enemy.name, language)}
         style={{ ["--tint" as string]: factionInfo[enemy.faction]?.color }}
       >
-        <div
-          className="adv-battle-art"
-          style={{
-            backgroundImage: `url("${artUrl(def, enemy.art) ?? factionArenas[enemy.faction]?.art ?? fallbackArena.art}")`,
-          }}
-        />
+        <div className="adv-battle-line" aria-hidden="true">
+          {painted ? (
+            <span className="is-painting" style={{ backgroundImage: `url("${painted}")` }} />
+          ) : (
+            line.map((card) => (
+              <span key={card.id} className={card === riders[0] ? "is-leader" : ""}>
+                <i style={{ backgroundImage: `url("${card.art}")` }} />
+              </span>
+            ))
+          )}
+        </div>
         <div className="adv-battle-copy">
           <small>{view.elite ? msg("Elite battle") : msg("Battle")}</small>
           <h2>{text(enemy.name, language)}</h2>
           <p>
             {text(enemy.intro, language) || msg(factionInfo[enemy.faction]?.name ?? enemy.faction)}
           </p>
-          <div className="adv-scene-actions">
-            <button className="bronze-button" onClick={fight} autoFocus>
-              <Swords size={15} />
+          <div className="adv-battle-actions">
+            {!!enemy.life && (
+              <span className="adv-battle-life" title={msg("Life")}>
+                <Heart size={17} aria-hidden="true" />
+                <b>{enemy.life}</b>
+                <span className="sr-only">{msg("Life")}</span>
+              </span>
+            )}
+            <button className="gold-button" onClick={fight} autoFocus>
+              <Swords size={17} />
               {msg("Fight")}
             </button>
           </div>
@@ -152,15 +167,15 @@ export function RecruitView({
   const card = adventureContent.cards[view.card];
   if (!card) return null;
   return (
-    <div className="adv-dialog-backdrop">
+    <div className="adv-dialog-backdrop adv-recruit-backdrop">
       <section
-        className="adv-recruit-dialog"
+        className="adv-recruit"
         role="dialog"
         aria-modal="true"
         aria-label={msg("Legendary discovered")}
       >
         <div className="adv-recruit-card">
-          <ArtCard card={card} reduced={reduced} />
+          <ArtCard card={card} reduced={reduced} animated={!reduced} />
         </div>
         <div className="adv-recruit-copy">
           <small>{msg("Legendary discovered")}</small>
@@ -171,7 +186,7 @@ export function RecruitView({
               : msg("You encountered this legendary during your adventure.")}
           </p>
           <p>{msg("It will be added to your collection when the adventure ends.")}</p>
-          <button className="bronze-button" onClick={next} autoFocus>
+          <button className="gold-button" onClick={next} autoFocus>
             {msg("Continue")}
           </button>
         </div>
@@ -180,24 +195,80 @@ export function RecruitView({
   );
 }
 
-const Cards = ({
+/** A card leaves the table before the run moves on, so that one sees it go. */
+function useParting(reduced: boolean) {
+  const { playEffect } = useAudio();
+  const [gone, setGone] = useState<string | null>(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function part(id: string, then: () => void) {
+    if (gone) return;
+    playEffect("draft.pick");
+    if (reduced) return then();
+    setGone(id);
+    timer.current = window.setTimeout(() => {
+      setGone(null);
+      then();
+    }, 420);
+  }
+  return { gone, part };
+}
+
+/** A place seen from above, with cards laid out on it. */
+function Place({
+  name,
+  label,
+  title,
+  note,
   run,
+  reduced,
+  busy = false,
   showDeck,
   children,
+  actions,
 }: {
+  name: PlaceName;
+  label: string;
+  title: string;
+  note?: ReactNode;
   run: RunState;
-  showDeck: () => void;
-  children?: React.ReactNode;
-}) => (
-  <footer>
-    <span>{msg("{v0} cards in your deck", { v0: run.deck.length })}</span>
-    <button className="outline-button" onClick={showDeck}>
-      <Layers size={15} />
-      {msg("Your deck")}
-    </button>
-    {children}
-  </footer>
-);
+  reduced: boolean;
+  busy?: boolean;
+  showDeck?: () => void;
+  children: ReactNode;
+  actions: ReactNode;
+}) {
+  return (
+    <section
+      className={`adv-place is-${name} ${busy ? "is-busy" : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+    >
+      <Painting picture={places[name]} reduced={reduced} />
+      <header>
+        <h2>{title}</h2>
+        {note}
+      </header>
+      {children}
+      <footer>
+        {showDeck && (
+          <button
+            className="outline-button"
+            onClick={showDeck}
+            title={msg("{v0} cards in your deck", { v0: run.deck.length })}
+          >
+            <Layers size={15} />
+            {msg("Your deck")} · {run.deck.length}
+          </button>
+        )}
+        {actions}
+      </footer>
+    </section>
+  );
+}
+const laid = (index: number, count: number) =>
+  ({ "--i": index, "--from-middle": index - (count - 1) / 2 }) as CSSProperties;
 
 /** Choose from a pick pack: after a battle, or from a scene. */
 export function PickView({
@@ -215,36 +286,46 @@ export function PickView({
   skip: () => void;
   showDeck: () => void;
 }) {
+  const { gone, part } = useParting(reduced);
   const left = view.pick - view.taken;
   return (
-    <div className="adv-offer" role="dialog" aria-modal="true" aria-label={msg("Choose a card")}>
-      <header>
-        <h2>{view.source === "battle" ? msg("Spoils") : msg("Choose a card")}</h2>
+    <Place
+      name="spoils"
+      label={msg("Choose a card")}
+      title={view.source === "battle" ? msg("Spoils") : msg("Choose a card")}
+      note={
         <span>{msg("Pick {v0} of {v1}", { v0: left, v1: view.cards.length + view.taken })}</span>
-      </header>
-      <div className="adv-offer-cards">
-        {view.cards.map((id) => {
+      }
+      run={run}
+      reduced={reduced}
+      busy={!!gone}
+      showDeck={showDeck}
+      actions={
+        <button className="outline-button" disabled={!!gone} onClick={skip}>
+          {view.taken ? msg("Done") : msg("Take nothing")}
+        </button>
+      }
+    >
+      <div className="adv-place-cards">
+        {view.cards.map((id, index) => {
           const card = adventureContent.cards[id]!,
             copies = run.deck.filter((other) => other === id).length;
           return (
             <button
               key={id}
-              className="adv-offer-card pick"
-              onClick={() => take(id)}
+              data-silent
+              className={`adv-laid pick ${gone === id ? "is-taken" : ""}`}
+              style={laid(index, view.cards.length)}
+              onClick={() => part(id, () => take(id))}
               aria-label={msg("Take {v0}", { v0: card.name })}
             >
               <ArtCard card={card} reduced={reduced} />
-              {copies > 0 && <small>{msg("{v0} in deck", { v0: copies })}</small>}
+              <small>{copies > 0 && msg("{v0} in deck", { v0: copies })}</small>
             </button>
           );
         })}
       </div>
-      <Cards run={run} showDeck={showDeck}>
-        <button className="outline-button" onClick={skip}>
-          {view.taken ? msg("Done") : msg("Take nothing")}
-        </button>
-      </Cards>
-    </div>
+    </Place>
   );
 }
 
@@ -265,40 +346,62 @@ export function ShopView({
   leave: () => void;
   showDeck: () => void;
 }) {
+  const { gone, part } = useParting(reduced);
   return (
-    <div className="adv-offer adv-shop" role="dialog" aria-modal="true" aria-label={msg("Shop")}>
-      <header>
-        <h2>{msg("Wares")}</h2>
+    <Place
+      name="market"
+      label={msg("Shop")}
+      title={msg("Wares")}
+      note={
         <span className="adv-purse" title={msg("Silver carried on this adventure")}>
-          <SilverIcon />
-          <b>{run.silver}</b>
+          <SilverIcon tilt />
+          <b key={run.silver}>{run.silver}</b>
         </span>
-      </header>
-      <div className="adv-offer-cards">
-        {view.stock.map((id) => {
+      }
+      run={run}
+      reduced={reduced}
+      busy={!!gone}
+      showDeck={showDeck}
+      actions={
+        <button className="outline-button" disabled={!!gone} onClick={leave}>
+          {msg("Done")}
+        </button>
+      }
+    >
+      <div className="adv-place-cards">
+        {view.stock.map((id, index) => {
           const card = adventureContent.cards[id]!,
             sold = view.bought.includes(id),
             price = priceOf(def, adventureContent, id);
           return (
-            <div key={id} className={`adv-offer-card ${sold ? "sold" : ""}`}>
+            <div
+              key={id}
+              className={`adv-laid ${sold ? "is-sold" : ""} ${gone === id ? "is-taken" : ""}`}
+              style={laid(index, view.stock.length)}
+            >
               <ArtCard card={card} reduced={reduced} />
               <button
-                className="gold-button"
+                className="adv-price"
+                data-silent
                 disabled={sold || run.silver < price}
-                onClick={() => buy(id)}
+                onClick={() => part(id, () => buy(id))}
+                aria-label={sold ? msg("Sold") : msg("Buy for {v0} silver", { v0: price })}
+                title={sold ? undefined : msg("Buy for {v0} silver", { v0: price })}
               >
-                {sold ? msg("Sold") : msg("Buy for {v0} silver", { v0: price })}
+                {sold ? (
+                  msg("Sold")
+                ) : (
+                  <>
+                    <SilverIcon />
+                    {price}
+                  </>
+                )}
               </button>
             </div>
           );
         })}
       </div>
-      <Cards run={run} showDeck={showDeck}>
-        <button className="outline-button" onClick={leave}>
-          {msg("Done")}
-        </button>
-      </Cards>
-    </div>
+    </Place>
   );
 }
 
@@ -327,67 +430,107 @@ export function ImproveView({
   const [step, setStep] = useState<{ kind: "swap"; card: string } | { kind: "remove" } | null>(
     null,
   );
-  const seen = new Set<string>();
-  if (step)
+  const { gone, part } = useParting(reduced);
+  if (step) {
+    const own = [...new Set(run.deck)],
+      full = step.kind === "remove" && run.deck.length <= minimum;
     return (
-      <div className="adv-offer" role="dialog" aria-modal="true" aria-label={msg("Choose a card")}>
-        <header>
-          <h2>
-            {step.kind === "swap" ? msg("Choose a card to give up") : msg("Choose a card to drop")}
-          </h2>
-        </header>
-        {step.kind === "remove" && run.deck.length <= minimum && (
-          <p className="adv-notice">
-            {msg("Your deck is down to {v0} cards. Add a card before dropping another.", {
-              v0: minimum,
-            })}
-          </p>
-        )}
-        <ul className="adv-deck-pick">
-          {run.deck.map((id) => {
-            if (seen.has(id)) return null;
-            seen.add(id);
+      <Place
+        name="camp"
+        label={msg("Choose a card")}
+        title={
+          step.kind === "swap" ? msg("Choose a card to give up") : msg("Choose a card to drop")
+        }
+        note={
+          full && (
+            <span className="adv-notice">
+              {msg("Your deck is down to {v0} cards. Add a card before dropping another.", {
+                v0: minimum,
+              })}
+            </span>
+          )
+        }
+        run={run}
+        reduced={reduced}
+        busy={!!gone}
+        actions={
+          <button className="outline-button" disabled={!!gone} onClick={() => setStep(null)}>
+            {msg("Never mind")}
+          </button>
+        }
+      >
+        <div className="adv-place-cards is-deck">
+          {own.map((id, index) => {
             const card = adventureContent.cards[id]!,
               count = run.deck.filter((other) => other === id).length;
             return (
-              <li key={id}>
-                <button
-                  className="outline-button"
-                  disabled={step.kind === "remove" && run.deck.length <= minimum}
-                  onClick={() => (step.kind === "swap" ? exchange(id, step.card) : remove(id))}
-                >
-                  {msg(card.name)}
-                  {count > 1 && ` ×${count}`} <small>{msg(card.rarity)}</small>
-                </button>
-              </li>
+              <button
+                key={id}
+                data-silent
+                className={`adv-laid pick ${gone === id ? "is-taken" : ""}`}
+                style={laid(index, own.length)}
+                disabled={full}
+                onClick={() =>
+                  part(id, () => (step.kind === "swap" ? exchange(id, step.card) : remove(id)))
+                }
+                aria-label={`${msg(card.name)}${count > 1 ? ` ×${count}` : ""}`}
+              >
+                <ArtCard card={card} reduced={reduced} />
+                <small>{count > 1 && `×${count}`}</small>
+              </button>
             );
           })}
-        </ul>
-        <footer>
-          <button className="outline-button" onClick={() => setStep(null)}>
-            {msg("Never mind")}
-          </button>
-        </footer>
-      </div>
+        </div>
+      </Place>
     );
+  }
   return (
-    <div className="adv-offer" role="dialog" aria-modal="true" aria-label={msg("Camp")}>
-      <header>
-        <h2>{msg("Camp")}</h2>
-        <span>{msg("Add one card, swap one, or drop one")}</span>
-      </header>
-      <div className="adv-offer-cards">
-        {view.cards.map((id) => {
+    <Place
+      name="camp"
+      label={msg("Camp")}
+      title={msg("Camp")}
+      note={<span>{msg("Add one card, swap one, or drop one")}</span>}
+      run={run}
+      reduced={reduced}
+      busy={!!gone}
+      showDeck={showDeck}
+      actions={
+        <>
+          <button
+            className="outline-button"
+            disabled={!!gone}
+            onClick={() => setStep({ kind: "remove" })}
+          >
+            {msg("Drop a card")}
+          </button>
+          <button className="outline-button" disabled={!!gone} onClick={skip}>
+            {msg("Move on")}
+          </button>
+        </>
+      }
+    >
+      <div className="adv-place-cards">
+        {view.cards.map((id, index) => {
           const card = adventureContent.cards[id]!;
           return (
-            <div key={id} className="adv-offer-card">
+            <div
+              key={id}
+              className={`adv-laid ${gone === id ? "is-taken" : ""}`}
+              style={laid(index, view.cards.length)}
+            >
               <ArtCard card={card} reduced={reduced} />
-              <div className="adv-offer-actions">
-                <button className="gold-button" onClick={() => take(id)}>
+              <div className="adv-laid-actions">
+                <button
+                  className="gold-button"
+                  data-silent
+                  disabled={!!gone}
+                  onClick={() => part(id, () => take(id))}
+                >
                   {msg("Add")}
                 </button>
                 <button
                   className="outline-button"
+                  disabled={!!gone}
                   onClick={() => setStep({ kind: "swap", card: id })}
                 >
                   {msg("Swap")}
@@ -397,14 +540,6 @@ export function ImproveView({
           );
         })}
       </div>
-      <Cards run={run} showDeck={showDeck}>
-        <button className="outline-button" onClick={() => setStep({ kind: "remove" })}>
-          {msg("Drop a card")}
-        </button>
-        <button className="outline-button" onClick={skip}>
-          {msg("Move on")}
-        </button>
-      </Cards>
-    </div>
+    </Place>
   );
 }

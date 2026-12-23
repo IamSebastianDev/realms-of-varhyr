@@ -12,9 +12,12 @@ import {
   type CarouselPack,
 } from "./BoosterPack3D";
 
-/** Seconds: the pack fades in and charges, bursts at BURST, and the scene is done at DONE. */
-const BURST = 1.5,
-  DONE = 3.1;
+/** Seconds from the burst until the scene is over. */
+const AFTER = 1.6;
+/** How far above the middle the pack floats: where it hung over the altar before it was opened. */
+const LIFT = 0.32;
+/** The light that seeps out of the pack tells what is inside. */
+const LIGHT = { rare: "#a878ff", legendary: "#ffb547" };
 const COLUMNS = 5,
   ROWS = 9;
 
@@ -113,18 +116,21 @@ function glowTexture() {
 
 const SPARKS = 160;
 
-function Burst({
-  pack,
-  tagline,
-  go,
-  done,
-}: {
+type BurstProps = {
   pack: CarouselPack;
   tagline: string;
   go: boolean;
+  /** Seconds the pack strains before it bursts. */
+  charge: number;
+  light?: "rare" | "legendary";
+  /** The first frame with the pack in it: what is heard and what shines around it runs from here. */
+  began: () => void;
   done: () => void;
-}) {
-  const art = usePackArt([pack], tagline)[0];
+};
+
+function Burst({ pack, tagline, go, charge: BURST, light: inside, began, done }: BurstProps) {
+  const art = usePackArt([pack], tagline)[0],
+    glare = inside ? LIGHT[inside] : pack.color;
   const loaded = useLoader(GLTFLoader, pack.model);
   const chunks = useMemo(() => {
     const model = prepare(
@@ -162,7 +168,7 @@ function Burst({
       geometry,
       dirs,
       material: new THREE.PointsMaterial({
-        color: new THREE.Color(pack.color).lerp(new THREE.Color("#fff1c4"), 0.6),
+        color: new THREE.Color(glare).lerp(new THREE.Color("#fff1c4"), 0.5),
         size: 0.05,
         transparent: true,
         opacity: 0,
@@ -170,7 +176,7 @@ function Burst({
         depthWrite: false,
       }),
     };
-  }, [pack.color]);
+  }, [glare]);
   useEffect(
     () => () => {
       chunks.forEach((chunk) => chunk.geometry.dispose());
@@ -182,7 +188,8 @@ function Burst({
     [chunks, materials, glow, sparks],
   );
 
-  const root = useRef<THREE.Group>(null),
+  const stage = useRef<THREE.Group>(null),
+    root = useRef<THREE.Group>(null),
     pieces = useRef<(THREE.Mesh | null)[]>([]),
     flash = useRef<THREE.Sprite>(null),
     light = useRef<THREE.PointLight>(null),
@@ -193,7 +200,10 @@ function Burst({
   useFrame((state) => {
     const now = state.clock.elapsedTime;
     if (mount.current === null) mount.current = now;
-    if (go && start.current === null) start.current = now;
+    if (go && start.current === null) {
+      start.current = now;
+      began();
+    }
     // `tm` runs from the pack's arrival and keeps it gently turning; `t` runs from the click that starts the burst.
     const tm = now - mount.current,
       t = start.current === null ? -1 : now - start.current,
@@ -206,12 +216,13 @@ function Burst({
     const shake = charge * charge * 0.07 * (t < BURST ? 1 : 0),
       bob = t < 0 ? Math.sin(tm * 1.6) * 0.06 : 0;
     g.position.set(Math.sin(tm * 61) * shake, Math.cos(tm * 47) * shake + bob, 0);
+    if (stage.current) stage.current.position.y = LIFT * (1 - Math.min(1, Math.max(0, s) / 0.8));
     g.rotation.set(
       0,
-      THREE.MathUtils.lerp(-0.9, Math.sin(tm * 0.8) * 0.18, 1 - Math.pow(1 - arrive, 3)),
+      THREE.MathUtils.lerp(-0.35, Math.sin(tm * 0.8) * 0.18, 1 - Math.pow(1 - arrive, 3)),
       Math.sin(tm * 53) * shake * 0.6,
     );
-    g.scale.setScalar((0.7 + 0.3 * (1 - Math.pow(1 - arrive, 3))) * (1 + charge * 0.12));
+    g.scale.setScalar((0.92 + 0.08 * (1 - Math.pow(1 - arrive, 3))) * (1 + charge * 0.12));
     // Shards.
     const k = 2.1,
       travel = (1 - Math.exp(-k * s)) / k;
@@ -227,7 +238,7 @@ function Burst({
     if (flash.current) {
       const m = flash.current.material as THREE.SpriteMaterial;
       flash.current.scale.setScalar(0.8 + s * 9);
-      m.opacity = s > 0 ? Math.max(0, 1 - s / 0.7) * 0.95 : charge * charge * 0.35;
+      m.opacity = s > 0 ? Math.max(0, 1 - s / 0.7) * 0.95 : charge * charge * (inside ? 0.6 : 0.35);
     }
     if (light.current)
       light.current.intensity = t < BURST ? charge * 10 : Math.max(0, 70 * (1 - s / 0.8));
@@ -241,21 +252,15 @@ function Burst({
       sparks.material.opacity = s > 0 ? Math.max(0, 1 - s / 1.6) : 0;
       sparks.material.size = 0.05 + 0.02 * Math.sin(t * 40);
     }
-    if (t > DONE && !finished.current) {
+    if (t > BURST + AFTER && !finished.current) {
       finished.current = true;
       done();
     }
   });
-  const color = new THREE.Color(pack.color).lerp(new THREE.Color("#fff2cf"), 0.55);
+  const color = new THREE.Color(glare).lerp(new THREE.Color("#fff2cf"), inside ? 0.35 : 0.55);
   return (
-    <>
-      <pointLight
-        ref={light}
-        position={[0, 0, 1.4]}
-        intensity={0}
-        color={pack.color}
-        distance={9}
-      />
+    <group ref={stage}>
+      <pointLight ref={light} position={[0, 0, 1.4]} intensity={0} color={glare} distance={9} />
       <group ref={root}>
         {chunks.map((chunk, i) => (
           <mesh
@@ -280,22 +285,12 @@ function Burst({
           depthWrite={false}
         />
       </sprite>
-    </>
+    </group>
   );
 }
 
-/** The booster on its dark stage: it charges, bursts into shards and sparks, then reports that it is done. */
-export default function BoosterBurst3D({
-  pack,
-  tagline,
-  go,
-  done,
-}: {
-  pack: CarouselPack;
-  tagline: string;
-  go: boolean;
-  done: () => void;
-}) {
+/** The booster over the altar: it charges, bursts into shards and sparks, then reports that it is done. */
+export default function BoosterBurst3D(props: BurstProps) {
   return (
     <Canvas
       resize={{ offsetSize: true }}
@@ -307,8 +302,8 @@ export default function BoosterBurst3D({
       <Environment />
       <ambientLight intensity={0.3} />
       <directionalLight position={[3, 4, 5]} intensity={1.1} />
-      <pointLight position={[-3, -2, 3]} intensity={8} color={pack.color} />
-      <Burst pack={pack} tagline={tagline} go={go} done={done} />
+      <pointLight position={[-3, -2, 3]} intensity={8} color={props.pack.color} />
+      <Burst {...props} />
     </Canvas>
   );
 }

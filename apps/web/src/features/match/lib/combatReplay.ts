@@ -6,8 +6,21 @@ import { effectiveStats, other } from "@realms/core";
  * time over a copy of the state, so each hit, each death and each life change can be seen before the real state appears.
  * Cards are never duplicated: a step names which real cards to move (`poses`) and the board animates those.
  */
-export type PoseMode = "lunge" | "strike" | "hit" | "return" | "die" | "arrive";
+export type PoseMode = "lunge" | "strike" | "hit" | "return" | "die" | "land";
 export type Spot = { player: PlayerId; slot: number } | { life: PlayerId };
+/** How a card comes to the board. The start is given from the middle of its slot in pixels, its lean in radians. */
+export type Landing = {
+  x: number;
+  y: number;
+  /** Size at the start, as a share of a card lying in its slot. */
+  s: number;
+  pitch: number;
+  roll: number;
+  /** 0..1 and beyond: how heavy it comes down. */
+  weight: number;
+  /** A legend takes its time and is seen by everyone. */
+  legend: boolean;
+};
 export type PoseSpec = {
   id: string;
   player: PlayerId;
@@ -15,6 +28,9 @@ export type PoseSpec = {
   mode: PoseMode;
   toward?: Spot;
   lunged?: boolean;
+  landing?: Landing;
+  /** Colour of the fire that takes a fallen card. */
+  fire?: string;
 };
 export type PopSpec = { id: string; at: Spot; text: string; tone: "damage" | "lethal" | "heal" };
 export type ClashStep = {
@@ -79,6 +95,8 @@ function pace(steps: ClashStep[], budget = 5200) {
   return steps;
 }
 
+/** A fallen card shudders and burns away in this time. */
+const DYING = 860;
 /** Steps for one exchange: wind up, strike, then either the dead fall or the survivors step back. */
 function exchangeSteps(
   cur: GameState,
@@ -86,6 +104,7 @@ function exchangeSteps(
   ex: Exchange,
   kind: ClashStep["kind"],
   seq: () => string,
+  fire?: string,
 ): ClashStep[] {
   const steps: ClashStep[] = [];
   const attackerLive = !!ex.attacker && cur.cards[ex.attacker]?.zone === "board";
@@ -143,9 +162,10 @@ function exchangeSteps(
   // Resolution: whatever reached zero falls (still on the board, at zero defense), whoever lunged steps back.
   const dying = ex.deaths
     .filter((id) => cur.cards[id]?.zone === "board")
-    .map((id) =>
-      poseOf(cur, id, "die", id === ex.attacker ? toward : undefined, id === ex.attacker),
-    );
+    .map((id) => ({
+      ...poseOf(cur, id, "die", id === ex.attacker ? toward : undefined, id === ex.attacker),
+      fire,
+    }));
   const back =
     striking && !ex.deaths.includes(ex.attacker!)
       ? [poseOf(cur, ex.attacker!, "return", toward, true)]
@@ -153,7 +173,7 @@ function exchangeSteps(
   if (dying.length || back.length)
     steps.push({
       state: clone(),
-      ms: dying.length ? 560 : 300,
+      ms: dying.length ? DYING : 300,
       kind,
       poses: [...dying, ...back],
       pops: [],
@@ -228,6 +248,19 @@ export function buildClash(pre: GameState, events: GameEvent[], registry: Regist
   return pace(steps);
 }
 
+/** Put a card that fell back where it stood. Its place may already belong to another card; then it stays gone. */
+function revive(cur: GameState, events: GameEvent[], id: string) {
+  const death = events.find((e) => isDeath(e) && e.cardId === id && e.snapshot);
+  if (!death?.snapshot) return false;
+  const snapshot = structuredClone(death.snapshot),
+    board = cur.players[snapshot.controller].board,
+    slot = snapshot.slot ?? 0;
+  if (board[slot] && board[slot] !== id) return false;
+  cur.cards[id] = snapshot;
+  board[slot] = id;
+  cur.players[snapshot.owner].discard = cur.players[snapshot.owner].discard.filter((x) => x !== id);
+  return true;
+}
 /** Rewind a resolved state to the instant before its damage, so the blow can be shown landing. */
 function rewind(cur: GameState, events: GameEvent[]) {
   for (const hit of events.filter(
@@ -238,18 +271,12 @@ function rewind(cur: GameState, events: GameEvent[]) {
       cur.players[id].life += hit.amount!;
       continue;
     }
-    if (cur.cards[id]?.zone !== "board") {
-      const death = events.find((e) => isDeath(e) && e.cardId === id && e.snapshot);
-      if (!death?.snapshot) continue;
-      const snapshot = structuredClone(death.snapshot);
-      cur.cards[id] = snapshot;
-      cur.players[snapshot.controller].board[snapshot.slot ?? 0] = id;
-      cur.players[snapshot.owner].discard = cur.players[snapshot.owner].discard.filter(
-        (x) => x !== id,
-      );
-    }
+    if (cur.cards[id]?.zone !== "board" && !revive(cur, events, id)) continue;
     cur.cards[id].damage = Math.max(0, cur.cards[id].damage - hit.amount!);
   }
+  // Whoever was destroyed outright, or given up to pay for a play, never took damage.
+  for (const { cardId } of events.filter(isDeath))
+    if (cur.cards[cardId!]?.zone !== "board") revive(cur, events, cardId!);
   for (const heal of events.filter(
     (e) => e.type === "life.restored" && e.target && isPlayer(e.target) && e.amount !== undefined,
   ))
@@ -303,6 +330,7 @@ export function buildAftermath(
   events: GameEvent[],
   registry: Registry,
   hold = 0,
+  fire?: string,
 ): ClashStep[] {
   const ex = exchangeOf(events);
   if (!ex.hits.some((h) => h.amount > 0) && !ex.heals.length && !ex.deaths.length) return [];
@@ -313,14 +341,62 @@ export function buildAftermath(
     hold > 0
       ? [{ state: structuredClone(cur), ms: hold, poses: [], pops: [], kind: "combat" }]
       : [];
-  return [...steps, ...exchangeSteps(cur, registry, ex, "combat", () => `a${n++}`)];
+  return [...steps, ...exchangeSteps(cur, registry, ex, "combat", () => `a${n++}`, fire)];
 }
 
-/** A creature settling onto the board: a small rise, nothing more. */
-export function buildArrival(after: GameState, cardId: string): ClashStep[] {
-  const card = after.cards[cardId];
-  if (card?.zone !== "board" || card.slot === null) return [];
+/** How long a landing takes, and the share of it at which the card touches the ground. */
+export const landingTime = (l: Landing) =>
+  l.legend ? 1900 : Math.round(Math.min(720, 430 + 0.42 * Math.hypot(l.x, l.y)));
+export const TOUCHDOWN = 0.7;
+
+/** Everything a card does as it is played: what was given up for it goes, it lands, and then its own effects play out. */
+export function buildPlay(
+  after: GameState,
+  events: GameEvent[],
+  registry: Registry,
+  playedId: string,
+  landings: Record<string, Landing>,
+): ClashStep[] {
+  const at = events.findIndex((e) => e.type === "card.played" && e.cardId === playedId),
+    price = events.slice(0, Math.max(0, at)),
+    effects = events.slice(at + 1),
+    card = after.cards[playedId],
+    charges = registry.cards[card?.definitionId ?? ""]?.abilities.some((a) => a.id === "charge");
+  let main = charges ? buildCharge(after, effects, registry, playedId) : [];
+  if (!main.length) main = buildAftermath(after, effects, registry);
+  // The table as it was when the card came down, before any of its effects.
+  const table = structuredClone(after);
+  rewind(table, effects);
+  const land = buildArrival(table, landings);
+  let prelude: ClashStep[] = [];
+  if (price.some(isDeath)) {
+    const empty = structuredClone(table);
+    for (const player of Object.values(empty.players))
+      player.board = player.board.map((id) => (id && landings[id] ? null : id));
+    prelude = buildAftermath(empty, price, registry).map((step, i) => ({
+      ...step,
+      pops: step.pops.map((pop) => ({ ...pop, id: `price-${i}-${pop.id}` })),
+    }));
+  }
+  return [...prelude, ...land, ...main];
+}
+
+/** Cards coming down onto the board, all together. */
+export function buildArrival(table: GameState, landings: Record<string, Landing>): ClashStep[] {
+  const poses = Object.entries(landings)
+    .filter(([id]) => table.cards[id]?.zone === "board" && table.cards[id].slot !== null)
+    .map(([id, landing]) => ({ ...poseOf(table, id, "land"), landing }));
+  if (!poses.length) return [];
+  // It comes down in full colour and tires only once it lies there.
+  table = structuredClone(table);
+  for (const { id } of poses) table.cards[id].exhausted = false;
   return [
-    { state: after, ms: 300, kind: "combat", poses: [poseOf(after, cardId, "arrive")], pops: [] },
+    {
+      state: table,
+      ms: Math.max(...poses.map((p) => landingTime(p.landing))),
+      kind: "combat",
+      poses,
+      pops: [],
+    },
   ];
 }

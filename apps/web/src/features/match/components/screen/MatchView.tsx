@@ -1,5 +1,8 @@
 import { type CSSProperties } from "react";
+import { arenaView, pictureRect } from "@realms/renderer/arena/camera";
+import { useStageGeometry } from "@realms/ui/stage";
 
+import { FaceOff } from "./FaceOff";
 import { TopBar } from "./TopBar";
 import { ConnectionStrip } from "./ConnectionStrip";
 import { HandZone } from "./HandZone";
@@ -26,10 +29,19 @@ import { useMatch } from "../../MatchContext";
 
 export function MatchView() {
   const { arena, drag, reduced, transitioning, tutorial } = useMatch();
+  // The still picture behind the canvas is framed like the live board, so nothing jumps when the board takes over.
+  const { width } = useStageGeometry(),
+    picture = pictureRect(arenaView(width || 1600));
   return (
     <div
       className={`app ${drag ? "is-dragging" : ""} ${reduced ? "reduce-motion" : ""} ${tutorial ? "tutorial-on" : ""} ${transitioning ? "phase-transitioning" : ""}`}
-      style={{ "--arena-image": `url("${arena.art}")` } as CSSProperties}
+      style={
+        {
+          "--arena-image": `url("${arena.art.still}")`,
+          "--arena-at": `${picture.left}px ${picture.top}px`,
+          "--arena-size": `${picture.width}px ${picture.height}px`,
+        } as CSSProperties
+      }
     >
       <div className="world-bg" />
       <div className="world-vignette" />
@@ -55,6 +67,7 @@ export function MatchView() {
       <TutorialCoach />
       <FightEffects />
       <Panels />
+      <FaceOff />
     </div>
   );
 }

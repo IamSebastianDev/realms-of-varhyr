@@ -1,13 +1,47 @@
-/* The Play pane: an inset sheet sliding in from the right. Big mode tiles, deck rows with art, one large Start button pinned to the bottom. */
+/* The Play pane slides in from the right and is filled by the painting of what is played: the chosen deck, or the adventure. */
 .game-setup-pane {
-  width: min(520px, 100%);
-  background:
-    linear-gradient(180deg, #110f0df2, rgb(var(--shade-rgb) / 0.97)), var(--surface-raised);
+  position: relative;
+  isolation: isolate;
+  width: min(740px, 100%);
+  background: rgb(var(--shade-rgb));
   border-left: 1px solid rgb(var(--edge-rgb) / 0.2);
   box-shadow: -24px 0 80px #000a;
 }
+.setup-scene {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: center 20% / cover no-repeat;
+  animation: setup-scene 0.7s ease-out both;
+}
+.setup-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--shade-rgb) / 0.72),
+    rgb(var(--shade-rgb) / 0) 18%,
+    rgb(var(--shade-rgb) / 0) 38%,
+    rgb(var(--shade-rgb) / 0.86) 68%,
+    rgb(var(--shade-rgb) / 0.97)
+  );
+  transition: background-color 0.4s;
+}
+/* The room code and its fields need a quiet ground. */
+.busy .setup-scene::after {
+  background-color: rgb(var(--shade-rgb) / 0.6);
+}
+@keyframes setup-scene {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
 .game-setup-pane .setup-heading {
-  padding: 26px 30px 18px;
+  position: relative;
+  z-index: 1;
+  padding: 26px 40px 18px;
   border-bottom: 0;
 }
 .game-setup-pane .setup-heading h2 {
@@ -16,7 +50,15 @@
 .game-setup-pane .setup-scroll {
   display: flex;
   flex-direction: column;
-  padding: 4px 30px 28px;
+  padding: 4px 40px 40px;
+}
+/* An adventure's painting reaches up behind the heading. */
+.game-setup-pane:has(.adv-doors) .setup-heading {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.game-setup-pane .setup-scroll:has(> .adv-doors) {
+  padding: 0;
 }
 .game-setup-pane .setup-modes {
   gap: 12px;
@@ -32,9 +74,8 @@
   border: 1px solid;
   border-color: rgb(var(--shade-rgb) / 0.6) rgb(var(--edge-rgb) / 0.11) rgb(var(--edge-rgb) / 0.13)
     rgb(var(--shade-rgb) / 0.6);
-  background: rgb(var(--shade-rgb) / 0.28);
-  box-shadow: inset 0 3px 16px rgb(var(--shade-rgb) / 0.6);
-  color: #bbb8b3;
+  background: rgb(var(--shade-rgb) / 0.62);
+  color: var(--ink-3);
   transition:
     background 0.15s,
     color 0.15s,
@@ -56,10 +97,10 @@
 }
 .game-setup-pane .setup-modes button[aria-pressed="true"] {
   color: var(--gilt-pale);
-  background: linear-gradient(180deg, rgb(var(--edge-rgb) / 0.15), rgb(var(--edge-rgb) / 0.05));
+  background: rgb(var(--shade-rgb) / 0.8);
   box-shadow:
-    inset 0 0 0 1px rgb(var(--gilt-rgb) / 0.67),
-    0 0 24px rgb(var(--gilt-rgb) / 0.15);
+    inset 0 0 0 1px rgb(var(--gilt-rgb) / 0.8),
+    inset 0 -18px 30px -14px rgb(var(--gilt-rgb) / 0.3);
 }
 .game-setup-pane .setup-modes button[aria-pressed="true"] svg {
   color: var(--gilt);
@@ -67,23 +108,56 @@
 .game-setup-pane .setup-friend-modes {
   margin-top: 18px;
 }
-.local-game-setup {
+.game-setup-pane .multiplayer-compact .multiplayer-choices {
+  grid-template-columns: 1fr 1.25fr;
+}
+.setup-hero {
+  margin-top: auto;
   display: flex;
-  flex-direction: column;
-  margin-top: 22px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
 }
-.setup-label {
-  margin: 0 0 10px;
-  font: 600 13px/1 var(--sans, inherit);
-  color: #c9ad6a;
+.setup-hero-factions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--ivory);
+  text-shadow: 0 1px 6px var(--black);
 }
-.setup-chosen {
-  display: grid;
-  gap: 10px;
+.setup-hero-factions span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
-.setup-chosen .setup-deck {
-  min-height: 132px;
-  width: 100%;
+.setup-hero h3 {
+  margin: 8px 0 10px;
+  font: 500 56px/1.02 var(--serif);
+  color: var(--gilt-white);
+  text-shadow: 0 2px 16px var(--black);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.setup-hero small {
+  font-size: 15px;
+  color: var(--ivory);
+  text-shadow: 0 1px 6px var(--black);
+}
+.setup-hero .setup-hero-sleeve {
+  flex: none;
+  width: 104px;
+  height: auto;
+  rotate: 4deg;
+  border-radius: 6px;
+  box-shadow: 0 14px 30px rgb(var(--scene-black-rgb) / 0.8);
+}
+.setup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
 .setup-change {
   display: inline-flex;
@@ -91,12 +165,12 @@
   justify-content: space-between;
   padding: 0 14px;
   gap: 8px;
-  height: 42px;
+  height: 52px;
   border-radius: 5px;
   border: 1px solid rgb(var(--edge-rgb) / 0.27);
-  background: rgb(var(--shade-rgb) / 0.4);
-  color: #e8e2c8;
-  font-size: 13px;
+  background: rgb(var(--shade-rgb) / 0.6);
+  color: var(--ivory);
+  font-size: 15px;
 }
 .setup-change:hover {
   border-color: var(--gilt);
@@ -214,12 +288,9 @@
 .local-game-setup .deck-warning {
   margin: 14px 0 0;
 }
-.local-game-setup .setup-advanced {
-  margin-top: 18px;
-}
 .local-game-setup .setup-start.start-play,
 .local-game-setup .setup-start.start-play:hover:not(:disabled) {
-  margin: 22px 0 0 auto;
+  margin: 0 0 0 auto;
   width: fit-content;
   min-width: 230px;
   height: 68px;
@@ -261,12 +332,41 @@
   }
   .local-game-setup .setup-start.start-play,
   .local-game-setup .setup-start.start-play:hover:not(:disabled) {
-    margin-top: 12px;
     height: 54px;
+  }
+  .setup-hero h3 {
+    margin: 4px 0 6px;
+    font-size: 38px;
+  }
+  .setup-hero .setup-hero-sleeve {
+    width: 72px;
+  }
+  /* The fields for a match online need the height. */
+  .busy .setup-hero {
+    display: none;
+  }
+}
+@container stage (max-width: 700px) {
+  .setup-hero h3 {
+    font-size: 40px;
+  }
+  .setup-hero .setup-hero-sleeve {
+    width: 78px;
+  }
+  .setup-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .game-setup-pane .setup-actions .setup-start.start-play {
+    width: 100%;
+    max-width: none;
+  }
+  .game-setup-pane .multiplayer-compact .multiplayer-choices {
+    grid-template-columns: 1fr;
   }
 }
 
 .game-setup-pane .setup-modes {
   grid-template-columns: repeat(3, 1fr);
-  margin-bottom: 22px;
+  margin: 26px 0 24px;
 }

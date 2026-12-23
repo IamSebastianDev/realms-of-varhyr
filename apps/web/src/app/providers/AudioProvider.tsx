@@ -42,7 +42,7 @@ const recordedEffects = byName(
 );
 export const audioUrls = { effects: recordedEffects, music: soundtrack };
 const recordedBeds = byName(
-  import.meta.glob<string>("../../../../../assets/ambience/*.{mp3,ogg,wav}", {
+  import.meta.glob<string>("../../../../../assets/ambience/*.{m4a,mp3,ogg,wav}", {
     eager: true,
     query: "?url",
     import: "default",

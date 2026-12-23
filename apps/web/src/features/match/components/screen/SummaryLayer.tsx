@@ -1,3 +1,4 @@
+import { Avatar } from "../../../../components/Avatar";
 import { MatchSummary } from "../MatchSummary";
 import { collectionRules } from "../../../collection/lib/collection";
 import { t as msg } from "@realms/ui/i18n";
@@ -9,6 +10,8 @@ import { useMatch } from "../../MatchContext";
 
 export function SummaryLayer() {
   const {
+    againBlocked,
+    artFor,
     clash,
     collection,
     collectionSaved,
@@ -42,7 +45,10 @@ export function SummaryLayer() {
             viewer={viewer}
             registry={registry}
             reduced={reduced}
-            symbol={factionSymbol(viewer)}
+            face={(id) => {
+              const art = artFor(id);
+              return art ? <Avatar id={art} /> : factionSymbol(id);
+            }}
             reward={
               !watching &&
               (hotseat ? state.outcome === "p1" : state.outcome === viewer) &&
@@ -66,6 +72,7 @@ export function SummaryLayer() {
             }}
             menuLabel={setup?.draft ? msg("Back to the draft overview") : undefined}
             onAgain={local && !setup?.adventure && !setup?.draft ? () => reset(false) : undefined}
+            againBlocked={againBlocked}
             onExport={watching ? undefined : exportReplay}
             reviewLabel={watching ? msg("Watch again") : undefined}
             onReview={

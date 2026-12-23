@@ -23,6 +23,7 @@ export type EffectName =
   | "ui.open"
   | "ui.close"
   | "ui.error"
+  | "map.step"
   | "card.flip"
   | "card.play"
   | "card.draw"
@@ -100,6 +101,14 @@ export const effects: Record<EffectName, Effect> = {
     cooldown: 0.2,
     volume: 0.55,
     voices: [tone(180, 150, 0.18, 0.5, { wave: "square", filter: { type: "lowpass", freq: 700 } })],
+  },
+  "map.step": {
+    cooldown: 0.05,
+    volume: 0.55,
+    voices: [
+      tone(230, 130, 0.07, 0.5, { wave: "triangle" }),
+      hiss(0.035, 0.3, { type: "bandpass", freq: 1100, q: 0.9 }),
+    ],
   },
   "card.flip": {
     cooldown: 0.05,
@@ -256,6 +265,7 @@ export const effectFor = (type: string): EffectName | undefined =>
 /** Sounds the game plays right now. The rest stay defined (and keep their files) so one can be switched back on by adding its name here. */
 export const enabledEffects: ReadonlySet<EffectName> = new Set<EffectName>([
   "ui.scene",
+  "map.step",
   "spell.cast",
   "spell.fire",
   "spell.ice",
@@ -270,8 +280,10 @@ export const enabledEffects: ReadonlySet<EffectName> = new Set<EffectName>([
   "combat.hit",
   "creature.die",
 ]);
-/** Ambience is built but switched off until there are recordings worth hearing. */
-export const ambienceAvailable = false;
+/** Only the battlefields have a background sound. The other screens stay quiet until there are recordings worth hearing. */
+export const screenAmbience = false;
+/** The part of a recorded bed that repeats, in seconds; tools/ambience/build.py leaves a margin on both sides of it. */
+export const ambienceLoop = { start: 0.5, length: 40 };
 /** What a spell sounds like is up to the spell: its element, not its faction. Spells not listed fall back to what they do. */
 const spellElements: Record<string, EffectName> = {
   "strike-the-hammer": "spell.lightning",
@@ -328,10 +340,18 @@ export const beds = {
     pops: { every: 0.8, freq: 2800, gain: 0.22 },
   },
   road: { gain: 0.45, noise: { type: "bandpass", freq: 520, q: 0.45, sweep: 240, rate: 0.06 } },
+  lake: { gain: 0.5, noise: { type: "bandpass", freq: 360, q: 0.6, sweep: 200, rate: 0.05 } },
+  shore: { gain: 0.5, noise: { type: "lowpass", freq: 700, q: 0.4, sweep: 420, rate: 0.13 } },
 } satisfies Record<string, Bed>;
 export type BedName = keyof typeof beds;
 
-/** The bed under each screen. A screen not listed has none. The match has its own sound and stays quiet. */
+/** A recorded bed is this loud; the stand-ins have their own level. */
+export const recordedGain = 1.5;
+
+/** The bed under a match: each battlefield (packages/renderer/src/arena/scenes.json) has one of its own name. */
+export const battlefieldBed = (arena: string): BedName | null =>
+  arena in beds ? (arena as BedName) : null;
+/** The bed under each other screen. A screen not listed has none. */
 export const screenBeds: Record<string, BedName> = {
   menu: "wind",
   multiplayer: "wind",

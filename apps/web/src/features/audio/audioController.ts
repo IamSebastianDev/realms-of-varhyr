@@ -1,9 +1,11 @@
 import type { Preferences } from "@realms/ui/preferences";
 import {
+  ambienceLoop,
   beds,
   effectFor,
   effects,
   enabledEffects,
+  recordedGain,
   type Bed,
   type BedName,
   type Effect,
@@ -29,6 +31,7 @@ export class AudioController {
   private effectsBus?: GainNode;
   private ambienceBus?: GainNode;
   private samples = new Map<string, AudioBuffer | null>();
+  private broken = new Set<string>();
   private lastPlayed = new Map<string, number>();
   private wanted: BedName | null = null;
   private bed?: { name: BedName; gain: GainNode; stop: () => void };
@@ -193,9 +196,9 @@ export class AudioController {
         .then((data) => ctx.decodeAudioData(data))
         .then((buffer) => {
           this.samples.set(cacheKey, buffer);
-          then?.();
         })
-        .catch(() => {});
+        .catch(() => this.broken.add(url))
+        .then(() => then?.());
     return null;
   }
   private playSample(ctx: AudioContext, buffer: AudioBuffer, effect: Effect) {
@@ -298,29 +301,30 @@ export class AudioController {
       window.setTimeout(old.stop, fade * 1000 + 100);
     }
     if (!name) return;
+    // A recorded bed starts once it is there. Whoever asked for it first, what counts by then is what is wanted.
+    const url = this.files.ambience?.[name]?.[0],
+      buffer = this.sample(name, url, () => this.syncBed());
+    if (url && !buffer && !this.broken.has(url)) return;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, now);
     gain.connect(bus);
-    const target = beds[name].gain;
-    gain.gain.linearRampToValueAtTime(target, now + fade);
-    const url = this.files.ambience?.[name]?.[0];
     const entry = { name, gain, stop: () => {} };
     this.bed = entry;
-    const buffer = this.sample(name, url, () => {
-      if (this.bed === entry && this.shouldAmbience()) {
-        entry.stop();
-        this.bed = undefined;
-        this.syncBed();
-      }
-    });
+    gain.gain.linearRampToValueAtTime(buffer ? recordedGain : beds[name].gain, now + fade);
     entry.stop = buffer ? this.recordedBed(ctx, buffer, gain) : this.syntheticBed(ctx, name, gain);
   }
   private recordedBed(ctx: AudioContext, buffer: AudioBuffer, out: AudioNode) {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
+    const { start, length } = ambienceLoop;
+    if (buffer.duration > start + length) {
+      source.loopStart = start;
+      source.loopEnd = start + length;
+    }
     source.connect(out);
-    source.start();
+    // Not every match opens on the same wave.
+    source.start(0, start + Math.random() * Math.max(0, Math.min(length, buffer.duration - start)));
     return () => {
       try {
         source.stop();

@@ -152,7 +152,7 @@ export const tutorialSteps: TutorialStep[] = [
     id: "channel-merchant",
     title: "Channel the Merchant",
     text: "Now the Merchant. Two energy this time. A creature that channels can’t attack this turn, so choose who works and who fights.",
-    focus: () => [slot(you, 3), ".energy-meter:not(.opponent-pool)"],
+    focus: () => [slot(you, 3), ".player-hud.own .hud-energy"],
     accept: channels("merchant-of-tris-vale"),
   },
   {

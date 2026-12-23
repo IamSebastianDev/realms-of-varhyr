@@ -113,12 +113,7 @@ export function StartPage({
             <small>{msg("Against the computer, a friend or on one device")}</small>
             <ArrowRight className="go" size={22} />
           </button>
-          <button
-            className="home-mode"
-            style={art("merchant-of-tris-vale")}
-            aria-haspopup="dialog"
-            onClick={draft}
-          >
+          <button className="home-mode" style={art("merchant-of-tris-vale")} onClick={draft}>
             <Layers size={26} />
             <b>{msg("Faction draft")}</b>
             <small>

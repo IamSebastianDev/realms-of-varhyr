@@ -44,7 +44,8 @@ export function useMatchPlay(
     castBindings(registry.cards[view.cards[cardId].definitionId], mode).some(
       (b) => registry.abilities[b.id].placement,
     );
-  function beginPlay(nextDraft: Draft) {
+  /** Sends the play when nothing is left to choose; false while the player still has a choice to make. */
+  function beginPlay(nextDraft: Draft): boolean {
     setActionCard(null);
     if (nextDraft.activation !== undefined) {
       if (nextDraft.target && nextDraft.slot !== undefined)
@@ -55,12 +56,12 @@ export function useMatchPlay(
           target: nextDraft.target,
           slot: nextDraft.slot,
         });
-      return;
+      return true;
     }
     const legal = view.legal.playable.find((a) => a.cardId === nextDraft.cardId);
     if (!legal) {
       setError(msg("Generate the required energy first, and check your free slots."));
-      return;
+      return false;
     }
     setDraft(nextDraft);
     const nextStage = nextPlayStage(
@@ -71,9 +72,10 @@ export function useMatchPlay(
     );
     if (nextStage !== "none") {
       setStage(nextStage);
-      return;
+      return false;
     }
     send({ type: "play", ...nextDraft });
+    return true;
   }
   /** Starts a play the way a drop would: single legal slots are taken, anything else opens the usual choice stage. */
   function quickBegin(id: string) {
