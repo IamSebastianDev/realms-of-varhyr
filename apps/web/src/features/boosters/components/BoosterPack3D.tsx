@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 /** What the pack face is stamped with: SVG path geometry (24 or 64 units wide) or a text glyph. */
 export type PackSymbol = { paths: readonly string[]; box: number } | { text: string } | null;
@@ -31,10 +30,15 @@ export type CarouselPack = {
   variant: PackVariant;
 };
 
-const FACE = { w: 768, h: 1280 };
+const FACE = { w: 768, h: 1280 },
+  /** Height of the crimped seals at both ends. */
+  SEAL = 96;
+const serif = () =>
+  getComputedStyle(document.body).getPropertyValue("--serif").trim() ||
+  "'Cormorant Garamond', Georgia, serif";
 /** The authored models are about 1.1 x 1.9 x 0.5; they are scaled up and flattened into a slim sachet. */
 export const SIZE = 1.3,
-  THIN = 0.45;
+  THIN = 0.62;
 
 function mix(hex: string, other: string, amount: number) {
   const a = new THREE.Color(hex),
@@ -67,9 +71,6 @@ function drawFace(
 ) {
   const ctx = canvas.getContext("2d")!,
     { w, h } = FACE;
-  const serif =
-    getComputedStyle(document.body).getPropertyValue("--serif").trim() ||
-    "'Cormorant Garamond', Georgia, serif";
   ctx.clearRect(0, 0, w, h);
   if (image) {
     // Printed artwork, cropped to fill, with shade behind the lettering.
@@ -115,7 +116,7 @@ function drawFace(
     ctx.restore();
   }
   // Crimped seals.
-  const seal = 96;
+  const seal = SEAL;
   for (const y of [0, h - seal]) {
     ctx.fillStyle = image ? "rgba(0,0,0,.1)" : "rgba(0,0,0,.28)";
     ctx.fillRect(0, y, w, seal);
@@ -146,40 +147,68 @@ function drawFace(
     }
   }
   const gold = "#e9d28f";
-  ctx.strokeStyle = rgba(gold, 0.75);
+  stamp(ctx, name, tagline, symbol, !!image, {
+    frame: rgba(gold, 0.85),
+    line: rgba(gold, 0.35),
+    title: "#f3e4b4",
+    ring: rgba(color, 0.95),
+    symbol: mix(color, "#ffffff", 0.35),
+    name: "#fff0c9",
+    shade: true,
+  });
+}
+
+type Inks = Record<"frame" | "line" | "title" | "ring" | "symbol" | "name", string> & {
+  shade: boolean;
+};
+/** What is stamped into the foil: frame, lettering and emblem. Painted once in colour, once as height and once as metal. */
+function stamp(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  tagline: string,
+  symbol: PackSymbol,
+  image: boolean,
+  ink: Inks,
+) {
+  const { w, h } = FACE,
+    seal = SEAL,
+    text = ctx as CanvasRenderingContext2D & { letterSpacing: string };
+  const shadow = (color: string, blur: number) => {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = ink.shade ? blur : 0;
+  };
+  ctx.strokeStyle = ink.frame;
   ctx.lineWidth = 5;
   ctx.strokeRect(46, seal + 36, w - 92, h - 2 * seal - 72);
-  ctx.strokeStyle = rgba(gold, 0.3);
+  ctx.strokeStyle = ink.line;
   ctx.lineWidth = 2;
   ctx.strokeRect(64, seal + 54, w - 128, h - 2 * seal - 108);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#f3e4b4";
-  ctx.shadowColor = "rgba(0,0,0,.7)";
-  ctx.shadowBlur = 10;
-  ctx.font = `600 34px ${serif}`;
-  (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "9px";
+  ctx.fillStyle = ink.title;
+  shadow("rgba(0,0,0,.7)", 10);
+  ctx.font = `600 34px ${serif()}`;
+  text.letterSpacing = "9px";
   ctx.fillText("REALMS OF VARHYR", w / 2 + 4, seal + 104);
   // Emblem.
   const cx = w / 2,
     cy = image ? 690 : 520,
     ring = image ? 84 : 176;
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = rgba(color, 0.95);
+  shadow("transparent", 0);
+  ctx.strokeStyle = ink.ring;
   ctx.lineWidth = 6;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(Math.PI / 4);
   ctx.strokeRect(-ring * 0.72, -ring * 0.72, ring * 1.44, ring * 1.44);
   ctx.restore();
-  ctx.strokeStyle = rgba(gold, 0.6);
+  ctx.strokeStyle = ink.frame;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(cx, cy, ring, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = mix(color, "#ffffff", 0.35);
-  ctx.shadowColor = rgba(color, 0.9);
-  ctx.shadowBlur = 26;
+  ctx.fillStyle = ink.symbol;
+  shadow(ink.ring, 26);
   if (symbol && "paths" in symbol) {
     const size = image ? 96 : 200;
     ctx.save();
@@ -188,39 +217,156 @@ function drawFace(
     for (const d of symbol.paths) ctx.fill(new Path2D(d), "evenodd");
     ctx.restore();
   } else if (symbol) {
-    ctx.font = `500 ${image ? 90 : 190}px ${serif}`;
+    ctx.font = `500 ${image ? 90 : 190}px ${serif()}`;
     ctx.fillText(symbol.text, cx, cy + 6);
   }
   // Name.
-  ctx.shadowBlur = 12;
-  ctx.shadowColor = "rgba(0,0,0,.85)";
-  ctx.fillStyle = "#fff0c9";
-  (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "5px";
+  shadow("rgba(0,0,0,.85)", 12);
+  ctx.fillStyle = ink.name;
+  text.letterSpacing = "5px";
   const rows = lines(name),
     size = image ? 62 : rows.some((row) => row.length > 10) ? 66 : 76,
     top = image ? 800 : 820,
     step = image ? 72 : size + 12;
-  ctx.font = `700 ${size}px ${serif}`;
+  ctx.font = `700 ${size}px ${serif()}`;
   rows.forEach((row, index) => ctx.fillText(row, cx + 2, top + index * step));
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = rgba(gold, 0.9);
-  ctx.font = `600 30px ${serif}`;
-  (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "8px";
+  shadow("transparent", 0);
+  ctx.fillStyle = ink.frame;
+  ctx.font = `600 30px ${serif()}`;
+  text.letterSpacing = "8px";
   ctx.fillText(tagline.toUpperCase(), cx + 4, h - seal - 104);
 }
 
+/** The height of the foil: pressed ribs, raised lettering and the creases that run in from the seals. */
+function drawRelief(
+  canvas: HTMLCanvasElement,
+  name: string,
+  tagline: string,
+  symbol: PackSymbol,
+  image: boolean,
+) {
+  const ctx = canvas.getContext("2d")!,
+    { w, h } = FACE;
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  ctx.fillStyle = "rgb(110,110,110)";
+  ctx.fillRect(0, 0, w, h);
+  // Creases: a lit and a dark flank side by side, softened by laying ever thinner strokes over each other.
+  ctx.lineCap = "round";
+  for (let i = 0; i < 46; i++) {
+    const down = i % 2 === 0,
+      x = random() * w,
+      y = down ? SEAL - 8 : h - SEAL + 8,
+      length = (90 + random() * 330) * (down ? 1 : -1),
+      lean = (w / 2 - x) * (0.1 + random() * 0.35) + (random() - 0.5) * 70,
+      width = 9 + random() * 20,
+      depth = 0.05 + random() * 0.06;
+    for (const [side, tone] of [
+      [-1, "255,255,255"],
+      [1, "0,0,0"],
+    ] as const) {
+      const fade = ctx.createLinearGradient(x, y, x + lean, y + length);
+      fade.addColorStop(0, `rgba(${tone},${depth})`);
+      fade.addColorStop(1, `rgba(${tone},0)`);
+      ctx.strokeStyle = fade;
+      for (let k = 4; k > 0; k--) {
+        ctx.lineWidth = (width * k) / 4;
+        ctx.beginPath();
+        ctx.moveTo(x + side * width * 0.42, y);
+        ctx.quadraticCurveTo(x + side * width * 0.4, y + length * 0.5, x + lean, y + length);
+        ctx.stroke();
+      }
+    }
+  }
+  for (const y of [0, h - SEAL])
+    for (let x = 0; x < w; x += 18) {
+      const rib = ctx.createLinearGradient(x, 0, x + 18, 0);
+      rib.addColorStop(0, "rgb(60,60,60)");
+      rib.addColorStop(0.5, "rgb(170,170,170)");
+      rib.addColorStop(1, "rgb(60,60,60)");
+      ctx.fillStyle = rib;
+      ctx.fillRect(x, y, 18, SEAL);
+    }
+  const raised = "rgb(215,215,215)";
+  stamp(ctx, name, tagline, symbol, image, {
+    frame: raised,
+    line: "rgb(165,165,165)",
+    title: "rgb(160,160,160)",
+    ring: raised,
+    symbol: raised,
+    name: raised,
+    shade: false,
+  });
+}
+
+/** How the foil answers light: green is roughness, blue is metal. The print is satin, seals and stamping are bare metal. */
+function drawMetal(
+  canvas: HTMLCanvasElement,
+  name: string,
+  tagline: string,
+  symbol: PackSymbol,
+  image: boolean,
+) {
+  const ctx = canvas.getContext("2d")!,
+    { w, h } = FACE;
+  ctx.fillStyle = "rgb(0,112,70)";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "rgb(0,104,130)";
+  ctx.fillRect(0, 0, w, SEAL);
+  ctx.fillRect(0, h - SEAL, w, SEAL);
+  const gold = "rgb(0,70,120)";
+  stamp(ctx, name, tagline, symbol, image, {
+    frame: gold,
+    line: gold,
+    title: "rgb(0,90,60)",
+    ring: gold,
+    symbol: "rgb(0,90,60)",
+    name: "rgb(0,90,60)",
+    shade: false,
+  });
+}
+
+/** What the foil mirrors: the shaft of light over the altar, the warm sky, cold air from the side and the two fires. */
+function altarRoom() {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#3a3532");
+  const panel = (color: string, strength: number, at: number[], width: number, height: number) => {
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(width, height),
+      new THREE.MeshBasicMaterial({
+        color: new THREE.Color(color).multiplyScalar(strength),
+        side: THREE.DoubleSide,
+      }),
+    );
+    mesh.position.set(at[0], at[1], at[2]);
+    mesh.lookAt(0, 0, 0);
+    scene.add(mesh);
+  };
+  panel("#ffd79a", 16, [0.8, 5.5, 2], 2.6, 2.6);
+  panel("#ffeed2", 8, [4.2, 1.6, 3.4], 0.9, 5);
+  panel("#9db4d0", 3.2, [-5, 0.8, 2.4], 2.2, 5);
+  panel("#8a5a34", 2.4, [0, -5, 2], 9, 7);
+  panel("#e8dcc8", 1.1, [-0.5, -0.6, 7], 6, 6);
+  panel("#ff9c4c", 7, [-4, -2, -2.5], 1, 1);
+  panel("#ff9c4c", 7, [4, -2, -2.5], 1, 1);
+  return scene;
+}
 export function Environment() {
   const { gl, scene } = useThree();
   useEffect(() => {
     const generator = new THREE.PMREMGenerator(gl),
-      room = new RoomEnvironment(),
-      target = generator.fromScene(room, 0.04);
+      room = altarRoom(),
+      target = generator.fromScene(room, 0.02);
     scene.environment = target.texture;
     return () => {
       scene.environment = null;
       target.dispose();
       generator.dispose();
-      room.dispose();
+      room.traverse((part) => {
+        if (!(part instanceof THREE.Mesh)) return;
+        part.geometry.dispose();
+        (part.material as THREE.Material).dispose();
+      });
     };
   }, [gl, scene]);
   return null;
@@ -303,46 +449,46 @@ export function usePackArt(packs: CarouselPack[], tagline: string) {
   const art = useMemo(
     () =>
       packs.map((pack) => {
-        const face = document.createElement("canvas");
-        face.width = FACE.w;
-        face.height = FACE.h;
-        drawFace(
-          face,
-          pack.color,
-          pack.name,
-          tagline,
-          pack.symbol,
-          pack.art ? (artImages.get(pack.art) ?? null) : null,
-          pack.variant.seal,
-        );
-        const map = new THREE.CanvasTexture(face);
+        const [map, relief, metal] = [0, 1, 2].map(() => {
+          const canvas = document.createElement("canvas");
+          canvas.width = FACE.w;
+          canvas.height = FACE.h;
+          const texture = new THREE.CanvasTexture(canvas);
+          texture.anisotropy = 8;
+          return texture;
+        });
         map.colorSpace = THREE.SRGBColorSpace;
-        map.anisotropy = 8;
-        return { face, map };
+        const paint = () => {
+          drawFace(
+            map.image,
+            pack.color,
+            pack.name,
+            tagline,
+            pack.symbol,
+            pack.art ? (artImages.get(pack.art) ?? null) : null,
+            pack.variant.seal,
+          );
+          drawRelief(relief.image, pack.name, tagline, pack.symbol, !!pack.art);
+          drawMetal(metal.image, pack.name, tagline, pack.symbol, !!pack.art);
+          for (const texture of [map, relief, metal]) texture.needsUpdate = true;
+        };
+        paint();
+        return { map, relief, metal, paint };
       }),
-    [packs.length],
+    [key],
   ); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let live = true;
     const paint = () => {
-      packs.forEach((pack, index) => {
-        drawFace(
-          art[index].face,
-          pack.color,
-          pack.name,
-          tagline,
-          pack.symbol,
-          pack.art ? (artImages.get(pack.art) ?? null) : null,
-          pack.variant.seal,
-        );
-        art[index].map.needsUpdate = true;
-      });
+      art.forEach((item) => item.paint());
       invalidate();
     };
-    paint();
-    void document.fonts?.ready.then(() => {
-      if (live) paint();
-    });
+    invalidate();
+    // Painted before the typeface arrived: once more with it.
+    if (document.fonts && document.fonts.status !== "loaded")
+      void document.fonts.ready.then(() => {
+        if (live) paint();
+      });
     for (const src of new Set(
       packs.flatMap((pack) => (pack.art && !artImages.has(pack.art) ? [pack.art] : [])),
     ))
@@ -352,8 +498,12 @@ export function usePackArt(packs: CarouselPack[], tagline: string) {
     return () => {
       live = false;
     };
-  }, [art, key, invalidate]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => art.forEach((item) => item.map.dispose()), [art]);
+  }, [art, invalidate]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(
+    () => () =>
+      art.forEach((item) => [item.map, item.relief, item.metal].forEach((map) => map.dispose())),
+    [art],
+  );
   return art;
 }
 
@@ -370,17 +520,22 @@ type SlotProps = {
 };
 
 const finishes = {
-  foil: { metalness: 0.15, roughness: 0.45, clearcoat: 0.3, envMapIntensity: 0.35 },
-  satin: { metalness: 0.05, roughness: 0.6, clearcoat: 0.1, envMapIntensity: 0.28 },
-  matte: { metalness: 0, roughness: 0.8, clearcoat: 0, envMapIntensity: 0.15 },
+  foil: { metalness: 1.2, roughness: 0.75, clearcoat: 0.6 },
+  satin: { metalness: 1, roughness: 0.9, clearcoat: 0.45 },
+  matte: { metalness: 0.9, roughness: 1, clearcoat: 0.35 },
 };
 /** The three materials of a pack: printed front, printed back, and the plain rim. */
-export const packMaterials = (map: THREE.Texture, color: string, finish: PackVariant["finish"]) => {
+export const packMaterials = (art: Art, color: string, finish: PackVariant["finish"]) => {
   const printed = () =>
     new THREE.MeshPhysicalMaterial({
-      map,
+      map: art.map,
+      bumpMap: art.relief,
+      bumpScale: 3.2,
+      roughnessMap: art.metal,
+      metalnessMap: art.metal,
       ...finishes[finish],
-      clearcoatRoughness: 0.35,
+      clearcoatRoughness: 0.28,
+      envMapIntensity: 0.8,
       transparent: true,
     });
   return [
@@ -399,7 +554,7 @@ function Slot({ variant, offset, art, color, current, model, reduced, pick }: Sl
   const group = useRef<THREE.Group>(null),
     gl = useThree((state) => state.gl);
   const materials = useMemo(
-    () => packMaterials(art.map, color, variant.finish),
+    () => packMaterials(art, color, variant.finish),
     [art, color, variant.finish],
   );
   useEffect(() => () => materials.forEach((material) => material.dispose()), [materials]);
@@ -541,10 +696,9 @@ export default function BoosterCarousel3D({
   return (
     <Canvas
       resize={{ offsetSize: true }}
-      flat
       dpr={[1, 2]}
       camera={{ position: [0, 0, 5.8], fov: 28 }}
-      gl={{ antialias: true, alpha: true }}
+      gl={packRenderer}
       style={{ touchAction: "pan-y" }}
     >
       <PackLighting color={packs[mod(position, packs.length)].color} />
@@ -553,16 +707,23 @@ export default function BoosterCarousel3D({
   );
 }
 
-function PackLighting({ color }: { color: string }) {
+/** One strong light from above and a coloured one from below left: the folds of the foil need shade to be seen. */
+export function PackLighting({ color }: { color: string }) {
   return (
     <>
       <Environment />
-      <ambientLight intensity={0.3} />
-      <directionalLight position={[3, 4, 5]} intensity={1.1} />
-      <pointLight position={[-3, -2, 3]} intensity={8} color={color} />
+      <directionalLight position={[2.4, 4.6, 3.6]} intensity={1.9} color="#fff0d8" />
+      <directionalLight position={[-3, -1, 5]} intensity={0.75} color="#dfe6f2" />
+      <pointLight position={[-3, -2, 3]} intensity={7} color={color} />
     </>
   );
 }
+/** Keeps the colours of the print and lets highlights roll off instead of burning out. */
+export const packRenderer = {
+  antialias: true,
+  alpha: true,
+  toneMapping: THREE.NeutralToneMapping,
+} as const;
 
 /** A reward bundle uses exactly the store's authored geometry, printed textures, materials and lighting. */
 function RewardBundle({
@@ -587,7 +748,7 @@ function RewardBundle({
     [loaded],
   );
   const materials = useMemo(
-    () => packMaterials(art.map, pack.color, pack.variant.finish),
+    () => packMaterials(art, pack.color, pack.variant.finish),
     [art, pack.color, pack.variant.finish],
   );
   const root = useRef<THREE.Group>(null);
@@ -643,11 +804,10 @@ export function BoosterReward3D({
   return (
     <Canvas
       resize={{ offsetSize: true }}
-      flat
       frameloop={reduced ? "demand" : "always"}
       dpr={[1, 2]}
       camera={{ position: [0, 0, 5.8], fov: 28 }}
-      gl={{ antialias: true, alpha: true }}
+      gl={packRenderer}
     >
       <PackLighting color={pack.color} />
       <RewardBundle pack={pack} count={count} tagline={tagline} reduced={reduced} />

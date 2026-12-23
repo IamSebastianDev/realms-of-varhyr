@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 /** A rare or legendary turning over: where (px from the canvas centre, y up) and which colour. */
@@ -23,7 +23,7 @@ function texture(
 }
 
 /** Soft round falloff, bright in the middle. */
-const glowMap = () =>
+export const glowMap = () =>
   texture((ctx, w, h) => {
     const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
     for (let i = 0; i <= 10; i++)
@@ -33,7 +33,7 @@ const glowMap = () =>
   });
 
 /** A beam of light: widest and brightest at its base (bottom), thinning and fading towards the tip. */
-const rayMap = () =>
+export const rayMap = () =>
   texture(
     (ctx, w, h) => {
       ctx.fillStyle = "black";
@@ -60,8 +60,12 @@ const rayMap = () =>
 const smooth = (k: number) => k * k * (3 - 2 * k);
 const clamp = (k: number) => Math.min(1, Math.max(0, k));
 
-function Burst({ burst, onDone }: { burst: LightBurst; onDone: (id: number) => void }) {
-  const { size } = useThree();
+/** Light that comes up behind a card as it turns. Laid out in pixels, whatever the camera. */
+export function LightFlare({ burst, onDone }: { burst: LightBurst; onDone: (id: number) => void }) {
+  const { size, viewport } = useThree(),
+    pixel = viewport.height / size.height,
+    // A low screen gets a smaller flare, so that it fades before the edges cut it off.
+    reach = Math.min(1, size.height / 900);
   const duration = burst.legendary ? 2.1 : 1.5;
   const tone = useMemo(
     () => ({
@@ -110,7 +114,7 @@ function Burst({ burst, onDone }: { burst: LightBurst; onDone: (id: number) => v
     [maps, embers],
   );
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     if (start.current === null) start.current = clock.elapsedTime;
     const t = clock.elapsedTime - start.current,
       k = clamp(t / duration);
@@ -135,11 +139,12 @@ function Burst({ burst, onDone }: { burst: LightBurst; onDone: (id: number) => v
       (beam.material as THREE.MeshBasicMaterial).opacity = 0.55 * env;
     });
     if (dust.current) {
-      const dt = 1 / 60;
+      const dt = Math.min(delta, 0.05),
+        drag = Math.pow(0.22, dt);
       for (let i = 0; i < EMBERS; i++) {
         const v = embers.velocity[i];
-        v[0] *= 0.975;
-        v[1] = v[1] * 0.975 + 6;
+        v[0] *= drag;
+        v[1] = v[1] * drag + 360 * dt;
         embers.position[i * 3] += v[0] * dt;
         embers.position[i * 3 + 1] += v[1] * dt;
       }
@@ -157,10 +162,14 @@ function Burst({ burst, onDone }: { burst: LightBurst; onDone: (id: number) => v
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
+    toneMapped: false,
   } as const;
   return (
     <>
-      <group position={[burst.x, burst.y, 0]}>
+      <group
+        position={[burst.x * pixel, burst.y * pixel, 0]}
+        scale={[pixel * reach, pixel * reach, pixel * reach]}
+      >
         <sprite ref={bloom} position={[0, 0, -1]}>
           <spriteMaterial map={maps.glow} color={tone.main} opacity={0} {...additive} />
         </sprite>
@@ -187,7 +196,7 @@ function Burst({ burst, onDone }: { burst: LightBurst; onDone: (id: number) => v
           <pointsMaterial
             map={maps.glow}
             color={tone.core}
-            size={14}
+            size={14 * reach}
             sizeAttenuation={false}
             opacity={0}
             {...additive}
@@ -200,27 +209,3 @@ function Burst({ burst, onDone }: { burst: LightBurst; onDone: (id: number) => v
 
 /** A unit quad that grows upward from its own base, so a rotated group fans out from the centre. */
 const RAY_GEOMETRY = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
-
-/** Light that comes up behind the cards, over a transparent canvas. */
-export default function BoosterLight3D({
-  bursts,
-  done,
-}: {
-  bursts: LightBurst[];
-  done: (id: number) => void;
-}) {
-  return (
-    <Canvas
-      orthographic
-      camera={{ position: [0, 0, 10], zoom: 1, near: 0.1, far: 50 }}
-      gl={{ alpha: true, antialias: true }}
-      resize={{ offsetSize: true }}
-      frameloop={bursts.length ? "always" : "never"}
-      style={{ background: "transparent", pointerEvents: "none" }}
-    >
-      {bursts.map((burst) => (
-        <Burst key={burst.id} burst={burst} onDone={done} />
-      ))}
-    </Canvas>
-  );
-}

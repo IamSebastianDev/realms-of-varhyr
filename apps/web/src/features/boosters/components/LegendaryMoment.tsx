@@ -3,6 +3,7 @@ import type { CardDefinition } from "@realms/contracts";
 import { ArtCard, cardClassification } from "@realms/ui/CardPresentation";
 import { localizedCard, t as msg, useLanguage } from "@realms/ui/i18n";
 import { rectOf, type StageRect } from "@realms/ui/stage";
+import { Edges, Gloss, useLean } from "./CardSlab";
 
 const RISE = 780,
   RETURN = 420;
@@ -22,7 +23,10 @@ export function LegendaryMoment({
   const told = localizedCard(card),
     figure = useRef<HTMLDivElement>(null),
     hit = useRef<HTMLButtonElement>(null),
-    [leaving, setLeaving] = useState(false);
+    [leaving, setLeaving] = useState(false),
+    { body, lean, release } = useLean(leaving ? 0 : 0.7, leaving),
+    /** Where the finger went down: moving it turns the card, only a tap ends the moment. */
+    press = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const away = () => {
     const to = rectOf(figure.current!),
       dx = from.left + from.width / 2 - (to.left + to.width / 2),
@@ -77,7 +81,14 @@ export function LegendaryMoment({
       <div className="legend-figure">
         <span className="legend-rays" aria-hidden="true" />
         <div className="legend-card" ref={figure}>
-          <ArtCard card={card} detail={false} />
+          <span className="card-ground" aria-hidden="true" />
+          <div className="card-lean" ref={body}>
+            <Edges />
+            <div className="legend-face">
+              <ArtCard card={card} detail={false} />
+              <Gloss />
+            </div>
+          </div>
         </div>
       </div>
       <div className="legend-words" role="status">
@@ -90,7 +101,25 @@ export function LegendaryMoment({
         ref={hit}
         className="legend-hit"
         aria-label={msg("Continue")}
-        onClick={() => setLeaving(true)}
+        onPointerDown={(event) => {
+          press.current = { x: event.clientX, y: event.clientY, moved: false };
+        }}
+        onPointerMove={(event) => {
+          const from = press.current;
+          if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 12)
+            from.moved = true;
+          lean(event);
+        }}
+        onPointerUp={(event) => {
+          if (event.pointerType !== "mouse") release();
+        }}
+        onPointerCancel={release}
+        onPointerLeave={release}
+        onClick={() => {
+          const turned = press.current?.moved;
+          press.current = null;
+          if (!turned) setLeaving(true);
+        }}
       />
     </div>
   );

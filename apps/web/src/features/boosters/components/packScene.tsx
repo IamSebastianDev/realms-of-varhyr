@@ -103,7 +103,7 @@ export function preloadPacks(): Promise<void> {
   if (!hasWebGL) return Promise.resolve();
   packsLoading ??= Promise.all([
     import("./BoosterPack3D"),
-    import("./BoosterBurst3D"),
+    import("./OpeningScene3D"),
     import("three/examples/jsm/loaders/GLTFLoader.js"),
     import("@react-three/fiber"),
   ])

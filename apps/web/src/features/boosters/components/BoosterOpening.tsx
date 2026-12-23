@@ -11,13 +11,14 @@ import { ArtCard } from "@realms/ui/CardPresentation";
 import { rectOf, type StageRect } from "@realms/ui/stage";
 import { CrownIcon } from "../../../components/Crowns";
 import { CardBackFace } from "../../card-backs/components/CardBackFace";
-import type { LightBurst } from "./BoosterLight3D";
+import { cardBackArt, defaultCardBack } from "../../card-backs/lib/cardBacks";
+import { CardSlab, Gloss } from "./CardSlab";
+import type { LightBurst } from "./LightFlare";
 import { LegendaryMoment } from "./LegendaryMoment";
 import { carouselPack, hasWebGL, SceneBoundary } from "./packScene";
 import "../styles/opening.css";
 
-const BoosterBurst3D = lazy(() => import("./BoosterBurst3D"));
-const BoosterLight3D = lazy(() => import("./BoosterLight3D"));
+const OpeningScene3D = lazy(() => import("./OpeningScene3D"));
 
 export type OpenBooster = {
   id: string;
@@ -30,7 +31,7 @@ export type OpenBooster = {
 const TREMBLE = 700,
   LONG_TREMBLE = 1150,
   /** From the turn of a legendary until it rises. */
-  TURN = 620;
+  TURN = 760;
 
 export const packColor = (pack: BoosterPack) => ({ "--pack-color": pack.color });
 export const packSymbol = (pack: BoosterPack) => <FactionIcon faction={pack.icon} />;
@@ -90,10 +91,11 @@ export function BoosterOpening({
   const [moment, setMoment] = useState<{ index: number; from?: StageRect } | null>(null);
   const [skip, setSkip] = useState(false),
     [broken, setBroken] = useState(false),
-    [armed] = useState(true);
+    /** The flat cards have taken the place of the ones that flew in. */
+    [settled, setSettled] = useState(false);
   const scene3d = hasWebGL && !reduced && !broken;
   const dialogRef = useRef<HTMLElement>(null);
-  const lightRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
   const lightId = useRef(0);
   const closeRef = useRef<HTMLButtonElement>(null);
   const complete = shown.length === pack.cards.length;
@@ -107,7 +109,7 @@ export function BoosterOpening({
   // The pack is heard as it is seen: a tearing build-up of a second and a half, then the burst when the shards fly.
   const charge = best === "legendary" ? 2.1 : 1.5;
   useEffect(() => {
-    if (!armed || (scene3d && !began)) return;
+    if (scene3d && !began) return;
     if (reduced) {
       playEffect("pack.burst");
       return;
@@ -121,7 +123,7 @@ export function BoosterOpening({
         }, at),
       ];
     return () => timers.forEach(window.clearTimeout);
-  }, [armed, began, reduced, scene3d, charge, playEffect]);
+  }, [began, reduced, scene3d, charge, playEffect]);
   useEffect(() => {
     if (complete && !suspended && document.activeElement === document.body)
       closeRef.current?.focus();
@@ -135,10 +137,14 @@ export function BoosterOpening({
       return;
     }
     if (scene3d) return;
-    if (!armed) return;
     const timer = window.setTimeout(() => setOpened(true), 850);
     return () => window.clearTimeout(timer);
-  }, [pack.cards, reduced, skip, scene3d, armed]);
+  }, [pack.cards, reduced, skip, scene3d]);
+  useEffect(() => {
+    if (!opened) return;
+    const timer = window.setTimeout(() => setSettled(true), 260);
+    return () => window.clearTimeout(timer);
+  }, [opened]);
   useEffect(() => {
     if (!opened || skip || reduced) return;
     // The commons turn one by one, then shrink away to the bottom and leave the rest face down.
@@ -151,7 +157,8 @@ export function BoosterOpening({
         400 + order * 320,
       ),
     );
-    timers.push(window.setTimeout(() => setTucked(true), 400 + plain.length * 320 + 900));
+    if (specials.length)
+      timers.push(window.setTimeout(() => setTucked(true), 400 + plain.length * 320 + 900));
     return () => timers.forEach(window.clearTimeout);
   }, [opened, pack.cards, reduced, skip]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -178,20 +185,31 @@ export function BoosterOpening({
       }, LONG_TREMBLE + TURN);
   }
 
-  // Light comes up behind the card that turned: its centre, in the light canvas' own pixels.
-  function addLight(index: number) {
-    const area = lightRef.current,
-      face = dialogRef.current?.querySelector(`[data-slot="${index}"] .booster-flip`);
-    if (!area || !face) return;
+  /** Middle and width of a card in the 3D scene's own pixels, from its top left corner. */
+  function placeOf(index: number) {
+    const area = sceneRef.current,
+      face = dialogRef.current?.querySelector(`[data-slot="${index}"]`);
+    if (!area || !face) return null;
     const box = area.getBoundingClientRect(),
       at = face.getBoundingClientRect(),
       scale = box.width / area.offsetWidth || 1;
+    return {
+      x: (at.left + at.width / 2 - box.left) / scale,
+      y: (at.top + at.height / 2 - box.top) / scale,
+      width: at.width / scale,
+    };
+  }
+  // Light comes up behind the card that turned.
+  function addLight(index: number) {
+    const area = sceneRef.current,
+      place = placeOf(index);
+    if (!area || !place) return;
     setLights((list) => [
       ...list,
       {
         id: ++lightId.current,
-        x: (at.left + at.width / 2 - box.left) / scale - area.offsetWidth / 2,
-        y: area.offsetHeight / 2 - (at.top + at.height / 2 - box.top) / scale,
+        x: place.x - area.offsetWidth / 2,
+        y: area.offsetHeight / 2 - place.y,
         legendary: rarityOf(index) === "legendary",
       },
     ]);
@@ -213,20 +231,38 @@ export function BoosterOpening({
     }
   }
 
-  function slot(index: number, special = false) {
+  /** All cards lie in one row as they are dealt; then the commons move down and the others to the middle. */
+  const dealt = [...plain, ...specials];
+  function slot(index: number, order: number) {
     const reward = pack.cards[index],
       card = registry.cards[reward.id],
       visible = shown.includes(index),
-      waiting = special && !visible;
+      special = specials.includes(index),
+      group = special ? specials : plain,
+      waiting = special && !visible,
+      charged = charging.includes(index);
     return (
       <div
-        className={`booster-slot ${visible ? "revealed" : ""} ${reward.crowns ? "is-reclaimed" : ""} rarity-${card.rarity} ${waiting ? "waiting" : ""} ${charging.includes(index) ? "charging" : ""} ${moment?.index === index ? (moment.from ? "risen" : "chosen") : ""}`}
+        className={`booster-slot ${special ? "special" : "plain"} ${visible ? "revealed" : ""} ${reward.crowns ? "is-reclaimed" : ""} rarity-${card.rarity} ${waiting ? "waiting" : ""} ${charged ? "charging" : ""} ${moment?.index === index ? (moment.from ? "risen" : "chosen") : ""}`}
         key={index}
         data-slot={index}
+        style={
+          {
+            "--row": order - (dealt.length - 1) / 2,
+            "--at": group.indexOf(index) - (group.length - 1) / 2,
+          } as React.CSSProperties
+        }
       >
-        <div className="booster-flip">
+        <CardSlab
+          order={order}
+          sway={waiting && tucked && !charged ? 0.62 : 0}
+          still={reduced || charged}
+          turned={visible}
+          instant={reduced}
+        >
           <div className="booster-card-back" aria-hidden="true">
             <CardBackFace />
+            <Gloss />
           </div>
           <div className="booster-card-front" aria-hidden={!visible} inert={!visible}>
             {reward.crowns ? (
@@ -247,15 +283,17 @@ export function BoosterOpening({
                 className="booster-card"
               />
             )}
+            <Gloss />
           </div>
-          {waiting && (
-            <button
-              className="booster-flip-hit"
-              aria-label={msg("Reveal card")}
-              onClick={() => flip(index)}
-            />
-          )}
-        </div>
+        </CardSlab>
+        {waiting && (
+          <button
+            className="booster-flip-hit"
+            aria-label={msg("Reveal card")}
+            disabled={!tucked}
+            onClick={() => flip(index)}
+          />
+        )}
         {bursts.includes(index) && !reduced && !scene3d && (
           <span className="booster-rise" aria-hidden="true" />
         )}
@@ -282,6 +320,28 @@ export function BoosterOpening({
         <div className="altar-light" />
         <div className="altar-dark" />
       </div>
+      {/* Outside the dialog and its padding: Safari on iPhone cuts a layer off at the edges of a scrolling box around it. */}
+      {scene3d && (
+        <div ref={sceneRef} className="booster-scene" aria-hidden="true">
+          <SceneBoundary onError={() => setBroken(true)} fallback={null}>
+            <Suspense fallback={null}>
+              <OpeningScene3D
+                pack={carouselPack(pack.pack)}
+                tagline={msg("FIVE CARDS")}
+                sleeve={cardBackArt(defaultCardBack)}
+                charge={charge}
+                light={best}
+                places={() => dealt.flatMap((index) => placeOf(index) ?? [])}
+                began={() => setBegan(true)}
+                done={() => setOpened(true)}
+                showPack={!settled && !skip}
+                flares={lights}
+                flareDone={(id) => setLights((list) => list.filter((entry) => entry.id !== id))}
+              />
+            </Suspense>
+          </SceneBoundary>
+        </div>
+      )}
       <section
         ref={dialogRef}
         className="booster-dialog"
@@ -308,35 +368,15 @@ export function BoosterOpening({
                   v2: crowns ? ` · ${crowns} crowns from extra copies` : "",
                 })
               : opened
-                ? tucked
+                ? tucked && specials.length
                   ? msg("Tap a card to turn it over")
                   : msg("Revealing cards · {v0} / 5", { v0: shown.length })
-                : armed
-                  ? msg("Breaking the seal…")
-                  : msg("Ready to open")}
+                : msg("Breaking the seal…")}
           </p>
         </header>
-        {!opened ? (
-          scene3d ? (
-            <div className="booster-burst-stage">
-              <div className="booster-burst-canvas" aria-hidden="true">
-                <SceneBoundary onError={() => setBroken(true)} fallback={null}>
-                  <Suspense fallback={null}>
-                    <BoosterBurst3D
-                      pack={carouselPack(pack.pack)}
-                      tagline={msg("FIVE CARDS")}
-                      charge={charge}
-                      light={best}
-                      go={armed}
-                      began={() => setBegan(true)}
-                      done={() => setOpened(true)}
-                    />
-                  </Suspense>
-                </SceneBoundary>
-              </div>
-            </div>
-          ) : (
-            <div className={`booster-pack-stage ${armed ? "" : "waiting"}`}>
+        <div className="booster-table">
+          {!opened && !scene3d && (
+            <div className="booster-pack-stage">
               <div className="booster-pack-glow" />
               <div className="booster-pack">
                 <span>REALMS OF VARHYR</span>
@@ -357,25 +397,11 @@ export function BoosterOpening({
                 ))}
               </div>
             </div>
-          )
-        ) : (
-          <div className={`booster-cards ${tucked ? "tucked" : ""}`}>
-            {scene3d && (
-              <div ref={lightRef} className="booster-light" aria-hidden="true">
-                <SceneBoundary onError={() => setBroken(true)} fallback={null}>
-                  <Suspense fallback={null}>
-                    <BoosterLight3D
-                      bursts={lights}
-                      done={(id) => setLights((list) => list.filter((entry) => entry.id !== id))}
-                    />
-                  </Suspense>
-                </SceneBoundary>
-              </div>
-            )}
-            <div className="booster-plain">{plain.map((index) => slot(index))}</div>
-            <div className="booster-special">{specials.map((index) => slot(index, true))}</div>
+          )}
+          <div className={`booster-cards ${tucked ? "tucked" : ""}`} inert={!opened}>
+            {dealt.map(slot)}
           </div>
-        )}
+        </div>
         {!pack.saved && (
           <p className="booster-storage-error" role="alert">
             {msg(
