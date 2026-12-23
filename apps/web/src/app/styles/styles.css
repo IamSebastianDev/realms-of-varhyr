@@ -367,8 +367,8 @@ select option {
 .own-keys {
   bottom: 1px;
 }
+/* For the keyboard only: a pointer goes to the card itself, and these lie invisibly over other cards' edges. */
 .board-key-row button {
-  pointer-events: auto;
   border: 1px solid #bcbab420;
   border-radius: 50%;
   width: 17px;
@@ -380,13 +380,10 @@ select option {
   color: #94928d;
   opacity: 0.45;
 }
-.board-key-row button:hover {
+.board-key-row button:focus-visible {
   opacity: 1;
   border-color: var(--gold);
   background: #1d1c19;
-}
-.board-key-row button:focus-visible {
-  opacity: 1;
 }
 .right-rail {
   display: flex;
@@ -2556,7 +2553,6 @@ select option {
 .board-key-row button {
   opacity: 0;
 }
-.board-key-row button:hover,
 .board-key-row button:focus-visible {
   opacity: 1;
 }

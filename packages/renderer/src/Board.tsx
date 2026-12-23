@@ -231,6 +231,15 @@ function Frame({
     </group>
   );
 }
+const TOUCH = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+/** A finger is less exact than a mouse: on touch screens the ground around a card, halfway to its neighbours, answers too. */
+function TouchArea() {
+  return TOUCH ? (
+    <mesh visible={false} position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[LANE_PITCH, CARD_H + 0.44]} />
+    </mesh>
+  ) : null;
+}
 function useHoldToInspect(inspect: () => void) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null),
     start = useRef<[number, number]>([0, 0]),
@@ -658,6 +667,7 @@ function Card({
             else onSelect(card.id);
           }}
         >
+          <TouchArea />
           <mesh userData={trim}>
             <boxGeometry args={[CARD_W, 0.055, CARD_H]} />
             <meshStandardMaterial
@@ -1055,6 +1065,7 @@ function SceneBoard({
                   if (isOwn) onSlot(slot);
                 }}
               >
+                <TouchArea />
                 <EmptySlot
                   own={isOwn}
                   slot={slot}

@@ -38,7 +38,9 @@ type DropLayout = {
   players: Partial<Record<PlayerId, DropBounds>>;
 };
 
-/** Precise slots win; spells also accept the gaps around them and the whole player panel. */
+/** How far beside a slot, in stage pixels, a card may be let go and still lands in it. */
+const NEAR = 18;
+/** Precise slots win, then the nearest one close by; spells accept the gaps between them and the whole player panel. */
 export function hitDropZone(
   point: { x: number; y: number },
   viewer: PlayerId,
@@ -66,6 +68,15 @@ export function hitDropZone(
         player: point.y >= board.top + board.height / 2 ? viewer : viewer === "p1" ? "p2" : "p1",
         area: "battlefield",
       };
+    const near = layout.slots
+      .map((slot) => ({
+        slot,
+        x: Math.max(board.left + slot.x - point.x, point.x - board.left - slot.x - slot.width, 0),
+        y: Math.max(board.top + slot.y - point.y, point.y - board.top - slot.y - slot.height, 0),
+      }))
+      .filter(({ x, y }) => Math.max(x, y) <= NEAR)
+      .sort((a, b) => a.x + a.y - b.x - b.y)[0]?.slot;
+    if (near) return { player: near.player, slot: near.slot };
   }
   for (const player of ["p1", "p2"] as const) {
     const bounds = layout.players[player];

@@ -7,10 +7,12 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
 }
+/* Lists still scroll by touch, but two thumbs or a quick double tap must not zoom the game away from under the fingers. */
 #stage-frame {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  touch-action: pan-x pan-y;
 }
 /* Read by stage.ts: the paddings are the notch, the rounded corners and the home bar. */
 .stage-safe-probe {

@@ -1,5 +1,5 @@
 import { getPreferences, subscribePreferences, type Screen } from "@realms/ui/preferences";
-import { setStageGeometry, type StageInsets } from "@realms/ui/stage";
+import { setStageGeometry, stageGeometry, type StageInsets } from "@realms/ui/stage";
 import { isPhone } from "./uiScale";
 
 /**
@@ -63,6 +63,8 @@ export function installStage() {
   const probe = document.createElement("div");
   probe.className = "stage-safe-probe";
   frame.appendChild(probe);
+  /** Where the frame was when the geometry was last worked out. */
+  let origin = { left: 0, top: 0 };
   const apply = () => {
     const box = frame.getBoundingClientRect();
     if (!box.width || !box.height) return;
@@ -95,9 +97,25 @@ export function installStage() {
     root.setProperty("--safe-t", `${safe.top}px`);
     root.setProperty("--safe-r", `${safe.right}px`);
     root.setProperty("--safe-b", `${safe.bottom}px`);
+    origin = { left: box.left, top: box.top };
     setStageGeometry({ scale, left: box.left + x, top: box.top + y, width, height, safe });
   };
+  // Turning a phone or closing its keyboard can leave the page pushed aside, without a word about it. Every touch checks
+  // that the stage still is where the pointer math believes it to be.
+  const settle = () => {
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    const box = frame.getBoundingClientRect(),
+      dx = box.left - origin.left,
+      dy = box.top - origin.top;
+    if (!dx && !dy) return;
+    const { left, top, ...rest } = stageGeometry();
+    setStageGeometry({ ...rest, left: left + dx, top: top + dy });
+    origin = { left: box.left, top: box.top };
+  };
   apply();
+  window.addEventListener("pointerdown", settle, { capture: true, passive: true });
+  window.addEventListener("scroll", settle, { passive: true });
+  window.visualViewport?.addEventListener("scroll", settle);
   window.addEventListener("resize", apply);
   window.visualViewport?.addEventListener("resize", apply);
   window.addEventListener("orientationchange", apply);

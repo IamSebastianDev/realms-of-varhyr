@@ -79,6 +79,29 @@ describe("spell drag destinations", () => {
     },
   );
 
+  it("lets a card land in the nearest slot when it is let go just beside one", () => {
+    const at = (player: PlayerId, slot: number, x: number, y: number) => ({
+      player,
+      slot,
+      x,
+      y,
+      width: 100,
+      height: 140,
+    });
+    const layout = {
+      board: { left: 200, top: 0, width: 600, height: 500 },
+      slots: [at("p1", 0, 50, 300), at("p1", 1, 180, 300), at("p2", 0, 50, 100)],
+      players: {},
+    };
+    const drop = (x: number, y: number) => hitDropZone({ x, y }, "p1", layout);
+    expect(drop(360, 350)).toEqual({ player: "p1", slot: 0 });
+    expect(drop(370, 350)).toEqual({ player: "p1", slot: 1 });
+    expect(drop(300, 290)).toEqual({ player: "p1", slot: 0 });
+    expect(drop(300, 250)).toEqual({ player: "p2", slot: 0 });
+    expect(drop(300, 270)).toBeNull();
+    expect(drop(600, 350)).toBeNull();
+  });
+
   it("casts targeted spells directly on a legal field card and asks for a target on an empty or friendly slot", () => {
     const state = setup(),
       cardId = place(state, "cleansing-light", "p1", "hand");
