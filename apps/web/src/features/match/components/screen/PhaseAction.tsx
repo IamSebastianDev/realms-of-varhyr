@@ -1,10 +1,16 @@
-import { ArrowRight, Moon, Sparkles, Swords } from "lucide-react";
 import { PhaseTransitionProgress } from "../PhaseTransitionProgress";
 import { t as msg } from "@realms/ui/i18n";
 
 import { CombatForecast } from "./CombatForecast";
 import { useMatch } from "../../MatchContext";
 
+/** The cap holds words of up to nine letters; longer ones make the whole label smaller. */
+function labelFit(label: string) {
+  const longest = Math.max(...label.split(/[\s\u00AD-]+/).map((word) => word.length));
+  return Math.min(1, 9 / longest);
+}
+
+/** The turn button: a brooch whose garnets show the phase, with the next step written on its cap. */
 export function PhaseAction() {
   const {
     advanceEnabled,
@@ -22,6 +28,7 @@ export function PhaseAction() {
     thinking,
     transitioning,
   } = useMatch();
+  const waiting = thinking && !botGate;
   return (
     <>
       <div className="floating-action">
@@ -47,7 +54,7 @@ export function PhaseAction() {
         </div>
         <button
           ref={phaseAdvance.buttonRef}
-          className={`gold-button primary-action ${thinking ? "is-enemy" : ""} ${transitioning ? "is-transitioning" : ""}`}
+          className={`gold-button primary-action turn-dial ${thinking ? "is-enemy" : ""} ${transitioning ? "is-transitioning" : ""}`}
           title={msg("{v0} (Space)", { v0: mainLabel })}
           aria-describedby={advanceEnabled ? "turn-guidance phase-shortcut-hint" : "turn-guidance"}
           aria-keyshortcuts="Space"
@@ -55,36 +62,40 @@ export function PhaseAction() {
           disabled={!advanceEnabled || transitioning}
           onClick={phaseAdvance.click}
         >
-          <span className="phase-orbit" aria-hidden>
-            {[Sparkles, Swords, Moon].map((Icon, n) => (
+          <i className="dial-body" aria-hidden />
+          <i className="dial-cap" aria-hidden />
+          {[0, 1, 2].map((phase) =>
+            phase === phaseIndex && phaseAdvance.transitionStartedAt !== null ? (
+              <PhaseTransitionProgress
+                key={phase}
+                phase={phase}
+                startedAt={phaseAdvance.transitionStartedAt}
+              />
+            ) : (
               <i
-                key={n}
-                className={`phase-bauble ${n === phaseIndex ? "is-now" : n < phaseIndex ? "is-done" : ""}`}
-                style={{ ["--a" as string]: `${-150 + n * 60}deg` }}
+                key={phase}
+                className={`dial-light ${phase === phaseIndex ? "is-now" : phase < phaseIndex ? "is-done" : ""}`}
+                style={{ ["--phase" as string]: phase }}
+                aria-hidden
+              />
+            ),
+          )}
+          <i className="dial-ready" aria-hidden />
+          <span
+            className="phase-button-label"
+            style={{ ["--fit" as string]: labelFit(waiting ? msg("Opponent’s turn") : mainLabel) }}
+          >
+            {waiting && <span className="thinking-dots">···</span>}
+            {waiting ? msg("Opponent’s turn") : mainLabel}
+            {!waiting && (
+              <small
+                id="phase-shortcut-hint"
+                className={/\u00AD/.test(mainLabel) ? "sr-only" : "is-key"}
               >
-                <Icon size={13} strokeWidth={2.2} />
-              </i>
-            ))}
+                {msg("Space")}
+              </small>
+            )}
           </span>
-          {thinking && !botGate ? (
-            <>
-              <span className="thinking-dots">···</span>
-              {msg("Opponent’s turn")}
-            </>
-          ) : (
-            <>
-              <span className="phase-button-label">
-                {mainLabel}
-                <small id="phase-shortcut-hint" className={transitioning ? undefined : "is-key"}>
-                  {transitioning ? msg("Changing phase…") : msg("Space")}
-                </small>
-              </span>
-              <ArrowRight size={17} />
-            </>
-          )}
-          {phaseAdvance.transitionStartedAt !== null && (
-            <PhaseTransitionProgress startedAt={phaseAdvance.transitionStartedAt} />
-          )}
         </button>
       </div>
     </>

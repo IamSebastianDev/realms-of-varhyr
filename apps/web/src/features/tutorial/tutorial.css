@@ -171,6 +171,9 @@
     inset 0 0 14px #f1d89a55;
   animation: coach-ring 1.6s ease-in-out infinite;
 }
+.coach-ring.is-round {
+  border-radius: 50%;
+}
 .coach-ring.opponent {
   border-color: #ee8f86;
   box-shadow:

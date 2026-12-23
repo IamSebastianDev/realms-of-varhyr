@@ -136,46 +136,24 @@ html[data-phone="true"] {
   .hand-scroll .hand-card .card-identity {
     display: none;
   }
+  /* The cards reach 10px below the free area; without a home bar there that part is off the screen. */
   .hand-scroll .hand-card .card-information {
-    bottom: 13px;
+    bottom: calc(15px - min(10px, var(--safe-b)));
     gap: 3px;
   }
 
   /* ── Turn button ── */
   .floating-action {
-    right: 26px;
-    bottom: 68px;
-    width: 88px;
-    height: 88px;
+    --dial: 142px;
+    right: 0;
+    bottom: 72px;
   }
-  .floating-action .primary-action {
-    width: 88px;
-    height: 88px;
-    padding: 0 5px;
-    font-size: 14px;
-    box-shadow:
-      0 0 0 4px var(--surface),
-      0 0 0 5px rgb(var(--bronze-rgb) / 0.66),
-      0 10px 20px rgb(0 0 0 / 0.7);
-  }
-  .floating-action .primary-action::before {
-    display: none;
-  }
-  .phase-bauble {
-    width: 22px;
-    height: 22px;
-    margin: -11px 0 0 -11px;
-    transform: rotate(var(--a)) translateX(56px) rotate(calc(var(--a) * -1));
-  }
-  .phase-bauble.is-now {
-    transform: rotate(var(--a)) translateX(56px) rotate(calc(var(--a) * -1)) scale(1.15);
-  }
-  .floating-action .phase-button-label small {
-    font-size: 11px;
+  .floating-action .primary-action.turn-dial > .phase-button-label {
+    font-size: calc(17.5px * var(--fit, 1));
   }
   .floating-action .action-guidance {
-    bottom: calc(100% + 20px);
-    right: -14px;
+    bottom: 100%;
+    right: 0;
     width: 150px;
   }
   .floating-action .combat-forecast {
@@ -336,9 +314,10 @@ html[data-phone="true"] {
     flex-wrap: nowrap;
     gap: 0;
   }
-  /* As wide as the two buttons below a card. */
+  /* As wide as the two buttons below a card. A width, not a flex basis: Safari ignores that when it sizes the column. */
   .draw-dialog .draw-card {
-    flex: 0 0 312px;
+    flex: none;
+    width: 312px;
     max-width: none;
   }
   .draw-dialog .draw-card-art {
@@ -360,6 +339,13 @@ html[data-phone="true"] {
     padding: 0 10px;
     font-size: 13px;
     white-space: nowrap;
+  }
+  .draw-dialog .draw-zone {
+    padding-inline: 4px;
+  }
+  .draw-dialog .draw-zone b {
+    font-size: 17px;
+    line-height: 1.1;
   }
   .draw-zone small {
     font-size: 13px;

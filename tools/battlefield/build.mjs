@@ -18,7 +18,8 @@ const here = import.meta.dirname,
     .map((file) => basename(file, ".py"))
     .toSorted(),
   named = args.filter((a) => !a.startsWith("--")),
-  unknown = named.filter((name) => name !== "rocks" && !all.includes(name));
+  extras = ["rocks", "dial"],
+  unknown = named.filter((name) => !extras.includes(name) && !all.includes(name));
 if (unknown.length) {
   console.error(`No such battlefield: ${unknown.join(", ")}. There are: ${all.join(", ")}.`);
   process.exit(1);
@@ -60,7 +61,7 @@ async function pack(work, out) {
     .join(", ");
 }
 
-for (const name of named.length ? named.filter((n) => n !== "rocks") : all) {
+for (const name of named.length ? named.filter((n) => !extras.includes(n)) : all) {
   const work = join(workshop, name),
     out = join(root, "public/art/battlefield", name);
   mkdirSync(work, { recursive: true });
@@ -80,6 +81,33 @@ if (!named.length || named.includes("rocks")) {
     .webp({ quality: 84, effort: 6 })
     .toFile(join(root, "public/art/battlefield/rocks.webp"));
   console.log("rocks", `${Math.round(size / 1024)} kB`);
+}
+
+// The turn button, as one sheet: a column for the piece itself, one for each phase's light and one for the cap's.
+if (!named.length || named.includes("dial")) {
+  const work = join(workshop, "dial"),
+    sheet = [
+      ["body", "gold-0", "gold-1", "gold-2", "gold-ready"],
+      ["cap", "red-0", "red-1", "red-2", "red-ready"],
+    ];
+  mkdirSync(work, { recursive: true });
+  if (!args.includes("--pack")) render("dial.py", work);
+  const { width } = await sharp(join(work, "body.png")).metadata();
+  const { size } = await sharp({
+    create: { width: width * 5, height: width * 2, channels: 4, background: "#0000" },
+  })
+    .composite(
+      sheet.flatMap((row, y) =>
+        row.map((name, x) => ({
+          input: join(work, `${name}.png`),
+          left: x * width,
+          top: y * width,
+        })),
+      ),
+    )
+    .webp({ quality: 88, alphaQuality: 90, effort: 6, smartSubsample: true })
+    .toFile(join(root, "public/art/turn-dial.webp"));
+  console.log("dial", `${Math.round(size / 1024)} kB`);
 }
 
 // What the game must know about each battlefield. A new one appears in the game once it has been rendered.

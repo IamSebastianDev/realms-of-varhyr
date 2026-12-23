@@ -92,7 +92,7 @@ export function preloadAssets(
           image(still),
           ...Object.values(live).map(fetched),
         ])
-        .concat(fetched("/art/battlefield/rocks.webp")),
+        .concat(fetched("/art/battlefield/rocks.webp"), fetched("/art/turn-dial.webp")),
     ],
     [msg("Loading sound"), unique(Object.values(audioUrls.effects).flat()).map(fetched)],
     [msg("Loading booster packs"), [() => preloadPacks()]],

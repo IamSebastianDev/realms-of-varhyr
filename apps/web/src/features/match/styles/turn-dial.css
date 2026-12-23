@@ -1,0 +1,155 @@
+/*
+ * The turn button: a rendered brooch (tools/battlefield/dial.py). One sheet holds its pieces, a column each for the piece
+ * itself, the light of the three phases and the light around the cap; the second row is the cap and the opponent's red.
+ */
+.floating-action {
+  --dial: 184px;
+  width: var(--dial);
+  height: var(--dial);
+  right: 14px;
+  bottom: calc(16.667% - 10px);
+}
+.floating-action .action-guidance {
+  bottom: calc(100% + 6px);
+}
+.floating-action .primary-action.turn-dial {
+  --row: 0%;
+  position: relative;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: var(--dial);
+  height: var(--dial);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--gilt-white);
+  cursor: pointer;
+  transition: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &.is-enemy {
+    --row: 100%;
+    color: color-mix(in srgb, var(--danger-text) 55%, var(--white));
+  }
+  /* The pictures reach a quarter further than the dial, for its shadow and light. */
+  & > i {
+    position: absolute;
+    inset: -12.5%;
+    pointer-events: none;
+    background: url("/art/turn-dial.webp") 0 0 / 500% 200%;
+  }
+  & > .dial-cap {
+    background-position: 0 100%;
+  }
+  & > .dial-light {
+    background-position: calc(25% + 25% * var(--phase)) var(--row);
+    opacity: 0;
+    transition: opacity 0.45s;
+  }
+  & > .dial-light.is-done {
+    opacity: 0.42;
+  }
+  & > .dial-light.is-now {
+    opacity: 1;
+  }
+  /* The main phase lies at eight o'clock, combat at twelve, the end at four. */
+  & > .dial-light.is-filling {
+    --lit: conic-gradient(
+      from calc(178deg + 120deg * var(--phase)),
+      var(--black) calc(140deg * var(--p) - 16deg),
+      transparent calc(140deg * var(--p))
+    );
+    -webkit-mask: var(--lit);
+    mask: var(--lit);
+  }
+  & > .dial-ready {
+    background-position: 100% var(--row);
+    animation: dial-ready 3.4s ease-in-out infinite;
+  }
+
+  & > .phase-button-label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 50%;
+    font: 600 calc(21px * var(--fit, 1)) / 1.02 var(--serif);
+    letter-spacing: 0;
+    text-align: center;
+    text-wrap: balance;
+    text-transform: none;
+    text-shadow:
+      0 1px 2px var(--black),
+      0 0 10px var(--black);
+  }
+  & > .phase-button-label small {
+    font: 500 12px/1 var(--body, "Source Serif 4", Georgia, serif);
+    opacity: 0.85;
+  }
+  & .thinking-dots {
+    font-size: 20px;
+    line-height: 0.6;
+    letter-spacing: 2px;
+  }
+
+  /* Pressing sinks the cap, with the words on it, into the brooch. */
+  & > .dial-cap,
+  & > .phase-button-label {
+    transition:
+      transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1),
+      filter 0.18s;
+  }
+  &:hover:not(:disabled) > .dial-cap {
+    filter: brightness(1.3);
+  }
+  &:hover:not(:disabled) > .dial-ready {
+    animation: none;
+  }
+  &:active:not(:disabled) > :is(.dial-cap, .phase-button-label) {
+    transform: translateY(1.5%) scale(0.955);
+    filter: brightness(0.8);
+    transition-duration: 0.05s;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gilt);
+    outline-offset: 4px;
+  }
+
+  &:disabled {
+    opacity: 1;
+    filter: none;
+    cursor: default;
+  }
+  &:disabled > .dial-ready {
+    animation: none;
+    opacity: 0;
+  }
+  &:disabled:not(.is-transitioning) {
+    color: color-mix(in srgb, var(--danger-text) 30%, var(--ivory));
+  }
+  &:disabled:not(.is-transitioning) > :is(.dial-body, .dial-cap) {
+    filter: brightness(0.88);
+  }
+}
+@keyframes dial-ready {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-action .primary-action.turn-dial > .dial-ready {
+    animation: none;
+  }
+}

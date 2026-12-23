@@ -1,8 +1,17 @@
 import { useEffect, useState } from "react";
 import { phaseAdvanceTiming } from "../lib/phaseAdvance";
 
-/** Functional timing feedback keeps working with reduced motion, without rerendering the battlefield. */
-export function PhaseTransitionProgress({ startedAt }: { startedAt: number }) {
+/**
+ * The garnets of the new phase light up one after the other while the button is locked. This tells when it can be pressed
+ * again, so it keeps working with reduced motion; it does not rerender the battlefield.
+ */
+export function PhaseTransitionProgress({
+  phase,
+  startedAt,
+}: {
+  phase: number;
+  startedAt: number;
+}) {
   const [progress, setProgress] = useState(0);
   useEffect(() => {
     let frame = 0;
@@ -18,8 +27,10 @@ export function PhaseTransitionProgress({ startedAt }: { startedAt: number }) {
     return () => cancelAnimationFrame(frame);
   }, [startedAt]);
   return (
-    <span className="phase-transition-track" aria-hidden="true">
-      <span style={{ transform: `scaleX(${progress})` }} />
-    </span>
+    <i
+      className="dial-light is-now is-filling"
+      style={{ ["--phase" as string]: phase, ["--p" as string]: progress }}
+      aria-hidden="true"
+    />
   );
 }

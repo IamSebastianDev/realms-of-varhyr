@@ -1016,3 +1016,12 @@
 .splash-play.start-play[data-autofocus]:focus-visible:not(:hover) .burn-embers {
   opacity: 0;
 }
+@keyframes action-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}

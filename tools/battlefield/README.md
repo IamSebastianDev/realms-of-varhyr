@@ -21,14 +21,15 @@ node tools/battlefield/build.mjs --pack             # pack the last renders agai
 
 Needs Blender 4.1 (`BLENDER=/path/to/blender` if it is not in `/Applications`).
 
-| File          | What it does                                                          |
-| ------------- | --------------------------------------------------------------------- |
-| `scenes/*.py` | One battlefield each: ground, props, light                            |
-| `field.py`    | What they share: the shape of the field, and ways to put things on it |
-| `sculpt.py`   | The sculpted pieces: bones, ships, arms, gear, rune stone             |
-| `kit.py`      | Materials, scattering, terrain, and the hollows the cards lie in      |
-| `render.py`   | Camera, light, and the extra pictures the game's shader needs         |
-| `rocks.py`    | The boulders that rockslides throw (`node build.mjs rocks`)           |
+| File          | What it does                                                                      |
+| ------------- | --------------------------------------------------------------------------------- |
+| `scenes/*.py` | One battlefield each: ground, props, light                                        |
+| `field.py`    | What they share: the shape of the field, and ways to put things on it             |
+| `sculpt.py`   | The sculpted pieces: bones, ships, arms, gear, rune stone                         |
+| `kit.py`      | Materials, scattering, terrain, and the hollows the cards lie in                  |
+| `render.py`   | Camera, light, and the extra pictures the game's shader needs                     |
+| `rocks.py`    | The boulders that rockslides throw (`node build.mjs rocks`)                       |
+| `dial.py`     | The turn button: brooch, cap and the light in its garnets (`node build.mjs dial`) |
 
 To add a battlefield, write `scenes/<name>.py` with a `build()` that returns its light and air, and run the build. Nothing in the game needs to change.
 

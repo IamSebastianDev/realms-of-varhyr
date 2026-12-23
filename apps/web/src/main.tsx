@@ -28,6 +28,7 @@ import "./app/styles/touch.css";
 import "./app/styles/plate.css";
 import "./app/styles/scene-transition.css";
 import "./features/match/styles/hand-fan.css";
+import "./features/match/styles/turn-dial.css";
 import "./lib/select-picker";
 import "./app/styles/ui-scale.css";
 import "./app/styles/phone.css";

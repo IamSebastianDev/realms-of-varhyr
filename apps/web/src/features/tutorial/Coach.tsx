@@ -28,7 +28,7 @@ type Props = {
   /** Bumps whenever the player tries something the current step does not ask for. */
   nudge: number;
 };
-type Box = { left: number; top: number; width: number; height: number };
+type Box = { left: number; top: number; width: number; height: number; round?: boolean };
 
 /** Rings whatever the step points at. Positions are read from the page itself, so it follows the layout at any size. */
 function useRings(selectors: string[]): Box[] {
@@ -47,6 +47,7 @@ function useRings(selectors: string[]): Box[] {
                 top: Math.round(rect.top),
                 width: Math.round(rect.width),
                 height: Math.round(rect.height),
+                round: element.matches(".turn-dial"),
               },
             ]
           : [];
@@ -110,7 +111,7 @@ function useAnchor(enabled: boolean, rings: Box[], low: boolean): Box | null {
     }
     const read = () => {
       const top = rect(".hud-piles.opponent"),
-        bottom = rect(".phase-orbit") ?? rect(".primary-action");
+        bottom = rect(".primary-action");
       if (!top || !bottom) {
         setBox(null);
         return;
@@ -155,7 +156,7 @@ export function Coach(props: Props) {
         {boxes.map((box, i) => (
           <i
             key={i}
-            className={`coach-ring ${props.tone}`}
+            className={`coach-ring ${props.tone} ${box.round ? "is-round" : ""}`}
             style={{
               left: box.left - 7,
               top: box.top - 7,
