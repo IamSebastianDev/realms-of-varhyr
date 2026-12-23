@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Check, Layers, Play, Swords, UserPlus, X } from "lucide-react";
 import { t as msg, useLanguage } from "@realms/ui/i18n";
-import { CardDetail } from "@realms/ui/CardDetail";
 import { ArtCard } from "@realms/ui/CardPresentation";
 import { defaultDeckId, registry } from "@realms/content";
 import { boosterPacks } from "@realms/content/boosters";

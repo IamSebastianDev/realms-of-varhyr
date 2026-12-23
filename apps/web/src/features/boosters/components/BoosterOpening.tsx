@@ -217,7 +217,7 @@ export function BoosterOpening({
   }
 
   function trapFocus(event: KeyboardEvent) {
-    if (event.key !== msg("Tab") || suspended) return;
+    if (event.key !== "Tab" || suspended) return;
     const buttons = Array.from(
       dialogRef.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? [],
     );

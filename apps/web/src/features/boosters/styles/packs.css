@@ -2,6 +2,11 @@
 .packs-carousel {
   container-type: size;
 }
+/* Behind an opening booster the page rests, once the opening has faded in over it. */
+.packs-page[data-covered] {
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
 .count-badge.big.pack-badge {
   --s: clamp(36px, 16.5cqh, 88px);
   position: absolute;

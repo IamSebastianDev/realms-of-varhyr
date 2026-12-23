@@ -38,11 +38,11 @@ export function BuilderDialog({
         aria-label={title}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
-          if (event.key === msg("Escape")) {
+          if (event.key === "Escape") {
             event.stopPropagation();
             close();
           }
-          if (event.key !== msg("Tab")) return;
+          if (event.key !== "Tab") return;
           const controls = Array.from(
             panel.current?.querySelectorAll<HTMLElement>(
               'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea:not(:disabled)',

@@ -1,0 +1,246 @@
+/* A card and its words. There is one way to explain a card in the game: the card itself grows out of its place, and what it does
+   stands beside it. The same pair stands in the middle of the screen where a card is opened. Laid out here and nowhere else. */
+.card-panel {
+  position: relative;
+  text-align: left;
+}
+.card-panel.floating {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-popover);
+  pointer-events: none;
+}
+.card-panel.floating > * {
+  position: absolute;
+}
+.card-panel-figure > .art-card {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 512 / 720;
+  margin: 0;
+  box-shadow:
+    0 0 0 1px rgb(var(--scene-black-rgb) / 0.7),
+    0 26px 60px rgb(var(--scene-black-rgb) / 0.85),
+    0 0 70px color-mix(in srgb, var(--glow) 22%, transparent);
+}
+.card-panel.floating > .card-panel-figure {
+  animation: card-panel-in 0.14s ease-out;
+}
+.card-panel.floating > .card-panel-figure.grows {
+  animation: card-panel-grow 0.19s cubic-bezier(0.2, 0.85, 0.3, 1.06);
+}
+.card-panel.floating > .card-words {
+  animation: card-words-in 0.18s ease-out 0.08s backwards;
+}
+.card-panel.floating[data-words="left"] > .card-words {
+  --slide: 14px;
+}
+@keyframes card-panel-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes card-panel-grow {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
+  }
+}
+@keyframes card-words-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide, -14px));
+  }
+}
+
+.card-words {
+  position: relative;
+  box-sizing: border-box;
+  padding: 17px 20px 18px;
+  overflow: hidden auto;
+  border: 1px solid;
+  border-color: var(--plate-edge);
+  border-radius: 8px;
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in srgb, var(--glow) 20%, transparent),
+      transparent 70%
+    ),
+    var(--corners-plate),
+    linear-gradient(rgb(var(--shade-rgb) / 0.96), rgb(var(--shade-rgb) / 0.96));
+  box-shadow: var(--plate-shadow);
+}
+.card-words.closable {
+  pointer-events: auto;
+}
+/* Name and cost stand large on the card beside it; here they are only for those who listen. */
+.card-words-body > header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.card-panel-close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: max(36px, var(--tap, 0px));
+  height: max(36px, var(--tap, 0px));
+  padding: 0;
+  border: 1px solid rgb(var(--edge-rgb) / 0.22);
+  border-radius: 50%;
+  background: rgb(var(--shade-rgb) / 0.7);
+  color: var(--gilt-pale);
+  cursor: pointer;
+}
+.card-panel-close:hover {
+  border-color: var(--gilt);
+}
+
+.card-words-body .eyebrow {
+  display: block;
+  font: 600 14px/1.3 var(--serif);
+  letter-spacing: 0.4px;
+  text-transform: none;
+  color: color-mix(in srgb, var(--glow) 60%, var(--ivory));
+}
+.card-words.closable .eyebrow {
+  min-height: 24px;
+  padding-right: max(30px, var(--tap, 0px));
+}
+/* Attack, defense and energy in one line, then what the card does: that is what one looks for, so it is what stands out. */
+.card-words-body .card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid rgb(var(--edge-rgb) / 0.18);
+}
+.card-words-body .card-facts > .legendary-mark {
+  display: none;
+}
+.card-words-body .fact-stats {
+  gap: 8px 18px;
+  font-size: 14px;
+}
+.card-words-body .fact-stats b {
+  font: 600 21px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.card-words-body .fact-stats svg {
+  width: 16px;
+  height: 16px;
+  color: var(--gilt);
+}
+.card-words-body .fact-energy {
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.card-words-body .fact-energy > span:first-child {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  color: var(--ink-3);
+}
+.card-words-body :is(.holding-rules, .no-energy-output) {
+  margin: 0;
+  font-size: 14px;
+}
+.card-words-body .card-facts > :is(.ability-facts, .holding-rules, .no-energy-output) {
+  flex: 1 0 100%;
+}
+.card-words-body .ability-facts {
+  gap: 9px;
+  margin: 2px 0 0;
+}
+.card-words-body .ability-fact {
+  padding: 1px 0 1px 13px;
+  border: 0;
+  border-left: 2px solid color-mix(in srgb, var(--glow) 70%, transparent);
+  border-radius: 0;
+  background: none;
+}
+.card-words-body .ability-fact dt {
+  margin: 0 0 1px;
+  font: 600 18px/1.25 var(--serif);
+  color: var(--gilt-bright);
+}
+.card-words-body .ability-fact dd {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ivory);
+}
+.card-words-body .card-lore {
+  margin: 13px 0 0;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+.card-words-body :is(.detail-timing, .card-words-set, .card-words-state) {
+  margin: 11px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.card-words-set {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.card-words-set small {
+  padding: 1px 5px;
+  border: 1px solid rgb(var(--edge-rgb) / 0.3);
+  border-radius: 3px;
+  font-size: 11px;
+}
+.card-words-body .card-words-state {
+  color: var(--gilt-bright);
+}
+.card-words-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(var(--edge-rgb) / 0.18);
+}
+
+/* A low screen, such as a phone held sideways. */
+@container stage (max-height: 620px) {
+  .card-words {
+    padding: 13px 16px 14px;
+  }
+  .card-words-body .card-facts {
+    gap: 7px 14px;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  .card-words-body .ability-fact dd {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .card-words-body .card-lore {
+    margin-top: 9px;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .card-words-actions {
+    gap: 8px;
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+  /* Which set it belongs to is told where the card is opened, not in passing. */
+  .card-panel.floating .card-words-set {
+    display: none;
+  }
+}
+.card-panel.floating.still > :is(.card-panel-figure, .card-words) {
+  animation: none;
+}

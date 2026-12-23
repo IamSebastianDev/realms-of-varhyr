@@ -85,7 +85,7 @@ export function useLobbyCollection(c: ReturnType<typeof useLobbyNavigation>) {
     // Only when the reader closes, not on the way from one card to the next.
   }, [!!inspected]); // eslint-disable-line react-hooks/exhaustive-deps
   function trapDetailFocus(event: React.KeyboardEvent) {
-    if (event.key !== msg("Tab")) return;
+    if (event.key !== "Tab") return;
     const buttons = Array.from(
       detailRef.current?.querySelectorAll<HTMLElement>("button:not(:disabled)") ?? [],
     );
@@ -113,7 +113,7 @@ export function useLobbyCollection(c: ReturnType<typeof useLobbyNavigation>) {
   }, [screen]);
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
-      if (event.key === msg("Escape")) {
+      if (event.key === "Escape") {
         if (inspected) setInspected(null);
         else if (booster) setBooster(null);
         else if (setup) setSetup(null);

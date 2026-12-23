@@ -160,21 +160,6 @@ html[data-phone="true"] {
     font-size: 13px;
   }
 
-  /* ── Reading a card: one panel in the middle, whatever was tapped ── */
-  .hover-preview {
-    position: fixed;
-    inset: calc(12px + var(--safe-t)) auto auto 50%;
-    translate: -50% 0;
-    max-height: calc(100cqh - 24px);
-  }
-  .pinned-preview {
-    padding-top: 14px;
-  }
-  .preview-close {
-    width: var(--tap);
-    height: var(--tap);
-  }
-
   /* ── Opening hand ── */
   .choice-dialog.mulligan-dialog {
     max-width: calc(100cqw - 40px);

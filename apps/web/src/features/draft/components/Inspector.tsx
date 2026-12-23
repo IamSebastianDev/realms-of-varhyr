@@ -1,6 +1,5 @@
 import type { CardDefinition } from "@realms/contracts";
-import { t as msg } from "@realms/ui/i18n";
-import { CardReader } from "../../../components/CardReader";
+import { CardOverlay } from "../../../components/CardOverlay";
 
 /** Reads cards during a draft, as the collection does. */
 export function Inspector({
@@ -13,12 +12,12 @@ export function Inspector({
   close: () => void;
 }) {
   return (
-    <CardReader
+    <CardOverlay
       card={card}
       reduced={reduced}
       close={close}
       onKeyDown={(event) => {
-        if (event.key === msg("Escape")) {
+        if (event.key === "Escape") {
           event.stopPropagation();
           close();
         }

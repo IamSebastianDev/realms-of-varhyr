@@ -1,7 +1,6 @@
 import { maybeRectOf, stageHeight, stageWidth, stageSafe } from "@realms/ui/stage";
 import { creatureActions } from "../../lib/creatureActions";
 import { effectiveStats } from "@realms/core";
-import { t as msg } from "@realms/ui/i18n";
 import { registry } from "@realms/content";
 import { useEffect, useRef } from "react";
 
@@ -35,13 +34,11 @@ export function useMatchOverlays(
     actionCard,
     attackers,
     boardRef,
-    closePreview,
     covered,
     draftLanes,
     drag,
     panel,
     preview,
-    previewRef,
     previewRequest,
     setPreview,
     setPreviewRequest,
@@ -80,26 +77,13 @@ export function useMatchOverlays(
     const timer = setTimeout(() => setPreview(previewRequest), inHand ? 170 : 420);
     return () => clearTimeout(timer);
   }, [previewRequest, inHand, actionCard, dragging, panel, covered, pendingKind, over]);
-  /** The hand card that is held up to be read; elsewhere, and where there is no room, the floating panel is used. */
-  const reading =
-    preview &&
-    !preview.pinned &&
-    !actionCard &&
-    !dragging &&
-    !panel &&
-    !covered &&
-    !pendingKind &&
-    !over &&
-    view.cards[preview.cardId]?.zone === "hand" &&
-    stageWidth() >= 901
-      ? preview.cardId
-      : null;
+  const readingHand = !!preview && !preview.pinned && view.cards[preview.cardId]?.zone === "hand";
   useEffect(() => {
-    if (reading)
+    if (readingHand)
       return () => {
         readAt.current = performance.now();
       };
-  }, [reading]);
+  }, [readingHand]);
   // A new game state closes the preview only when the card it shows has left its place; otherwise the card info stays open
   // while the opponent plays or the clock runs. A different viewer always closes it.
   const shownAt = useRef<string | null>(null);
@@ -121,7 +105,7 @@ export function useMatchOverlays(
   }, [viewer]);
   useEffect(() => {
     const clear = (e: KeyboardEvent) => {
-      if (e.key === msg("Escape")) {
+      if (e.key === "Escape") {
         setPreviewRequest(null);
         setPreview(null);
       }
@@ -129,37 +113,12 @@ export function useMatchOverlays(
     window.addEventListener("keydown", clear);
     return () => window.removeEventListener("keydown", clear);
   }, []);
-  useEffect(() => {
-    if (!previewRequest?.pinned) return;
-    const outside = (event: PointerEvent) => {
-      if (event.button !== 2 && !previewRef.current?.contains(event.target as Node)) closePreview();
-    };
-    window.addEventListener("pointerdown", outside);
-    return () => window.removeEventListener("pointerdown", outside);
-  }, [previewRequest?.pinned]);
   const previewCard = preview && view.cards[preview.cardId],
     previewDef = previewCard ? registry.cards[previewCard.definitionId] : null;
   const previewStats =
     previewCard && previewDef && previewDef.type !== "spell"
       ? effectiveStats(view, previewCard.id, registry)
       : undefined;
-  const previewHeight = Math.min(650, stageHeight() - 24),
-    previewWidth =
-      stageWidth() >= 701 ? Math.min(600, stageWidth() - 24) : Math.min(270, stageWidth() - 24);
-  const previewX = preview
-    ? Math.max(
-        12,
-        Math.min(
-          stageWidth() - previewWidth - 12,
-          preview.right + 14 + previewWidth < stageWidth()
-            ? preview.right + 14
-            : preview.left - previewWidth - 14,
-        ),
-      )
-    : 12;
-  const previewY = preview
-    ? Math.max(12, Math.min(stageHeight() - previewHeight - 12, preview.top))
-    : 12;
   const actionInstance = actionCard ? view.cards[actionCard] : null;
   const actionSlot = actionInstance
     ? slotLayout.find(
@@ -212,14 +171,9 @@ export function useMatchOverlays(
           }
       : { left: 10, top: 100 };
   return {
-    reading,
     previewCard,
     previewDef,
     previewStats,
-    previewHeight,
-    previewWidth,
-    previewX,
-    previewY,
     actionInstance,
     availableActions,
     useEnergyArc,

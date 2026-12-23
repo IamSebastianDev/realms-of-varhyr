@@ -36,8 +36,7 @@ export function useMatchUiState(c: ReturnType<typeof useMatchBasics>) {
     enemyPlayerRef = useRef<HTMLDivElement>(null),
     ownPlayerRef = useRef<HTMLDivElement>(null);
   const poolRef = useRef<HTMLDivElement>(null),
-    enemyPoolRef = useRef<HTMLDivElement>(null),
-    previewRef = useRef<HTMLElement>(null);
+    enemyPoolRef = useRef<HTMLDivElement>(null);
   const actionPopoverRef = useRef<HTMLDivElement>(null);
   const [actionCard, setActionCard] = useState<string | null>(null);
   const [slotLayout, setSlotLayout] = useState<SlotLayout[]>([]),
@@ -83,7 +82,6 @@ export function useMatchUiState(c: ReturnType<typeof useMatchBasics>) {
     ownPlayerRef,
     poolRef,
     enemyPoolRef,
-    previewRef,
     actionPopoverRef,
     actionCard,
     setActionCard,

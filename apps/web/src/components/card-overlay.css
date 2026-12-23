@@ -1,0 +1,178 @@
+/* A card that was opened. The card and its words are packages/ui/src/card-panel.css; here is only what surrounds them, and the
+   solid card that can be held. */
+.card-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4cqw, 26px);
+  padding: max(12px, var(--safe-t)) max(16px, var(--safe-r)) max(12px, var(--safe-b))
+    max(16px, var(--safe-l));
+  background: rgb(var(--scene-black-rgb) / 0.78);
+  animation: card-overlay-in 0.16s ease-out;
+}
+@keyframes card-overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+.card-overlay .card-panel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  max-height: 100%;
+}
+.card-overlay .card-panel-figure {
+  flex: none;
+  width: 370px;
+}
+.card-overlay .card-words {
+  flex: 0 1 470px;
+  max-height: calc(100cqh - max(12px, var(--safe-t)) - max(12px, var(--safe-b)));
+  padding: 24px 28px 26px;
+}
+
+.held-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 512 / 720;
+  perspective: 1500px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.held-card .card-edge {
+  --deep: 8px;
+}
+.held-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  transform: translateZ(4px);
+}
+.held-card-face > .art-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  box-shadow: none;
+}
+/* The layers of the picture shift as the card leans: the art lies behind, the name and the coins stand in front. */
+.held-card-face :is(.card-art > img, .card-art > video, .card-art > .holographic-foil) {
+  scale: 1.07;
+  translate: var(--card-art-x) var(--card-art-y);
+  transition: none;
+}
+.held-card-face .art-card {
+  --card-art-x: inherit;
+  --card-art-y: inherit;
+  --card-box-x: inherit;
+  --card-box-y: inherit;
+  --card-cost-x: inherit;
+  --card-cost-y: inherit;
+}
+.held-card-face .art-card > .card-box {
+  translate: var(--card-box-x) var(--card-box-y);
+  transition: none;
+}
+.held-card-face .art-card > .card-cost,
+.held-card-face .art-card:hover > .card-cost {
+  translate: var(--card-cost-x) var(--card-cost-y);
+  scale: 1;
+}
+
+.card-overlay-steps {
+  display: contents;
+}
+.card-overlay-steps button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: max(48px, var(--tap));
+  height: max(48px, var(--tap));
+  padding: 0;
+  border: 1px solid rgb(var(--edge-rgb) / 0.28);
+  border-radius: 50%;
+  background: rgb(var(--shade-rgb) / 0.62);
+  color: var(--gilt-pale);
+  cursor: pointer;
+}
+.card-overlay-steps button:not(:disabled):hover {
+  border-color: var(--gilt);
+  background: rgb(var(--bronze-rgb) / 0.2);
+}
+.card-overlay-steps button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.card-overlay-steps button:first-child {
+  order: -1;
+}
+
+/* What one can do with the card: its styles, and the copies one owns. */
+.card-copies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.card-copies .card-purchase {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.card-copies .card-purchase > * {
+  font-size: 13px;
+}
+.card-copies .card-purchase-status {
+  min-height: 0;
+}
+.card-copies .card-purchase-status:empty {
+  display: none;
+}
+.card-copies .gold-button {
+  min-height: max(40px, var(--tap-sm));
+  margin: 0;
+  padding-block: 0;
+}
+
+@container stage (max-height: 620px) {
+  .card-overlay .card-panel-figure {
+    width: min(270px, calc((100cqh - 60px) * 512 / 720));
+  }
+  .card-overlay .card-words {
+    flex-basis: 480px;
+    padding: 14px 20px;
+  }
+  /* No room for one below the other. */
+  .card-overlay .card-style-controls {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 16px;
+  }
+  .card-overlay .card-style-options {
+    grid-row: span 2;
+    gap: 7px;
+  }
+  .card-overlay .style-sample {
+    width: 38px;
+  }
+  .card-overlay .card-words-body .fact-energy > span:first-child,
+  .card-overlay .card-style-controls p {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-overlay {
+    animation: none;
+  }
+}

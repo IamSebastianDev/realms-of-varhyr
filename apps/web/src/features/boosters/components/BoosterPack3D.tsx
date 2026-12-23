@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { packModel, type SealStyle } from "../lib/packModel";
 
 /** What the pack face is stamped with: SVG path geometry (24 or 64 units wide) or a text glyph. */
 export type PackSymbol = { paths: readonly string[]; box: number } | { text: string } | null;
-/** Small code-driven differences between packs that share one authored model. */
+/** Small differences between packs that share one body. */
 export type PackVariant = {
   width: number;
   height: number;
   thin: number;
-  seal: "ribs" | "zigzag" | "teeth";
+  seal: SealStyle;
   finish: "foil" | "satin" | "matte";
 };
 export const plainVariant: PackVariant = {
@@ -26,7 +26,6 @@ export type CarouselPack = {
   name: string;
   symbol: PackSymbol;
   /** Printed on the pack front; the generated foil look is used without it. */ art?: string;
-  /** Which authored model this pack uses. */ model: string;
   variant: PackVariant;
 };
 
@@ -36,7 +35,7 @@ const FACE = { w: 768, h: 1280 },
 const serif = () =>
   getComputedStyle(document.body).getPropertyValue("--serif").trim() ||
   "'Cormorant Garamond', Georgia, serif";
-/** The authored models are about 1.1 x 1.9 x 0.5; they are scaled up and flattened into a slim sachet. */
+/** The body is 1.18 wide, 1.9 high and 0.46 deep; it is scaled up and flattened into a slim sachet. */
 export const SIZE = 1.3,
   THIN = 0.62;
 
@@ -118,8 +117,11 @@ function drawFace(
   // Crimped seals.
   const seal = SEAL;
   for (const y of [0, h - seal]) {
-    ctx.fillStyle = image ? "rgba(0,0,0,.1)" : "rgba(0,0,0,.28)";
+    // Bare foil in the colour of the pack, with a gold hem where the print begins.
+    ctx.fillStyle = mix(mix(color, "#9a5f35", 0.78), "#0c0906", 0.7);
     ctx.fillRect(0, y, w, seal);
+    ctx.fillStyle = "#c9a45c";
+    ctx.fillRect(0, y ? y - 4 : seal, w, 4);
     if (sealStyle === "ribs")
       for (let x = 0; x < w; x += 9) {
         ctx.fillStyle = x % 18 ? "rgba(255,255,255,.09)" : `rgba(0,0,0,${image ? 0.1 : 0.22})`;
@@ -311,9 +313,9 @@ function drawMetal(
     { w, h } = FACE;
   ctx.fillStyle = "rgb(0,112,70)";
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "rgb(0,104,130)";
-  ctx.fillRect(0, 0, w, SEAL);
-  ctx.fillRect(0, h - SEAL, w, SEAL);
+  ctx.fillStyle = "rgb(0,92,190)";
+  ctx.fillRect(0, 0, w, SEAL + 5);
+  ctx.fillRect(0, h - SEAL - 5, w, SEAL + 5);
   const gold = "rgb(0,70,120)";
   stamp(ctx, name, tagline, symbol, image, {
     frame: gold,
@@ -376,50 +378,6 @@ const SPACING = 2.9,
   REACH = 3;
 const mod = (value: number, size: number) => ((value % size) + size) % size;
 
-export type Model = { geometry: THREE.BufferGeometry };
-/** The authored models carry geometry only, so normals, front/back/side groups and face UVs are made here. */
-export function prepare(source: THREE.BufferGeometry): Model {
-  const smooth = source.clone();
-  smooth.computeVertexNormals();
-  const flat = smooth.toNonIndexed();
-  smooth.dispose();
-  flat.computeBoundingBox();
-  const box = flat.boundingBox!,
-    width = box.max.x - box.min.x,
-    height = box.max.y - box.min.y;
-  const pos = flat.attributes.position,
-    uv = new Float32Array(pos.count * 2),
-    groups: number[][] = [[], [], []];
-  const a = new THREE.Vector3(),
-    b = new THREE.Vector3(),
-    c = new THREE.Vector3();
-  for (let tri = 0; tri < pos.count / 3; tri++) {
-    a.fromBufferAttribute(pos, tri * 3);
-    b.fromBufferAttribute(pos, tri * 3 + 1);
-    c.fromBufferAttribute(pos, tri * 3 + 2);
-    const nz = b.clone().sub(a).cross(c.clone().sub(a)).normalize().z,
-      kind = nz > 0.15 ? 0 : nz < -0.15 ? 1 : 2;
-    groups[kind].push(tri);
-    for (let k = 0; k < 3; k++) {
-      const v = [a, b, c][k],
-        u = (v.x - box.min.x) / width;
-      uv[(tri * 3 + k) * 2] = kind === 1 ? 1 - u : u;
-      uv[(tri * 3 + k) * 2 + 1] = (v.y - box.min.y) / height;
-    }
-  }
-  flat.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  const index: number[] = [];
-  let start = 0;
-  flat.clearGroups();
-  groups.forEach((list, material) => {
-    for (const tri of list) index.push(tri * 3, tri * 3 + 1, tri * 3 + 2);
-    flat.addGroup(start, list.length * 3, material);
-    start += list.length * 3;
-  });
-  flat.setIndex(index);
-  return { geometry: flat };
-}
-
 /** Pack artwork is loaded once and kept, so a pack is painted with its art from its first frame. */
 const artImages = new Map<string, HTMLImageElement>();
 export function loadArt(src: string) {
@@ -439,41 +397,62 @@ export function loadArt(src: string) {
   });
 }
 
+type Print = {
+  map: HTMLCanvasElement;
+  relief: HTMLCanvasElement;
+  metal: HTMLCanvasElement;
+  /** Painted with its artwork and in its own typeface; until then it is painted again when they arrive. */
+  whole: boolean;
+};
+/** The last packs painted: the one on the shelf is the one that is opened next. */
+const prints = new Map<string, Print>(),
+  KEPT = 6;
+const printKey = (pack: CarouselPack, tagline: string) =>
+  [pack.id, pack.color, pack.name, pack.art, pack.variant.seal, tagline].join("|");
+
+function printOf(pack: CarouselPack, tagline: string): Print {
+  const key = printKey(pack, tagline),
+    made = prints.get(key),
+    image = pack.art ? (artImages.get(pack.art) ?? null) : null,
+    canvas = (share: number) => {
+      const made = document.createElement("canvas");
+      made.width = FACE.w * share;
+      made.height = FACE.h * share;
+      made.getContext("2d")!.scale(share, share);
+      return made;
+    };
+  if (made?.whole) return made;
+  // How it answers light needs no fine detail.
+  const print = made ?? { map: canvas(1), relief: canvas(1), metal: canvas(0.5), whole: false };
+  drawFace(print.map, pack.color, pack.name, tagline, pack.symbol, image, pack.variant.seal);
+  drawRelief(print.relief, pack.name, tagline, pack.symbol, !!pack.art);
+  drawMetal(print.metal, pack.name, tagline, pack.symbol, !!pack.art);
+  print.whole = (!pack.art || !!image) && document.fonts?.status !== "loading";
+  prints.delete(key);
+  prints.set(key, print);
+  if (prints.size > KEPT) prints.delete(prints.keys().next().value!);
+  return print;
+}
+
 /** One painted face per pack; slots of the same pack share it. */
 export function usePackArt(packs: CarouselPack[], tagline: string) {
   const invalidate = useThree((state) => state.invalidate);
-  const key =
-    packs
-      .map((pack) => `${pack.id}${pack.color}${pack.name}${pack.art ?? ""}${pack.variant.seal}`)
-      .join("|") + tagline;
+  const key = packs.map((pack) => printKey(pack, tagline)).join();
   const art = useMemo(
     () =>
       packs.map((pack) => {
-        const [map, relief, metal] = [0, 1, 2].map(() => {
-          const canvas = document.createElement("canvas");
-          canvas.width = FACE.w;
-          canvas.height = FACE.h;
-          const texture = new THREE.CanvasTexture(canvas);
-          texture.anisotropy = 8;
-          return texture;
-        });
+        const print = printOf(pack, tagline),
+          [map, relief, metal] = [print.map, print.relief, print.metal].map((canvas) => {
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.anisotropy = 8;
+            return texture;
+          });
         map.colorSpace = THREE.SRGBColorSpace;
         const paint = () => {
-          drawFace(
-            map.image,
-            pack.color,
-            pack.name,
-            tagline,
-            pack.symbol,
-            pack.art ? (artImages.get(pack.art) ?? null) : null,
-            pack.variant.seal,
-          );
-          drawRelief(relief.image, pack.name, tagline, pack.symbol, !!pack.art);
-          drawMetal(metal.image, pack.name, tagline, pack.symbol, !!pack.art);
+          printOf(pack, tagline);
           for (const texture of [map, relief, metal]) texture.needsUpdate = true;
         };
-        paint();
-        return { map, relief, metal, paint };
+        return { map, relief, metal, paint, whole: print.whole };
       }),
     [key],
   ); // eslint-disable-line react-hooks/exhaustive-deps
@@ -484,17 +463,14 @@ export function usePackArt(packs: CarouselPack[], tagline: string) {
       invalidate();
     };
     invalidate();
-    // Painted before the typeface arrived: once more with it.
-    if (document.fonts && document.fonts.status !== "loaded")
-      void document.fonts.ready.then(() => {
-        if (live) paint();
-      });
-    for (const src of new Set(
-      packs.flatMap((pack) => (pack.art && !artImages.has(pack.art) ? [pack.art] : [])),
-    ))
-      void loadArt(src).then(() => {
-        if (live) paint();
-      });
+    if (art.every((item) => item.whole)) return;
+    // Painted before its typeface or its artwork arrived: once more with them.
+    void Promise.all([
+      document.fonts?.ready,
+      ...packs.flatMap((pack) => (pack.art ? [loadArt(pack.art)] : [])),
+    ]).then(() => {
+      if (live) paint();
+    });
     return () => {
       live = false;
     };
@@ -510,11 +486,10 @@ export function usePackArt(packs: CarouselPack[], tagline: string) {
 export type Art = ReturnType<typeof usePackArt>[number];
 type SlotProps = {
   variant: PackVariant;
+  geometry: THREE.BufferGeometry;
   offset: number;
   art: Art;
-  color: string;
   current: { value: number };
-  model: Model;
   reduced: boolean;
   pick: (offset: number) => void;
 };
@@ -524,8 +499,8 @@ const finishes = {
   satin: { metalness: 1, roughness: 0.9, clearcoat: 0.45 },
   matte: { metalness: 0.9, roughness: 1, clearcoat: 0.35 },
 };
-/** The three materials of a pack: printed front, printed back, and the plain rim. */
-export const packMaterials = (art: Art, color: string, finish: PackVariant["finish"]) => {
+/** The two sheets of a pack, front and back. */
+export const packMaterials = (art: Art, finish: PackVariant["finish"]) => {
   const printed = () =>
     new THREE.MeshPhysicalMaterial({
       map: art.map,
@@ -538,25 +513,24 @@ export const packMaterials = (art: Art, color: string, finish: PackVariant["fini
       envMapIntensity: 0.8,
       transparent: true,
     });
-  return [
-    printed(),
-    printed(),
-    new THREE.MeshStandardMaterial({
-      color: mix(color, "#0b110d", 0.35),
-      metalness: 0.7,
-      roughness: 0.38,
-      transparent: true,
-    }),
-  ];
+  return [printed(), printed()];
 };
 
-function Slot({ variant, offset, art, color, current, model, reduced, pick }: SlotProps) {
+/** One geometry per kind of seal in a scene; packs of the same kind share it. */
+function usePackModels(seals: SealStyle[]) {
+  const key = [...new Set(seals)].sort().join(),
+    models = useMemo(
+      () => new Map(key.split(",").map((seal) => [seal, packModel(seal as SealStyle)])),
+      [key],
+    );
+  useEffect(() => () => models.forEach((geometry) => geometry.dispose()), [models]);
+  return models;
+}
+
+function Slot({ variant, geometry, offset, art, current, reduced, pick }: SlotProps) {
   const group = useRef<THREE.Group>(null),
     gl = useThree((state) => state.gl);
-  const materials = useMemo(
-    () => packMaterials(art, color, variant.finish),
-    [art, color, variant.finish],
-  );
+  const materials = useMemo(() => packMaterials(art, variant.finish), [art, variant.finish]);
   useEffect(() => () => materials.forEach((material) => material.dispose()), [materials]);
   useFrame((state, delta) => {
     const g = group.current;
@@ -602,7 +576,7 @@ function Slot({ variant, offset, art, color, current, model, reduced, pick }: Sl
         }}
       >
         <mesh
-          geometry={model.geometry}
+          geometry={geometry}
           material={materials}
           scale={[SIZE * variant.width, SIZE * variant.height, SIZE * THIN * variant.thin]}
         />
@@ -624,26 +598,8 @@ function Row({
   pick: (offset: number) => void;
   reduced: boolean;
 }) {
-  const art = usePackArt(packs, tagline);
-  const urls = [...new Set(packs.map((pack) => pack.model))];
-  const loaded = useLoader(GLTFLoader, urls);
-  const models = useMemo(
-    () =>
-      new Map(
-        urls.map((url, index) => [
-          url,
-          prepare(
-            (
-              loaded[index].scene.children.find(
-                (child) => (child as THREE.Mesh).isMesh,
-              ) as THREE.Mesh
-            ).geometry,
-          ),
-        ]),
-      ),
-    [loaded],
-  ); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => models.forEach((model) => model.geometry.dispose()), [models]);
+  const art = usePackArt(packs, tagline),
+    models = usePackModels(packs.map((pack) => pack.variant.seal));
   const current = useRef({ value: position }),
     target = useRef(position);
   target.current = position;
@@ -665,11 +621,10 @@ function Row({
           <Slot
             key={offset}
             variant={packs[index].variant}
+            geometry={models.get(packs[index].variant.seal)!}
             offset={offset}
             art={art[index]}
-            color={packs[index].color}
             current={current.current}
-            model={models.get(packs[index].model)!}
             reduced={reduced}
             pick={pick}
           />
@@ -686,15 +641,19 @@ export default function BoosterCarousel3D({
   position,
   pick,
   reduced,
+  resting,
 }: {
   packs: CarouselPack[];
   tagline: string;
   position: number;
   pick: (offset: number) => void;
   reduced: boolean;
+  /** Something lies over the whole row: it stands still and leaves the graphics card alone. */
+  resting: boolean;
 }) {
   return (
     <Canvas
+      frameloop={resting ? "demand" : "always"}
       resize={{ offsetSize: true }}
       dpr={[1, 2]}
       camera={{ position: [0, 0, 5.8], fov: 28 }}
@@ -725,7 +684,7 @@ export const packRenderer = {
   toneMapping: THREE.NeutralToneMapping,
 } as const;
 
-/** A reward bundle uses exactly the store's authored geometry, printed textures, materials and lighting. */
+/** A reward bundle uses exactly the shelf's packs and lighting. */
 function RewardBundle({
   pack,
   count,
@@ -738,21 +697,12 @@ function RewardBundle({
   reduced: boolean;
 }) {
   const art = usePackArt([pack], tagline)[0];
-  const loaded = useLoader(GLTFLoader, pack.model);
-  const model = useMemo(
-    () =>
-      prepare(
-        (loaded.scene.children.find((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh)
-          .geometry,
-      ),
-    [loaded],
-  );
+  const geometry = usePackModels([pack.variant.seal]).get(pack.variant.seal)!;
   const materials = useMemo(
-    () => packMaterials(art, pack.color, pack.variant.finish),
-    [art, pack.color, pack.variant.finish],
+    () => packMaterials(art, pack.variant.finish),
+    [art, pack.variant.finish],
   );
   const root = useRef<THREE.Group>(null);
-  useEffect(() => () => model.geometry.dispose(), [model]);
   useEffect(() => () => materials.forEach((material) => material.dispose()), [materials]);
   useFrame((state, delta) => {
     if (!root.current || reduced) return;
@@ -778,7 +728,7 @@ function RewardBundle({
         return (
           <mesh
             key={index}
-            geometry={model.geometry}
+            geometry={geometry}
             material={materials}
             position={[offset * 0.83, -Math.abs(offset) * 0.08, -Math.abs(offset) * 0.35]}
             rotation={[0.05, offset * -0.2, offset * -0.14]}

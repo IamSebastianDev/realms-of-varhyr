@@ -18,6 +18,7 @@ import {
 import { compareCards } from "../../decks/lib/deckTools";
 import { DraftBackdrop } from "./DraftHubArt";
 import { DraftPane } from "./DraftPane";
+import { LookButton } from "../../../components/LookButton";
 import { Workshop } from "../../../components/Workshop";
 
 type Filter = "all" | "producers" | "creature" | "spell" | "holding";
@@ -213,20 +214,18 @@ export function DraftDeckBuilder({
                 card={card}
                 reduced={reduced}
                 disabled={!open}
+                note={msg("{v0} in deck · {v1} drafted", { v0: used, v1: have })}
                 onClick={() => add(card)}
                 interaction={{
                   "aria-label": msg("Add {v0} to deck", { v0: card.name }),
                   "aria-disabled": !open || undefined,
-                  title: msg("{v0} in deck · {v1} drafted · right-click to inspect", {
-                    v0: used,
-                    v1: have,
-                  }),
                   onContextMenu: (event) => {
                     event.preventDefault();
                     inspect(card);
                   },
                 }}
               />
+              <LookButton name={card.name} look={() => inspect(card)} />
               <span
                 className="draft-pool-count"
                 title={msg("{v0} in deck of {v1} drafted", { v0: used, v1: have })}

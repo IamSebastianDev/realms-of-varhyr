@@ -18,7 +18,7 @@ export function PeekBackdrop({
   useEffect(() => {
     if (!peeking) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === msg("Escape")) setPeeking(false);
+      if (event.key === "Escape") setPeeking(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

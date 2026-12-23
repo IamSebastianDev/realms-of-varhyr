@@ -1,4 +1,4 @@
-import { CardReader } from "../../../../components/CardReader";
+import { CardOverlay } from "../../../../components/CardOverlay";
 import { CardPurchase } from "../../../store/components/CardPurchase";
 import { Plus } from "lucide-react";
 import { buyCollectionCard } from "../../../collection/lib/collection";
@@ -49,7 +49,7 @@ function InspectorContents({ card }: { card: CardDefinition }) {
       return other && other.id !== card.id ? () => setInspected(other) : undefined;
     };
   return (
-    <CardReader
+    <CardOverlay
       card={card}
       reduced={props.reduced}
       appearance={preview}
@@ -66,7 +66,7 @@ function InspectorContents({ card }: { card: CardDefinition }) {
             preview={preview}
             onPreview={(appearance) => setTried({ id: card.id, appearance })}
           />
-          <div className="reader-copies">
+          <div className="card-copies">
             <CardPurchase
               key={card.id}
               card={card}

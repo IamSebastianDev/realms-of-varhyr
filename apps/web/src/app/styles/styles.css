@@ -2228,29 +2228,6 @@ select option {
 .arena-shell {
   grid-template-columns: 172px minmax(0, 1fr);
 }
-.pinned-preview {
-  display: block;
-  pointer-events: auto;
-  overflow: auto;
-  padding-top: 43px;
-  z-index: var(--z-pinned);
-}
-.preview-close {
-  position: absolute;
-  right: 10px;
-  top: 8px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid #ccb98a40;
-  border-radius: 3px;
-}
-.pinned-preview .inspect-action {
-  width: 100%;
-  margin-top: 16px;
-  min-height: 43px;
-}
 .energy-flows,
 .energy-flight,
 .energy-flight svg {
@@ -2347,12 +2324,6 @@ select option {
   }
   .player-factions {
     font-size: 6px;
-  }
-  .pinned-preview {
-    display: block;
-  }
-  .pinned-preview > h3 {
-    font-size: 24px;
   }
 }
 .combat-arrows {
@@ -2837,7 +2808,6 @@ select option {
 .library-low small {
   color: #f1c890;
 }
-.hover-preview,
 .choice-dialog,
 .result-dialog,
 .side-panel,

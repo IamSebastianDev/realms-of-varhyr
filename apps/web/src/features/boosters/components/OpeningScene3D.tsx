@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import {
   packMaterials,
   PackLighting,
   packRenderer,
-  prepare,
   SIZE,
   THIN,
   usePackArt,
   type CarouselPack,
 } from "./BoosterPack3D";
+import { packModel } from "../lib/packModel";
 import { glowMap, LightFlare, rayMap, type LightBurst } from "./LightFlare";
 
 /** Where a card comes to rest: its middle and width in the scene's own pixels, from the top left. */
@@ -62,7 +61,7 @@ function tearable(material: THREE.Material, foil: Foil, strip: boolean) {
       }
     `;
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `#include <common>\n${head}`)
+      .replace("#include <common>", `#include <common>\nattribute float side;\n${head}`)
       .replace(
         "#include <beginnormal_vertex>",
         `#include <beginnormal_vertex>
@@ -87,7 +86,7 @@ function tearable(material: THREE.Material, foil: Foil, strip: boolean) {
         }`
             : `transformed.z *= 1.0 + uSwell * (1.0 - out2.x * out2.x) * (1.0 - out2.y * out2.y);
         float lip = uOpen * smoothstep(0.15, 0.83, out2.y) * (1.0 - pow(abs(out2.x), 4.0));
-        transformed.z += (position.z > 0.0 ? 0.19 : -0.1) * lip;
+        transformed.z += (side > 0.0 ? 0.19 : -0.1) * lip;
         transformed.x *= 1.0 - 0.05 * uOpen * smoothstep(0.3, 0.83, out2.y);`
         }`,
       );
@@ -183,16 +182,13 @@ function TornPack({
   began,
   done,
 }: SceneProps) {
-  const { size, viewport } = useThree(),
+  const { size, viewport, gl, scene, camera } = useThree(),
     pointer = usePointer();
   const art = usePackArt([pack], tagline)[0],
     glare = inside ? LIGHT[inside] : "#ffd9a0";
-  const loaded = useLoader(GLTFLoader, pack.model);
   const count = useMemo(() => places().length || 5, []); // eslint-disable-line react-hooks/exhaustive-deps
   const { geometry, half, cut } = useMemo(() => {
-    const { geometry } = prepare(
-      (loaded.scene.children.find((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh).geometry,
-    );
+    const geometry = packModel(pack.variant.seal).clone();
     const { width, height, thin } = pack.variant;
     geometry.applyMatrix4(
       new THREE.Matrix4().makeScale(SIZE * width, SIZE * height, SIZE * THIN * thin),
@@ -204,7 +200,7 @@ function TornPack({
       half: new THREE.Vector2((max.x - min.x) / 2, (max.y - min.y) / 2),
       cut: min.y + (max.y - min.y) * CUT,
     };
-  }, [loaded, pack.variant]);
+  }, [pack.variant]);
   const { foil, body, strip } = useMemo(() => {
     const foil: Foil = {
       uReach: { value: 0 },
@@ -217,11 +213,9 @@ function TornPack({
       uHalf: { value: half },
     };
     const made = (top: boolean) =>
-      packMaterials(art, pack.color, pack.variant.finish).map((material) =>
-        tearable(material, foil, top),
-      );
+      packMaterials(art, pack.variant.finish).map((material) => tearable(material, foil, top));
     return { foil, body: made(false), strip: made(true) };
-  }, [art, pack.color, pack.variant.finish, glare, cut, half]);
+  }, [art, pack.variant.finish, glare, cut, half]);
   const back = useMemo(() => {
     const map = new THREE.TextureLoader().load(sleeve);
     map.colorSpace = THREE.SRGBColorSpace;
@@ -346,7 +340,7 @@ function TornPack({
     beams = useRef<(THREE.Mesh | null)[]>([]),
     flash = useRef<THREE.Sprite>(null),
     lamp = useRef<THREE.PointLight>(null);
-  const clock = useRef({ start: -1, frames: 0, finished: false }),
+  const clock = useRef({ start: -1, frames: 0, ready: false, finished: false }),
     goals = useRef<THREE.Vector4[] | null>(null),
     from = useRef<(THREE.Vector3 | null)[]>([]);
   const work = useMemo(
@@ -362,11 +356,24 @@ function TornPack({
     air.flakes.forEach((flake, i) => flakes.current?.setColorAt(i, flake.color));
   }, [air]);
 
+  // The graphics card gets everything ready beside the running page; nothing is drawn until then.
+  useEffect(() => {
+    const go = () => {
+        clock.current.ready = true;
+      },
+      late = window.setTimeout(go, 1500);
+    void gl.compileAsync(scene, camera).then(go, go);
+    return () => window.clearTimeout(late);
+  }, [gl, scene, camera, body, strip]);
+  useFrame(() => {
+    if (clock.current.ready) gl.render(scene, camera);
+  }, 1);
+
   useFrame(({ clock: { elapsedTime: now } }) => {
-    const g = root.current;
-    if (!g) return;
-    // The first frame only gets everything ready, so that nothing stalls once the pack moves.
-    const c = clock.current;
+    const g = root.current,
+      c = clock.current;
+    if (!g || !c.ready) return;
+    // The first frames only bring the pictures over, so that nothing stalls once the pack moves.
     if (c.start < 0 && ++c.frames > 3) {
       c.start = now;
       began();
@@ -395,7 +402,7 @@ function TornPack({
     g.scale.setScalar(PACK * (0.9 + 0.1 * arrive) * (1 + strain * strain * 0.05));
     g.visible = s < 1.6;
     const tear = clamp((t - (burst - TEARING)) / (TEARING + 0.06)),
-      pop = clamp((s + 0.1) / 0.26);
+      pop = clamp((t - burst + 0.1) / 0.26);
     foil.uReach.value = smooth(clamp((t - 0.6) / Math.max(0.1, burst - TEARING - 0.6))) * 1.3;
     foil.uTear.value = Math.pow(tear, 1.5);
     foil.uOpen.value = pop * (1 + 0.35 * Math.sin(pop * Math.PI));
@@ -430,7 +437,7 @@ function TornPack({
         goal = goals.current?.[i];
       // Inside the pack and on the way out they move with it.
       if (rise < 1 || !goal) {
-        work.at.set(0, -0.2 + easeOut(rise) * 1.95, 0.045 - i * 0.03);
+        work.at.set(0, easeOut(rise) * 1.75, 0.045 - i * 0.03);
         mesh.position.copy(work.at).applyMatrix4(g.matrixWorld);
         mesh.quaternion.copy(g.quaternion);
         mesh.scale.copy(g.scale);

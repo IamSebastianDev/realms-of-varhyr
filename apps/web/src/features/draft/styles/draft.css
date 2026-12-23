@@ -608,11 +608,11 @@
 .draft-picker {
   grid-template-columns: minmax(0, 1fr) clamp(280px, 20cqw, 350px);
 }
-/* Picking: the pack lies in the middle as large as it can, the chosen card is read beside it. */
+/* Picking: the pack lies in the middle as large as it can. */
 .draft-picker .builder-collection {
   display: grid;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(260px, 18.5cqw, 330px);
-  grid-template-areas: "bar bar" "table read";
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template-areas: "bar" "table" "rail";
   gap: 10px 26px;
   padding: 12px 22px 18px;
 }
@@ -745,49 +745,33 @@
 }
 
 /* The card one thinks about, in words, and the button that takes it. */
-.draft-read {
-  grid-area: read;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-height: 0;
-  padding-left: 26px;
-  border-left: 1px solid rgb(var(--edge-rgb) / 0.14);
-}
-.draft-read-words {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  animation: read-in 0.26s ease-out;
-}
-@keyframes read-in {
-  from {
-    opacity: 0;
-    transform: translateX(12px);
-  }
-}
-.draft-read-words.card-words h2 {
-  margin: 4px 0 8px;
-  font-size: 34px;
-}
-.draft-read-words > p {
-  margin: 0 0 10px;
-  font-size: 15px;
-  line-height: 1.5;
+.draft-rail.draft-rail {
+  grid-area: rail;
+  gap: 26px;
+  margin: 0;
+  padding-top: 12px;
+  font-size: 14px;
   color: var(--ink-3);
 }
-.draft-read-words.card-words .card-detail-body .card-lore {
-  font-size: 17px;
+.draft-rail-words {
+  flex: 1;
+  min-width: 0;
 }
-.draft-read-words .card-detail-set {
+.draft-rail-words p {
+  margin: 0;
+  line-height: 1.45;
+}
+.draft-rail-hint {
   display: none;
 }
-.draft-take {
+.draft-rail.draft-rail > .draft-take {
   flex: none;
-  width: 100%;
-  min-height: max(52px, var(--tap-lg));
+  min-width: 230px;
+  min-height: max(48px, var(--tap-lg));
   margin: 0;
+  padding: 0 24px;
   justify-content: center;
+  font-size: 17px;
 }
 .draft-pile {
   display: none;
@@ -817,8 +801,9 @@
 }
 .draft-pool-count {
   position: absolute;
-  left: 6px;
-  top: 6px;
+  left: 50%;
+  top: -7px;
+  translate: -50% 0;
   z-index: 2;
   padding: 2px 8px;
   border-radius: 999px;

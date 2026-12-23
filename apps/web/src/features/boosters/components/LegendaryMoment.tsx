@@ -8,6 +8,40 @@ import { Edges, Gloss, useLean } from "../../../components/SolidCard";
 const RISE = 780,
   RETURN = 420;
 
+/** The rays behind the card, painted once: as a masked gradient they would be computed again in every frame they turn. */
+function paintRays(canvas: HTMLCanvasElement | null) {
+  const size = 640,
+    half = size / 2,
+    ctx = canvas?.getContext("2d");
+  if (!canvas || !ctx || canvas.width === size) return;
+  canvas.width = canvas.height = size;
+  const glow = ctx.createRadialGradient(half, half, 0, half, half, half);
+  glow.addColorStop(0, "rgba(255,190,84,.42)");
+  glow.addColorStop(0.72, "rgba(255,190,84,0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, size, size);
+  if (ctx.createConicGradient) {
+    const rays = ctx.createConicGradient(0, half, half),
+      count = 14;
+    for (let i = 0; i < count; i++)
+      for (const [at, alpha] of [
+        [0.19, 0],
+        [0.35, 0.34],
+        [0.54, 0],
+      ])
+        rays.addColorStop((i + at) / count, `rgba(255,200,104,${alpha})`);
+    ctx.fillStyle = rays;
+    ctx.fillRect(0, 0, size, size);
+  }
+  // They fade out before the edge.
+  const fade = ctx.createRadialGradient(half, half, half * 0.28, half, half, half * 0.96);
+  fade.addColorStop(0, "#000");
+  fade.addColorStop(1, "transparent");
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, size, size);
+}
+
 /** A legendary has turned over: it rises from its place to stand alone for as long as the player wants to look at it, then goes back. */
 export function LegendaryMoment({
   card,
@@ -79,7 +113,7 @@ export function LegendaryMoment({
         ))}
       </div>
       <div className="legend-figure">
-        <span className="legend-rays" aria-hidden="true" />
+        <canvas className="legend-rays" ref={paintRays} aria-hidden="true" />
         <div className="legend-card" ref={figure}>
           <span className="card-ground" aria-hidden="true" />
           <div className="card-lean" ref={body}>

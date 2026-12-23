@@ -134,11 +134,11 @@ export function GameSetup(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   function onKeyDown(event: React.KeyboardEvent) {
-    if (event.key === msg("Escape")) {
+    if (event.key === "Escape") {
       event.stopPropagation();
       props.close();
     }
-    if (event.key !== msg("Tab")) return;
+    if (event.key !== "Tab") return;
     const elements = Array.from(
       pane.current?.querySelectorAll<HTMLElement>(
         'button:not(:disabled), input:not(:disabled), select:not(:disabled), summary, [tabindex="0"]',

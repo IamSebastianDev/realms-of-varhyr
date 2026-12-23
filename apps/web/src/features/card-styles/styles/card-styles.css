@@ -1,11 +1,9 @@
 /* The styles of a card as a row of small cards; the large one next to them wears the chosen one. */
 .card-style-controls {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 4px 20px;
+  gap: 11px;
 }
 .card-style-options {
-  grid-row: span 2;
   display: flex;
   gap: 9px;
 }
@@ -68,7 +66,6 @@
   transform: translateY(-4px);
 }
 .card-style-controls > p {
-  align-self: end;
   margin: 0;
   font-size: 13px;
   line-height: 1.4;

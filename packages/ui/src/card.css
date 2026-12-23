@@ -38,7 +38,6 @@
 @container stage (max-width:700px) {
 .energy-bundle{gap:7px;font-size:16px}
 .energy-bundle b{font-size:16px}}
-.hover-preview{position:fixed;z-index:var(--z-fx);pointer-events:none;padding:17px;background:linear-gradient(135deg,#1c1b18fc,#12100dfc);border:1px solid #d2b7798a;border-radius:5px;box-shadow:0 16px 60px #000a;overflow:hidden}
 .card-facts{margin-top:13px;padding-top:11px;border-top:1px solid #aaa7a030;color:#c3c1bc}
 .fact-stats{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:10px}
 .fact-stats>span{display:flex;align-items:center;gap:4px}
@@ -48,9 +47,6 @@
 .fact-energy>span:not(:first-child){display:flex;align-items:center;gap:6px}
 .fact-energy small{font-size:9px;color:#afada8}
 .fact-energy .energy-bundle,.fact-energy .energy-bundle b{font-size:18px}
-@container stage (max-width:700px) {
-.hover-preview{display:none}}
-@media (hover:hover) and (pointer:fine) {@container stage (max-width:700px) {.hover-preview{display:block}}}
 .energy-empty{color:#aeaca5}
 .energy-bundle{flex-wrap:wrap;gap:7px;font-family:'Source Serif 4',Georgia,serif}
 .energy-bundle>.energy-token{gap:3px;white-space:nowrap;line-height:1.15}
@@ -169,55 +165,6 @@
 
 /* The same face laid over the 3D board art */
 .card-face-overlay {position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;border-radius:3px;background:none;box-shadow:none;pointer-events:none;transition:filter .15s}
-
-/* from card-detail.css */
-.card-detail {display:grid;grid-template-columns:190px minmax(0,1fr);gap:26px;align-items:center;text-align:left}
-.card-detail .card-detail-art {width:190px;height:267px;margin:0;box-shadow:0 8px 28px #0008}
-.card-detail-body {min-width:0}
-.card-detail-body .eyebrow {display:block;font-size:8px;letter-spacing:1.1px;color:#bebbb5}
-.card-detail-body h2 {font:500 32px/1.05 var(--serif);color:#f5e7c8;margin:10px 0 8px}
-.card-detail-body .cost-bundle {font:700 14px 'Source Serif 4',Georgia,serif}
-.card-detail-body .card-lore {margin:14px 0}
-.card-detail-body .fact-stats {font-size:10px}
-.card-detail-body .fact-energy {font-size:9px}
-.card-detail-body .detail-timing,.card-detail-state {font-size:10px;line-height:1.6;color:#d1b988;margin:12px 0 0}
-.card-detail-body .gold-button {margin-top:14px;font-size:11px}
-.card-detail-body .subtle-hint {margin:8px 0 0}
-@container stage (max-width:480px) {
-  .card-detail {grid-template-columns:1fr;gap:16px;justify-items:center}
-  .card-detail .card-detail-art {width:155px;height:218px}
-  .card-detail-body {width:100%}
-  .card-detail-body h2 {font-size:28px}
-}
-.hover-preview {width:min(600px,calc(100cqw - 24px));padding:26px 28px;border-radius:6px;box-shadow:0 20px 80px #000a}
-@container stage (max-height:700px) and (min-width:701px) {
-  .hover-preview {padding:16px 20px}
-  .card-detail {grid-template-columns:150px minmax(0,1fr);gap:20px}
-  .card-detail .card-detail-art {width:150px;height:211px}
-  .card-detail-body h2 {font-size:26px}
-}
-.hover-preview{z-index:var(--z-popover)}
-.preview-anchor {position:fixed;pointer-events:none;anchor-name:--preview-anchor}
-.hover-preview {left:var(--px);top:var(--py)}
-@supports (position-area: top) {
-  .hover-preview {
-    left:auto;top:auto;right:auto;bottom:auto;
-    position-anchor:--preview-anchor;
-    position-area:top span-all;
-    margin:12px;
-    max-width:calc(100cqw - 24px);
-    position-try-order:most-height;
-    position-try-fallbacks:
-      bottom span-all,
-      right span-all, left span-all,
-      top span-right, top span-left,
-      bottom span-right, bottom span-left,
-      right span-bottom, left span-bottom;
-  }
-}
-
-.card-detail-set {display:flex;align-items:center;gap:7px;margin:0 0 12px;font-size:11px;color:#d1b988}
-.card-detail-set small {border:1px solid #bca46b55;border-radius:3px;padding:2px 5px;font-size:9px;letter-spacing:.08em}
 
 /* ---- Card refinement: bronze plate chrome, a type mark, and a distinct dress per kind.
    Creatures are bronze, spells arcane blue, holdings stone, legendaries gold. Sizes are container units. ---- */

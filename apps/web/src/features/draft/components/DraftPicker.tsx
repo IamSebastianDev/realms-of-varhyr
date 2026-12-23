@@ -3,16 +3,15 @@ import { useEffect, useLayoutEffect, useRef, useState, type DragEvent } from "re
 import { Check } from "lucide-react";
 import { useAudio } from "../../../app/providers/AudioProvider";
 import { t as msg, useLanguage } from "@realms/ui/i18n";
-import { factionInfo, registry } from "@realms/content";
+import { registry } from "@realms/content";
 import type { CardDefinition } from "@realms/contracts";
 import { ArtCard } from "@realms/ui/CardPresentation";
-import { CardDetailBody } from "@realms/ui/CardDetail";
 import { maybeRectOf } from "@realms/ui/stage";
 import { botNamesFor, draftRules, type DraftPreset, type DraftRun } from "@realms/draft";
 import { DraftBackdrop } from "./DraftHubArt";
 import { DraftPane } from "./DraftPane";
 import { PackDeal } from "./PackDeal";
-import { Workshop } from "../../../components/Workshop";
+import { Rail, Workshop } from "../../../components/Workshop";
 import { hasWebGL } from "../../boosters/components/packScene";
 import { CardBackFace } from "../../card-backs/components/CardBackFace";
 import { useCardBack } from "../../card-backs/stores/cardBackStore";
@@ -42,7 +41,10 @@ const useSecondsLeft = (deadline: number | null) => {
   return deadline === null ? null : Math.max(0, Math.ceil((deadline - now) / 1000));
 };
 
-/** The pick screen: the pack on the table, the chosen card to read beside it, your picks in the deckbuilder's pane. Choose a card, or drag it over. */
+/** Two taps within this many milliseconds take a card, as a double click does. */
+const DOUBLE_TAP = 420;
+
+/** The pick screen: the pack on the table, your picks in the deckbuilder's pane. Double-click a card to take it, or drag it over. */
 export function DraftPicker({
   run,
   preset,
@@ -62,6 +64,8 @@ export function DraftPicker({
 }) {
   useLanguage();
   const [chosen, setChosen] = useState<number | null>(null);
+  /** The last tap of a finger: browsers do not agree on what a double tap is, so it is told here. */
+  const tap = useRef({ finger: false, index: -1, at: 0 });
   const [over, setOver] = useState(false);
   const state = run.draft,
     pack = state.held[0]!,
@@ -73,6 +77,7 @@ export function DraftPicker({
     chosenAlready = !!status && !status.mine;
   useEffect(() => {
     setChosen(null);
+    tap.current.index = -1;
   }, [state.round, state.step]);
   const total = preset.rounds * preset.packSize;
   /** The first half is everybody's shared faction; in the second you opened boosters of the one you chose. */
@@ -116,8 +121,12 @@ export function DraftPicker({
     playEffect("draft.pick");
     pick(pack[index]!);
   };
-  const reading = chosen !== null ? registry.cards[pack[chosen]!] : undefined,
-    lead = reading?.factions.find((f) => f !== "neutral");
+  const choose = (index: number, time: number) => {
+    const last = tap.current;
+    tap.current = { ...last, index, at: time };
+    if (last.finger && last.index === index && time - last.at < DOUBLE_TAP) take(index);
+    else setChosen(index);
+  };
   const drop = {
     over,
     onDragOver: (event: DragEvent) => {
@@ -152,13 +161,76 @@ export function DraftPicker({
               v2: pack.length,
             })
       }
+      rail={
+        <Rail className={`draft-rail ${over ? "drop-over" : ""}`}>
+          {/* Where there is no room for the pane, the picks lie here as a pile that opens the list. */}
+          <button
+            ref={pile}
+            className="draft-pile"
+            aria-label={msg("Your picks")}
+            onClick={() => setListing(true)}
+            onDragOver={drop.onDragOver}
+            onDragLeave={drop.onDragLeave}
+            onDrop={drop.onDrop}
+          >
+            <span className="draft-pile-cards" aria-hidden="true">
+              {(mine.length ? mine.slice(-3) : [null]).map((id, index) => (
+                <i
+                  key={index}
+                  style={id ? { backgroundImage: `url("${registry.cards[id]!.art}")` } : undefined}
+                />
+              ))}
+            </span>
+            <span>
+              <b>{mine.length}</b> / {total} {msg("picked")}
+            </span>
+          </button>
+          <div className="draft-rail-words">
+            <p>
+              {second
+                ? msg("Second half: you opened {v0} boosters.", { v0: msg(factionName(faction)) })
+                : msg("First half: every booster is {v0}.", { v0: msg(factionName(faction)) })}{" "}
+              {msg("You pass what is left to {v0} and receive a pack from {v1}.", {
+                v0: next,
+                v1: previous,
+              })}
+            </p>
+            <p className="draft-rail-hint">
+              {msg("Tap a card to read it, tap it twice to take it.")}
+            </p>
+            {status && (
+              <p className="draft-table-status" role="status">
+                {!status.connected
+                  ? msg("Reconnecting to the table…")
+                  : chosenAlready
+                    ? msg("Waiting for {v0}…", { v0: status.waiting.join(", ") || "…" })
+                    : seconds !== null
+                      ? msg("{v0} s to choose. A bot picks for you after that.", { v0: seconds })
+                      : ""}
+              </p>
+            )}
+          </div>
+          <button
+            className="gold-button draft-take"
+            disabled={chosen === null || chosenAlready}
+            onClick={() => chosen !== null && take(chosen)}
+          >
+            {chosenAlready
+              ? msg("Card chosen")
+              : chosen === null
+                ? msg("Choose a card")
+                : msg("Take card")}
+            <Check size={18} />
+          </button>
+        </Rail>
+      }
       pane={
         <DraftPane
           cards={mine}
           target={total}
           unit={msg("picked")}
           inspect={inspect}
-          footer={msg("Drag a card here to take it.")}
+          footer={msg("Double-click a card or drag it here to take it.")}
           drop={drop}
         />
       }
@@ -212,19 +284,21 @@ export function DraftPicker({
                   releaseDrag();
                   setOver(false);
                 }}
-                onDoubleClick={() => take(index)}
+                onPointerDown={(event) => {
+                  tap.current.finger = event.pointerType !== "mouse";
+                }}
+                onDoubleClick={() => {
+                  if (!tap.current.finger) take(index);
+                }}
               >
                 <ArtCard
                   card={card}
                   reduced={reduced}
-                  detail={false}
+                  tapDetail
                   selected={chosen === index}
-                  onClick={() => setChosen(chosen === index ? null : index)}
+                  onClick={(event) => choose(index, event.timeStamp)}
                   interaction={{
                     "aria-label": msg("Choose {v0}", { v0: card.name }),
-                    title: msg(
-                      "Click to choose · double-click or drag to take · right-click to inspect",
-                    ),
                     onContextMenu: (event) => {
                       event.preventDefault();
                       inspect(card);
@@ -239,74 +313,6 @@ export function DraftPicker({
           })}
         </div>
       </div>
-      <aside
-        className={`draft-read ${over ? "drop-over" : ""}`}
-        style={{
-          ["--glow" as string]: (lead && factionInfo[lead]?.color) ?? "var(--gilt)",
-        }}
-      >
-        {/* Where there is no room for the pane, the picks lie here as a pile that opens the list. */}
-        <button
-          ref={pile}
-          className="draft-pile"
-          aria-label={msg("Your picks")}
-          onClick={() => setListing(true)}
-          onDragOver={drop.onDragOver}
-          onDragLeave={drop.onDragLeave}
-          onDrop={drop.onDrop}
-        >
-          <span className="draft-pile-cards" aria-hidden="true">
-            {(mine.length ? mine.slice(-3) : [null]).map((id, index) => (
-              <i
-                key={index}
-                style={id ? { backgroundImage: `url("${registry.cards[id]!.art}")` } : undefined}
-              />
-            ))}
-          </span>
-          <span>
-            <b>{mine.length}</b> / {total} {msg("picked")}
-          </span>
-        </button>
-        <div className="draft-read-words card-words" key={reading ? `${chosen}:${reading.id}` : ""}>
-          {reading ? (
-            <CardDetailBody card={reading} />
-          ) : (
-            <>
-              <h2>{chosenAlready ? msg("Card chosen") : msg("Choose a card")}</h2>
-              <p>
-                {second
-                  ? msg("Second half: you opened {v0} boosters.", { v0: msg(factionName(faction)) })
-                  : msg("First half: every booster is {v0}.", { v0: msg(factionName(faction)) })}
-              </p>
-              <p>
-                {msg("You pass what is left to {v0} and receive a pack from {v1}.", {
-                  v0: next,
-                  v1: previous,
-                })}
-              </p>
-            </>
-          )}
-        </div>
-        {status && (
-          <p className="draft-table-status" role="status">
-            {!status.connected
-              ? msg("Reconnecting to the table…")
-              : chosenAlready
-                ? msg("Waiting for {v0}…", { v0: status.waiting.join(", ") || "…" })
-                : seconds !== null
-                  ? msg("{v0} s to choose. A bot picks for you after that.", { v0: seconds })
-                  : ""}
-          </p>
-        )}
-        <button
-          className="gold-button draft-take"
-          disabled={chosen === null || chosenAlready}
-          onClick={() => chosen !== null && take(chosen)}
-        >
-          {chosenAlready ? msg("Card chosen") : msg("Take card")}
-          <Check size={18} />
-        </button>
-      </aside>
     </Workshop>
   );
 }

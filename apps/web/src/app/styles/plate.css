@@ -5,7 +5,6 @@
 .result-dialog,
 .side-panel,
 .game-setup-pane,
-.hover-preview,
 .creature-actions {
   border: 1px solid;
   border-color: var(--plate-edge);
@@ -179,7 +178,6 @@
   .goal-claim,
   .board-key-row button,
   .match-corner button,
-  .preview-close,
   .coach-skip
 ) {
   border: 1px solid;
@@ -199,7 +197,6 @@
   .goal-claim,
   .board-key-row button,
   .match-corner button,
-  .preview-close,
   .coach-skip
 )[aria-selected="true"],
 :is(
@@ -212,7 +209,6 @@
   .goal-claim,
   .board-key-row button,
   .match-corner button,
-  .preview-close,
   .coach-skip
 ).active,
 :is(
@@ -225,7 +221,6 @@
   .goal-claim,
   .board-key-row button,
   .match-corner button,
-  .preview-close,
   .coach-skip
 ).on {
   border-color: rgb(var(--bronze-rgb) / 0.8);
@@ -242,7 +237,6 @@
     .goal-claim,
     .board-key-row button,
     .match-corner button,
-    .preview-close,
     .coach-skip
   )
   svg {

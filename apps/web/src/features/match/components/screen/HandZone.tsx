@@ -19,7 +19,6 @@ export function HandZone() {
     pinPreview,
     quickBegin,
     quickPlay,
-    reading,
     reduced,
     requestPreview,
     selected,
@@ -82,7 +81,7 @@ export function HandZone() {
               }}
               selected={selected === id}
               disabled={!targets.includes(id) && !view.legal.playable.some((a) => a.cardId === id)}
-              className={`hand-card ${arriving[id] ? `draw-in ${arriving[id].mode}` : ""} ${targets.includes(id) ? "rally-target" : ""} ${drag?.cardId === id ? "drag-source" : ""} ${reading === id ? "is-read" : ""} ${dragEnabled && view.legal.playable.some((a) => a.cardId === id) ? "draggable" : ""}`}
+              className={`hand-card ${arriving[id] ? `draw-in ${arriving[id].mode}` : ""} ${targets.includes(id) ? "rally-target" : ""} ${drag?.cardId === id ? "drag-source" : ""} ${dragEnabled && view.legal.playable.some((a) => a.cardId === id) ? "draggable" : ""}`}
               interaction={{
                 id: `hand-${id}`,
                 style: {

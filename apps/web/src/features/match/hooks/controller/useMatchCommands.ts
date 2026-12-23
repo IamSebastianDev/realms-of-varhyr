@@ -132,7 +132,7 @@ export function useMatchCommands(
   }, [error]);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if (event.key === msg("Escape")) {
+      if (event.key === "Escape") {
         setSelected(null);
         setDraft(null);
         setStage("none");

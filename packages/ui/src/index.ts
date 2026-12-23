@@ -1,6 +1,6 @@
 /** Shared presentation for Varhyr apps: the card face, card detail, translations and display preferences. */
 export * from "./CardPresentation";
-export { CardDetail, CardHoverDetail } from "./CardDetail";
+export { CardPanel, CardHoverDetail } from "./CardDetail";
 export {
   ApplicationPreferences,
   formatNumber,

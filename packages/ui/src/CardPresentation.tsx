@@ -1,5 +1,12 @@
 import { t as msg, useLanguage, localizedCard, localizedAbility } from "./i18n";
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { CardHoverDetail } from "./CardDetail";
 import { useSingleLineName } from "./useSingleLineName";
 import { FactionIcon, GenericEnergyIcon } from "@realms/renderer/FactionIcon";
@@ -273,6 +280,8 @@ export function ArtCard({
   animated = false,
   reduced = false,
   detail = true,
+  tapDetail = false,
+  note,
   appearance: overrideAppearance,
   held,
 }: {
@@ -282,6 +291,10 @@ export function ArtCard({
   /** How a card held up close leans; the light on its foil follows. */
   held?: RefObject<{ x: number; y: number }>;
   /** Show the hover detail panel. On by default for every card; off where the caller supplies its own (hand, board) or the card is already shown in detail. */ detail?: boolean;
+  /** A finger cannot hover: where a tap only chooses the card, it opens the panel as well, until the next tap. */
+  tapDetail?: boolean;
+  /** What there is to say about this card here, such as how many are in the deck; the last line of the panel. */
+  note?: ReactNode;
   animated?: boolean;
   reduced?: boolean;
   interaction?: Pick<
@@ -299,7 +312,7 @@ export function ArtCard({
     | "onFocus"
     | "onBlur"
   >;
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent) => void;
   selected?: boolean;
   disabled?: boolean;
   className?: string;
@@ -313,19 +326,32 @@ export function ArtCard({
   const [hovered, setHovered] = useState(false),
     [focused, setFocused] = useState(false),
     [hoverRect, setHoverRect] = useState<DOMRect | null>(null),
-    hoverTimer = useRef(0);
+    hoverTimer = useRef(0),
+    /** Entered, but not moved yet: a card dealt under a resting pointer is not being asked about. */
+    entered = useRef(false);
+  const moved = (event: React.PointerEvent<HTMLElement>) => {
+    if (!entered.current) return;
+    entered.current = false;
+    showDetail(event.currentTarget);
+  };
   const showDetail = (element: HTMLElement) => {
     if (!detail) return;
     window.clearTimeout(hoverTimer.current);
     hoverTimer.current = window.setTimeout(
       () => setHoverRect(element.getBoundingClientRect()),
-      350,
+      hoverDelay(),
     );
   };
   const hideDetail = () => {
+    entered.current = false;
     window.clearTimeout(hoverTimer.current);
+    if (hoverRect) readDone();
     setHoverRect(null);
+    setTapped(false);
   };
+  /** What a finger opened goes with the next touch anywhere; a touch on the card itself closes it for good. */
+  const finger = useRef({ touching: false, shown: false, closed: -1 }),
+    [tapped, setTapped] = useState(false);
   const tiltFrame = useRef(0);
   const tiltPointer = useRef<{ el: HTMLElement; x: number; y: number } | null>(null);
   useEffect(
@@ -376,7 +402,21 @@ export function ArtCard({
       el.style.removeProperty(name);
   };
   const preview = hoverRect && (
-    <CardHoverDetail card={card} rect={hoverRect} reduced={reduced} appearance={appearance} />
+    <CardHoverDetail
+      card={card}
+      rect={hoverRect}
+      reduced={reduced}
+      appearance={appearance}
+      state={note}
+      close={
+        tapped
+          ? (event) => {
+              finger.current.closed = event.timeStamp;
+              hideDetail();
+            }
+          : undefined
+      }
+    />
   );
   const body = (
     <>
@@ -403,21 +443,26 @@ export function ArtCard({
   return onClick ? (
     <button
       {...interaction}
-      onPointerMove={tilt}
+      onPointerMove={(e) => {
+        moved(e);
+        tilt(e);
+      }}
       onPointerEnter={(e) => {
         if (e.pointerType !== "touch") {
           setHovered(true);
-          showDetail(e.currentTarget);
+          entered.current = true;
         }
         interaction?.onPointerEnter?.(e);
       }}
       onPointerLeave={(e) => {
         setHovered(false);
-        hideDetail();
+        if (e.pointerType !== "touch") hideDetail();
         untilt(e.currentTarget);
         interaction?.onPointerLeave?.(e);
       }}
       onPointerDown={(e) => {
+        finger.current.touching = e.pointerType === "touch";
+        finger.current.shown = finger.current.closed === e.timeStamp;
         hideDetail();
         interaction?.onPointerDown?.(e);
       }}
@@ -432,9 +477,13 @@ export function ArtCard({
         interaction?.onBlur?.(e);
       }}
       className={`art-card ${card.legendary ? "legendary-card" : ""} ${card.type === "holding" ? "holding-card" : ""} ${appearanceClass} ${className} ${selected ? "selected" : ""} ${disabled ? "unaffordable" : ""}`}
-      onClick={() => {
+      onClick={(event) => {
         hideDetail();
-        onClick();
+        if (tapDetail && finger.current.touching && !finger.current.shown) {
+          setHoverRect(event.currentTarget.getBoundingClientRect());
+          setTapped(true);
+        }
+        onClick(event);
       }}
       aria-label={
         interaction?.["aria-label"] ??
@@ -455,9 +504,12 @@ export function ArtCard({
   ) : (
     <div
       className={`art-card ${card.legendary ? "legendary-card" : ""} ${card.type === "holding" ? "holding-card" : ""} ${appearanceClass} ${className}`}
-      onPointerMove={tilt}
+      onPointerMove={(e) => {
+        moved(e);
+        tilt(e);
+      }}
       onPointerEnter={(e) => {
-        if (e.pointerType !== "touch") showDetail(e.currentTarget);
+        entered.current = e.pointerType !== "touch";
       }}
       onPointerLeave={(e) => {
         hideDetail();
@@ -560,13 +612,19 @@ export function CardHoverButton({
   useLanguage();
   const { reduced } = usePreferences();
   const [rect, setRect] = useState<DOMRect | null>(null),
-    timer = useRef(0);
+    timer = useRef(0),
+    entered = useRef(false);
   const show = (element: HTMLElement) => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setRect(element.getBoundingClientRect()), 350);
+    timer.current = window.setTimeout(
+      () => setRect((element.closest("li") ?? element).getBoundingClientRect()),
+      hoverDelay(),
+    );
   };
   const hide = () => {
+    entered.current = false;
     window.clearTimeout(timer.current);
+    if (rect) readDone();
     setRect(null);
   };
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -575,7 +633,12 @@ export function CardHoverButton({
       className={className}
       aria-label={ariaLabel}
       onPointerEnter={(e) => {
-        if (e.pointerType !== "touch") show(e.currentTarget);
+        entered.current = e.pointerType !== "touch";
+      }}
+      onPointerMove={(e) => {
+        if (!entered.current) return;
+        entered.current = false;
+        show(e.currentTarget);
       }}
       onPointerLeave={hide}
       onPointerDown={hide}
@@ -593,3 +656,10 @@ export function CardHoverButton({
     </button>
   );
 }
+
+/** When a card was last explained: going on from one card to the next does not wait again, a passing pointer opens nothing. */
+let lastRead = -1000;
+const readDone = () => {
+  lastRead = performance.now();
+};
+const hoverDelay = () => (performance.now() - lastRead < 300 ? 70 : 320);

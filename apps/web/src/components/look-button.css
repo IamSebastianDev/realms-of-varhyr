@@ -1,0 +1,39 @@
+/* The way into a card's details from a tile: a small lens in the corner of the picture. The button is larger than it looks. */
+.look-button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: max(42px, var(--tap-sm));
+  height: max(42px, var(--tap-sm));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gilt-pale);
+  cursor: pointer;
+}
+.look-button::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid rgb(var(--gilt-rgb) / 0.32);
+  border-radius: 50%;
+  background: rgb(var(--shade-rgb) / 0.74);
+}
+.look-button svg {
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+/* The pointer of a mouse opens the panel by itself. */
+@media (hover: hover) {
+  .look-button {
+    display: none;
+  }
+}

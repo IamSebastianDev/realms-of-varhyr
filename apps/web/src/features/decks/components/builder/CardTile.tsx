@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef } from "react";
 import { flyCard } from "../../../../lib/cardFlight";
 import { ArtCard } from "@realms/ui/CardPresentation";
 import { type CardDefinition } from "@realms/contracts";
+import { LookButton } from "../../../../components/LookButton";
 import { OwnershipPips } from "../../../../components/OwnershipPips";
 import { deckCardAvailability } from "../../lib/decks";
 import { t as msg } from "@realms/ui/i18n";
@@ -14,7 +15,7 @@ const TileFace = memo(function TileFace({
   reduced,
   unavailable,
   label,
-  title,
+  note,
   press,
   look,
 }: {
@@ -22,7 +23,7 @@ const TileFace = memo(function TileFace({
   reduced: boolean;
   unavailable: boolean;
   label: string;
-  title: string;
+  note: string;
   press: () => void;
   look: () => void;
 }) {
@@ -30,11 +31,11 @@ const TileFace = memo(function TileFace({
     <ArtCard
       card={card}
       reduced={reduced}
+      note={note}
       onClick={press}
       interaction={{
         "aria-label": label,
         "aria-disabled": unavailable || undefined,
-        title,
         onContextMenu: (event) => {
           event.preventDefault();
           look();
@@ -127,17 +128,15 @@ export function CardTile({
               ? msg("Remove {v0} from deck", { v0: card.name })
               : msg("Add {v0} to deck", { v0: card.name })
           }
-          title={
-            inDeck
-              ? msg("Click to remove one copy · right-click to inspect")
-              : msg("{v0} · {v1} · right-click to inspect", {
-                  v0: unavailable ? reason : "Click to add one copy",
-                  v1: copySummary,
-                })
+          note={
+            !inDeck && unavailable
+              ? msg("{v0} · {v1}", { v0: reason, v1: copySummary })
+              : copySummary
           }
           press={press}
           look={look}
         />
+        <LookButton name={card.name} look={look} />
       </div>
       <div className="builder-tile-meta">
         <OwnershipPips card={card} owned={ownedCopies} inDeck={count} />

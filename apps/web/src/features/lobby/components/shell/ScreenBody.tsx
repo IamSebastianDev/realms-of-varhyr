@@ -16,6 +16,7 @@ import { useLobbyContext } from "../../LobbyContext.tsx";
 export function ScreenBody() {
   const {
     add,
+    booster,
     builderGuard,
     buyBooster,
     buyMissingCards,
@@ -71,6 +72,7 @@ export function ScreenBody() {
         <Packs
           collection={collection}
           reduced={props.reduced}
+          covered={!!booster}
           open={openBooster}
           goToStore={() => navigate("store")}
         />

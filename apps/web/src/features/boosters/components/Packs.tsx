@@ -36,11 +36,14 @@ function FlatPack({ pack }: { pack: BoosterPack }) {
 export function Packs({
   collection,
   reduced,
+  covered,
   open,
   goToStore,
 }: {
   collection: Collection;
   reduced: boolean;
+  /** A booster is being opened over the whole page: nothing here needs to move or be drawn. */
+  covered: boolean;
   open: (pack: BoosterPack) => void;
   goToStore: () => void;
 }) {
@@ -105,7 +108,11 @@ export function Packs({
     );
   const owned = packCount(collection, pack.id);
   return (
-    <main className="store-page store-hall packs-page" aria-label={msg("Packs")}>
+    <main
+      className="store-page store-hall packs-page"
+      aria-label={msg("Packs")}
+      data-covered={covered || undefined}
+    >
       <section className="store-stage" style={{ "--pack-color": pack.color } as CSSProperties}>
         {bar}
         <div
@@ -129,6 +136,7 @@ export function Packs({
                     position={position}
                     pick={(offset) => setPosition(offset)}
                     reduced={reduced}
+                    resting={covered}
                   />
                 </Suspense>
               </SceneBoundary>

@@ -6,9 +6,8 @@ import type { CarouselPack, PackSymbol, PackVariant } from "./BoosterPack3D";
 import hearthArt from "../../../../../../assets/boosters/hearth-and-crown.webp";
 import wandererArt from "../../../../../../assets/boosters/wanderers-road.webp";
 import darkArt from "../../../../../../assets/boosters/gathering-dark.webp";
-import model from "../../../../../../assets/boosters/pack-c.glb?url";
 
-/** One authored model for every pack; the artwork and small code-driven variations tell them apart. */
+/** Every pack has the same body; the artwork and small variations tell them apart. */
 const packLook: Record<string, { art?: string; variant: PackVariant }> = {
   "booster-of-the-realms": {
     art: hearthArt,
@@ -44,13 +43,12 @@ export function carouselPack(pack: BoosterPack): CarouselPack {
     name: msg(pack.name),
     color: pack.color,
     symbol: symbolFor(pack),
-    model,
     art: look?.art,
     variant: look?.variant ?? { width: 1, height: 1, thin: 1, seal: "ribs", finish: "matte" },
   };
 }
 
-/** A pack that belongs to no store: the shared model with a generated face and one mark on it, a faction's emblem or a question mark. */
+/** A pack that belongs to no store: the shared body with a generated face and one mark on it, a faction's emblem or a question mark. */
 export function proceduralPack(
   id: string,
   name: string,
@@ -63,7 +61,6 @@ export function proceduralPack(
     name,
     color,
     symbol: paths ? { paths, box: 24 } : { text: "?" },
-    model,
     variant: { width: 1, height: 1, thin: 1, seal: "ribs", finish: "matte" },
   };
 }
@@ -97,26 +94,17 @@ export class SceneBoundary extends Component<
   }
 }
 
-/** Loads the 3D code, the booster model and the pack artwork once the app starts, so no pack pops in later. */
+/** Loads the 3D code and the pack artwork once the app starts, so no pack pops in later. */
 let packsLoading: Promise<void> | null = null;
 export function preloadPacks(): Promise<void> {
   if (!hasWebGL) return Promise.resolve();
-  packsLoading ??= Promise.all([
-    import("./BoosterPack3D"),
-    import("./OpeningScene3D"),
-    import("three/examples/jsm/loaders/GLTFLoader.js"),
-    import("@react-three/fiber"),
-  ])
-    .then(async ([pack, , { GLTFLoader }, { useLoader }]) => {
+  packsLoading ??= Promise.all([import("./BoosterPack3D"), import("./OpeningScene3D")])
+    .then(async ([pack]) => {
       await Promise.all(
         Object.values(packLook)
           .filter((look) => look.art)
           .map((look) => pack.loadArt(look.art!)),
       );
-      useLoader.preload(GLTFLoader, model);
-      await fetch(model)
-        .then((response) => response.blob())
-        .catch(() => {});
     })
     .catch(() => {
       /* The packs still load on demand. */

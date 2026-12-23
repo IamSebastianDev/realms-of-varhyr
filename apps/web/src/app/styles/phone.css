@@ -1,54 +1,6 @@
 /* Phones, held sideways: the stage is low (stage.ts), so screens drop what is only ornament and stand things side by side.
    Everything is scoped to the phone marker on <html>, which also lifts these rules over the ones each screen loads later. */
 html[data-phone="true"] {
-  /* ── A card and its text, in the match, the collection and every preview ── */
-  .card-detail {
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: 22px;
-  }
-  .card-detail .card-detail-art {
-    width: 200px;
-    height: 281px;
-  }
-  .card-detail-body .eyebrow,
-  .card-detail-set small,
-  .card-detail-body :is(.fact-energy, .fact-energy small, .fact-energy > span:first-child) {
-    font-size: 13px;
-    letter-spacing: 0.3px;
-  }
-  .card-detail-body .eyebrow {
-    padding-right: var(--tap);
-  }
-  .card-detail-body h2 {
-    margin: 4px 0 6px;
-    padding-right: var(--tap);
-    font-size: 30px;
-  }
-  .card-detail-set {
-    margin-bottom: 8px;
-    font-size: 13px;
-  }
-  .card-detail-body .card-lore {
-    margin: 10px 0;
-    font-size: 16px;
-    line-height: 1.35;
-  }
-  .card-detail-body :is(.fact-stats, .detail-timing, .card-detail-state),
-  .card-detail-state {
-    font-size: 13px;
-  }
-  .card-detail-body .fact-stats b {
-    font-size: 17px;
-  }
-  .card-detail-body .ability-fact {
-    padding: 8px 11px;
-  }
-  .card-detail-body .ability-fact dt,
-  .card-detail-body .ability-fact dd {
-    font-size: 14px;
-    line-height: 1.45;
-  }
-
   /* ── The screens reach the edges, their content stays inside the safe area ── */
   .lobby {
     margin-inline: calc(-1 * var(--safe-l)) calc(-1 * var(--safe-r));
@@ -622,31 +574,41 @@ html[data-phone="true"] {
   }
   .draft-picker .builder-collection {
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 350px;
-    grid-template-areas: "table bar" "table read";
+    grid-template-areas: "table bar" "table rail";
     gap: 6px 20px;
     padding: 8px 14px;
   }
   .draft-picker .builder-collection-bar {
     padding-left: 20px;
   }
-  .draft-picker .builder-collection-bar > .builder-icon-button {
-    position: absolute;
-    left: 10px;
-    top: 10px;
-    z-index: 1;
+  .draft-picker .builder-collection-bar h2 span {
+    display: block;
+    margin: 1px 0 0;
   }
+  /* The pack lies at the very left, so that a card grown large leaves the button to take it free. */
   .draft-gallery-grid {
     --gap: 14px;
+    justify-content: flex-start;
+    margin-inline: 0;
   }
-  .draft-read {
+  .draft-rail.draft-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     gap: 9px;
-    padding-left: 20px;
+    padding: 0 0 0 20px;
+    border: 0;
+    font-size: 15px;
   }
-  .draft-read-words.card-words h2 {
-    font-size: 30px;
+  .draft-rail-words {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    overflow-y: auto;
   }
-  .draft-read-words .card-lore {
-    display: none;
+  .draft-rail-hint {
+    display: block;
+    color: var(--gilt-pale);
   }
   .draft-pile {
     display: flex;
