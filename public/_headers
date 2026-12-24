@@ -3,3 +3,10 @@
   Cache-Control: public, max-age=31536000, immutable
 /cards/*
   Cache-Control: public, max-age=31536000, immutable
+# Named, not hashed: fresh enough after an hour, and shown at once while the browser asks for a newer one.
+/art/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=2592000
+/adventures/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=2592000
+/sleeves/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=2592000

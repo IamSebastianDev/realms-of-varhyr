@@ -7,8 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ArrowRight, Volume2 } from "lucide-react";
-import { BurnEmbers } from "../../features/match/components/BurnEmbers";
+import { TitleScreen } from "../../components/TitleScreen";
 /** Every mp3 in assets/audio joins the shuffle. */
 const soundtrack = Object.values(
   import.meta.glob<string>("../../../../../assets/audio/*.mp3", {
@@ -63,8 +62,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const track = useRef<HTMLAudioElement>(null),
     controller = useRef<AudioController | null>(null);
   const [entered, setEntered] = useState(false),
+    [opened, setOpened] = useState(false),
     [blocked, setBlocked] = useState(false);
-  const enterButton = useRef<HTMLButtonElement>(null);
+  const open = useCallback(() => setOpened(true), []);
   useEffect(() => {
     const player = new AudioController(
       track.current!,
@@ -92,7 +92,6 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       player.playEffect(target.getAttribute("role") === "tab" ? "ui.tab" : "ui.click");
     };
     document.addEventListener("click", click, true);
-    enterButton.current?.focus();
     return () => {
       document.removeEventListener("click", click, true);
       unsubscribe();
@@ -117,50 +116,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       <div inert={!entered} aria-hidden={!entered || undefined}>
         {children}
       </div>
-      {!entered && (
-        <section
-          className="realm-splash"
-          role="dialog"
-          aria-modal="true"
-          aria-label={msg("Welcome to Realms of Varhyr")}
-        >
-          <div className="splash-horizon" aria-hidden="true" />
-          <div className="splash-sigil" aria-hidden="true">
-            <span>V</span>
-          </div>
-          <div className="splash-content">
-            <p className="splash-kicker">REALMS OF</p>
-            <h1>VARHYR</h1>
-            <div className="splash-divider" aria-hidden="true">
-              ✦
-            </div>
-            <p className="splash-story">{msg("Your next story begins here.")}</p>
-            <button
-              ref={enterButton}
-              className="gold-button start-play splash-play"
-              data-autofocus="true"
-              onKeyDown={(event) => {
-                event.currentTarget.removeAttribute("data-autofocus");
-              }}
-              onClick={enter}
-            >
-              <BurnEmbers />
-              <span>{msg("Enter the realm")}</span>
-              <ArrowRight size={21} />
-            </button>
-            <p className="splash-audio">
-              {(preferences.music || preferences.sound) && (
-                <>
-                  <Volume2 size={13} />
-                  {msg("Enter with sound")}
-                  <span>·</span>
-                </>
-              )}
-              {msg("Music and sound can be adjusted in Settings.")}
-            </p>
-          </div>
-        </section>
-      )}
+      {!opened && <TitleScreen enter={enter} gone={open} />}
     </audioContext.Provider>
   );
 }

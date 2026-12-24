@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { t as msg } from "@realms/ui/i18n";
-import type { BoosterPack } from "@realms/content/boosters";
+import { boosterPacks, type BoosterPack } from "@realms/content/boosters";
 import { factionIconPaths } from "@realms/renderer/factionIcons";
 import type { CarouselPack, PackSymbol, PackVariant } from "./BoosterPack3D";
 import hearthArt from "../../../../../../assets/boosters/hearth-and-crown.webp";
@@ -94,21 +94,21 @@ export class SceneBoundary extends Component<
   }
 }
 
-/** Loads the 3D code and the pack artwork once the app starts, so no pack pops in later. */
+/** Loads the 3D code and the pack artwork and builds the booster stage once the app starts, so no pack pops in later. */
 let packsLoading: Promise<void> | null = null;
 export function preloadPacks(): Promise<void> {
   if (!hasWebGL) return Promise.resolve();
   packsLoading ??= Promise.all([
     import("./BoosterPack3D"),
+    import("./boosterStage"),
     import("./OpeningScene3D"),
-    import("./StoreOffers3D"),
+    import("./BoosterShelf"),
+    document.fonts?.ready,
   ])
-    .then(async ([pack]) => {
-      await Promise.all(
-        Object.values(packLook)
-          .filter((look) => look.art)
-          .map((look) => pack.loadArt(look.art!)),
-      );
+    .then(async ([pack, stage]) => {
+      const packs = boosterPacks.map(carouselPack);
+      await Promise.all(packs.map((look) => look.art && pack.loadArt(look.art)));
+      await stage.prepareBoosterStage(packs, msg("FIVE CARDS"));
     })
     .catch(() => {
       /* The packs still load on demand. */

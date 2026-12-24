@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { smallArt } from "./smallArt";
 
 /** Optional motion belongs to presentation; card rules only carry asset paths. */
 export function CardArtwork({
@@ -14,7 +15,8 @@ export function CardArtwork({
   playing?: boolean;
   reduced?: boolean;
 }) {
-  const video = useRef<HTMLVideoElement>(null);
+  const video = useRef<HTMLVideoElement>(null),
+    small = smallArt(art);
   const [ready, setReady] = useState(false),
     [failed, setFailed] = useState(false);
   const [systemReduced, setSystemReduced] = useState(
@@ -46,7 +48,13 @@ export function CardArtwork({
   }, [active, animation]);
   return (
     <>
-      <img src={art} alt={alt} />
+      {/* The small copy lies behind the full picture until that one is there. */}
+      <img
+        src={art}
+        alt={alt}
+        decoding="async"
+        style={small ? { backgroundImage: `url("${small}")`, backgroundSize: "cover" } : undefined}
+      />
       {animation && (
         <video
           ref={video}

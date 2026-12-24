@@ -75,9 +75,10 @@ function trim() {
   }
 }
 /** Gets a picture ready before its card is played. */
-export function preparePictures(urls: string[]) {
-  for (const url of urls) entryOf(url).loading.catch(() => {});
+export async function preparePictures(urls: string[]): Promise<void> {
+  const loading = urls.map((url) => entryOf(url).loading);
   trim();
+  await Promise.allSettled(loading);
 }
 
 /** The picture of a card on the board: its art, or its film once that runs. */

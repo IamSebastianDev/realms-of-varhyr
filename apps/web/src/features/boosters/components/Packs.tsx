@@ -18,7 +18,9 @@ import { CountBadge } from "../../../components/CountBadge";
 import "../../store/styles/store.css";
 import "../styles/packs.css";
 
-const BoosterCarousel3D = lazy(() => import("./BoosterPack3D"));
+const BoosterShelf = lazy(() =>
+  import("./BoosterShelf").then((module) => ({ default: module.BoosterShelf })),
+);
 const mod = (value: number, size: number) => ((value % size) + size) % size;
 
 function FlatPack({ pack }: { pack: BoosterPack }) {
@@ -129,8 +131,8 @@ export function Packs({
           <div className="store-pack-view" aria-hidden="true">
             {hasWebGL ? (
               <SceneBoundary fallback={<FlatPack pack={pack} />}>
-                <Suspense fallback={<FlatPack pack={pack} />}>
-                  <BoosterCarousel3D
+                <Suspense>
+                  <BoosterShelf
                     packs={mine.map(carouselPack)}
                     tagline={msg("FIVE CARDS")}
                     position={position}

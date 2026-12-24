@@ -36,7 +36,7 @@ import "./features/match/styles/match-phone.css";
 import { watchUiScale } from "./lib/uiScale";
 import { installStage } from "./lib/stage";
 import { RotateNotice } from "./components/RotateNotice";
-import { LoadingScreen } from "./components/LoadingScreen";
+import { SceneVeil } from "./components/SceneVeil";
 import { installTouchDrag } from "./lib/touchDrag";
 import "./app/styles/loading.css";
 import "./app/styles/stage.css";
@@ -50,7 +50,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <App />
       </AudioProvider>
       <RotateNotice />
-      <LoadingScreen />
+      <SceneVeil />
     </ApplicationPreferences>
   </React.StrictMode>,
 );

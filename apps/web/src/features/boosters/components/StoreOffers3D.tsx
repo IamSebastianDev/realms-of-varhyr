@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import {
-  PackLighting,
   packMaterials,
-  packRenderer,
   SIZE,
   THIN,
   usePackArt,
@@ -145,7 +143,8 @@ function Offer({
   );
 }
 
-function Offers({
+/** The store's offers, made of the very packs that are opened later: the one at `position` in the middle, the others beside it. */
+export function StoreOffers({
   pack,
   counts,
   tagline,
@@ -184,21 +183,4 @@ function Offers({
       pick={pick}
     />
   ));
-}
-
-/** The store's offers, made of the very packs that are opened later: the one at `position` in the middle, the others beside it. */
-export default function StoreOffers3D(props: Parameters<typeof Offers>[0]) {
-  return (
-    <Canvas
-      shadows
-      resize={{ offsetSize: true }}
-      dpr={[1, 2]}
-      camera={{ position: [0, 0, 5.8], fov: 28 }}
-      gl={packRenderer}
-      style={{ touchAction: "pan-y" }}
-    >
-      <PackLighting color={props.pack.color} shadows />
-      <Offers {...props} />
-    </Canvas>
-  );
 }

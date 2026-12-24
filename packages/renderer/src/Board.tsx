@@ -962,7 +962,7 @@ function SceneBoard({
     enemy: PlayerId = viewer === "p1" ? "p2" : "p1";
   const effect = usePresentation(view.events, reduced);
   const soon = upcoming?.join("\n") ?? "";
-  useEffect(() => preparePictures(soon ? soon.split("\n") : []), [soon]);
+  useEffect(() => void preparePictures(soon ? soon.split("\n") : []), [soon]);
   const wrapper = useRef<HTMLDivElement>(null),
     [origin, setOrigin] = useState<Origin>({ x: 0, y: 0 });
   const lighting = useMemo(() => new ArenaLighting(), []);

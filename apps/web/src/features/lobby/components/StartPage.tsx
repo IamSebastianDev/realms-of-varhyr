@@ -18,7 +18,7 @@ import { useAdventureRun } from "../../adventure/stores/adventureStore";
 import { useDraftInProgress } from "../../draft/stores/draftStore";
 import "../styles/start-hall.css";
 import { cardArtUrl } from "../../../lib/cardArtUrl";
-import type { Painting } from "../lib/livingPainting";
+import { market, morning, road } from "../lib/menuPaintings";
 import { LivingPainting } from "./LivingPainting";
 
 type Props = {
@@ -34,10 +34,6 @@ type Props = {
 };
 
 const art = (id: string) => ({ backgroundImage: `url(${cardArtUrl(id)})` });
-
-const morning: Painting = { id: "tower-of-the-first-morning", glow: [0.705, 0.075, 0.2, 0.34] },
-  market: Painting = { id: "merchant-of-tris-vale", glow: [0.33, 0.15, 0.17, 0.3] },
-  road: Painting = { id: "the-lonely-wanderer", glow: [0.9, 0.08, 0.34, 0.2] };
 
 /** A gilt medallion showing the reward; the arc around it fills as the goal progresses. */
 function Medal({

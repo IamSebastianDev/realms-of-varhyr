@@ -48,6 +48,11 @@ export function webpArtPlugin({ quality = 82 }: { quality?: number } = {}): Plug
                 .webp({ quality, effort: 5 })
                 .toFile(join(cards, folder, "data.webp"))
             ).size;
+            // Shown at once while the full picture is still on its way (packages/renderer/src/smallArt.ts).
+            await sharp(source)
+              .resize({ width: 320 })
+              .webp({ quality: 72, effort: 5 })
+              .toFile(join(cards, folder, "small.webp"));
             await rm(source);
           }),
         );

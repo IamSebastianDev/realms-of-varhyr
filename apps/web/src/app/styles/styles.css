@@ -40,7 +40,7 @@ select option {
   position: absolute;
   z-index: -3;
   inset: 0;
-  background: url("/art/varhyr-valley.png") center/cover no-repeat;
+  background: url("/art/varhyr-valley.webp") center/cover no-repeat;
   opacity: 0.66;
 }
 .world-vignette {
@@ -1837,13 +1837,6 @@ select option {
   to {
     transform: scale(1);
   }
-}
-.board-loading {
-  height: 100%;
-  display: grid;
-  place-items: center;
-  font: italic 18px var(--serif);
-  color: #94928e;
 }
 @container stage (min-width: 701px) {
   .inspector:has(.inspect-card) {

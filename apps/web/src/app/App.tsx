@@ -11,7 +11,8 @@ import type { MatchSetup } from "../features/match/lib/session";
 import type { MatchSession } from "../features/match/session/MatchSession";
 import { Onboarding } from "../features/onboarding/components/Onboarding";
 import { hasAccount } from "../features/onboarding/lib/onboardingState";
-import { sceneTransition } from "../lib/sceneTransition";
+import { bringMatch } from "../lib/assets";
+import { enterScene } from "../lib/veil";
 import { CardStylesProvider } from "./providers/CardStylesProvider";
 
 /** Chooses what fills the window: first-run onboarding, the lobby, or the match in progress. */
@@ -24,9 +25,27 @@ export function App() {
   const [unfinished, setUnfinished] = useState(() => (hasAccount() ? loadSavedMatch() : null));
   const liveRef = useRef(live);
   liveRef.current = live;
+  /** Already begun, but its pictures are still on their way. */
+  const coming = useRef<LiveMatch | null>(null);
   const replace = (next: LiveMatch | null) => {
-    liveRef.current?.match.leave();
-    sceneTransition(() => setLive(next));
+    const swap = () => {
+      coming.current = null;
+      liveRef.current = next;
+      setLive(next);
+    };
+    (coming.current ?? liveRef.current)?.match.leave();
+    coming.current = next;
+    if (!next) return enterScene(null, swap);
+    const { matchId, state } = next.match.getSnapshot(),
+      // On the board or in a hand: what lies there when the curtain opens.
+      cards = Object.values(state.players).flatMap((player) => [...player.board, ...player.hand]);
+    enterScene(
+      bringMatch(
+        matchId,
+        cards.flatMap((id) => (id && state.cards[id]?.definitionId) || []),
+      ),
+      swap,
+    );
   };
   const begin = (setup: MatchSetup) => {
     const { session, script } = createLocalMatch(setup, reduced);

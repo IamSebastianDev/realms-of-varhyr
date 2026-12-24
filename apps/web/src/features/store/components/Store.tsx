@@ -15,7 +15,11 @@ import packArt from "../../../../../../assets/boosters/store-pack.webp";
 import { carouselPack, hasWebGL, SceneBoundary } from "../../boosters/components/packScene";
 import "../styles/store.css";
 
-const StoreOffers3D = lazy(() => import("../../boosters/components/StoreOffers3D"));
+const StoreShelf = lazy(() =>
+  import("../../boosters/components/BoosterShelf").then((module) => ({
+    default: module.StoreShelf,
+  })),
+);
 /** Stands in where nothing can be drawn in 3D. */
 const picture = <img className="store-pack-art" src={packArt} alt="" draggable={false} />;
 
@@ -91,7 +95,7 @@ export function Store({ collection, saved, message, reduced, buy }: Props) {
                 {hasWebGL ? (
                   <SceneBoundary fallback={picture}>
                     <Suspense>
-                      <StoreOffers3D
+                      <StoreShelf
                         pack={carouselPack(pack)}
                         counts={offers.map((entry) => entry.count)}
                         tagline={msg("FIVE CARDS")}

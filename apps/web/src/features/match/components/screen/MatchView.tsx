@@ -1,6 +1,7 @@
 import { type CSSProperties } from "react";
 import { pictureRect } from "@realms/renderer/arena/camera";
 
+import { Curtain } from "./Curtain";
 import { FaceOff } from "./FaceOff";
 import { TopBar } from "./TopBar";
 import { ConnectionStrip } from "./ConnectionStrip";
@@ -66,6 +67,7 @@ export function MatchView() {
       <TutorialCoach />
       <FightEffects />
       <Panels />
+      <Curtain />
       <FaceOff />
     </div>
   );

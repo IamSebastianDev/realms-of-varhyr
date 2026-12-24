@@ -430,8 +430,30 @@ function printOf(pack: CarouselPack, tagline: string): Print {
   print.whole = (!pack.art || !!image) && document.fonts?.status !== "loading";
   prints.delete(key);
   prints.set(key, print);
-  if (prints.size > KEPT) prints.delete(prints.keys().next().value!);
+  if (prints.size > KEPT) {
+    const [oldest, gone] = prints.entries().next().value!;
+    const textures = texturesOf.get(gone);
+    if (textures) for (const texture of Object.values(textures)) texture.dispose();
+    prints.delete(oldest);
+  }
   return print;
+}
+
+const texturesOf = new WeakMap<Print, Record<"map" | "relief" | "metal", THREE.CanvasTexture>>();
+/** Kept as long as the print itself, so a pack that is shown again is already on the graphics card. */
+function texturesFor(print: Print) {
+  let made = texturesOf.get(print);
+  if (!made) {
+    const texture = (canvas: HTMLCanvasElement) => {
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.anisotropy = 8;
+      return texture;
+    };
+    made = { map: texture(print.map), relief: texture(print.relief), metal: texture(print.metal) };
+    made.map.colorSpace = THREE.SRGBColorSpace;
+    texturesOf.set(print, made);
+  }
+  return made;
 }
 
 /** One painted face per pack; slots of the same pack share it. */
@@ -442,17 +464,12 @@ export function usePackArt(packs: CarouselPack[], tagline: string) {
     () =>
       packs.map((pack) => {
         const print = printOf(pack, tagline),
-          [map, relief, metal] = [print.map, print.relief, print.metal].map((canvas) => {
-            const texture = new THREE.CanvasTexture(canvas);
-            texture.anisotropy = 8;
-            return texture;
-          });
-        map.colorSpace = THREE.SRGBColorSpace;
+          textures = texturesFor(print);
         const paint = () => {
           printOf(pack, tagline);
-          for (const texture of [map, relief, metal]) texture.needsUpdate = true;
+          for (const texture of Object.values(textures)) texture.needsUpdate = true;
         };
-        return { map, relief, metal, paint, whole: print.whole };
+        return { ...textures, paint, whole: print.whole };
       }),
     [key],
   ); // eslint-disable-line react-hooks/exhaustive-deps
@@ -475,11 +492,6 @@ export function usePackArt(packs: CarouselPack[], tagline: string) {
       live = false;
     };
   }, [art, invalidate]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(
-    () => () =>
-      art.forEach((item) => [item.map, item.relief, item.metal].forEach((map) => map.dispose())),
-    [art],
-  );
   return art;
 }
 
@@ -516,14 +528,10 @@ export const packMaterials = (art: Art, finish: PackVariant["finish"]) => {
   return [printed(), printed()];
 };
 
-/** One geometry per kind of seal in a scene; packs of the same kind share it. */
+const models = new Map<SealStyle, THREE.BufferGeometry>();
+/** One geometry per kind of seal; every pack of that kind shares it, in every scene. */
 export function usePackModels(seals: SealStyle[]) {
-  const key = [...new Set(seals)].sort().join(),
-    models = useMemo(
-      () => new Map(key.split(",").map((seal) => [seal, packModel(seal as SealStyle)])),
-      [key],
-    );
-  useEffect(() => () => models.forEach((geometry) => geometry.dispose()), [models]);
+  for (const seal of seals) if (!models.has(seal)) models.set(seal, packModel(seal));
   return models;
 }
 
@@ -585,7 +593,8 @@ function Slot({ variant, geometry, offset, art, current, reduced, pick }: SlotPr
   );
 }
 
-function Row({
+/** An endless row of lit foil boosters; the one at `position` faces front and the rest recede. */
+export function BoosterRow({
   packs,
   tagline,
   position,
@@ -634,38 +643,6 @@ function Row({
   );
 }
 
-/** An endless row of lit foil boosters; the one at `position` faces front and the rest recede. */
-export default function BoosterCarousel3D({
-  packs,
-  tagline,
-  position,
-  pick,
-  reduced,
-  resting,
-}: {
-  packs: CarouselPack[];
-  tagline: string;
-  position: number;
-  pick: (offset: number) => void;
-  reduced: boolean;
-  /** Something lies over the whole row: it stands still and leaves the graphics card alone. */
-  resting: boolean;
-}) {
-  return (
-    <Canvas
-      frameloop={resting ? "demand" : "always"}
-      resize={{ offsetSize: true }}
-      dpr={[1, 2]}
-      camera={{ position: [0, 0, 5.8], fov: 28 }}
-      gl={packRenderer}
-      style={{ touchAction: "pan-y" }}
-    >
-      <PackLighting color={packs[mod(position, packs.length)].color} />
-      <Row packs={packs} tagline={tagline} position={position} pick={pick} reduced={reduced} />
-    </Canvas>
-  );
-}
-
 /** One strong light from above and a coloured one from below left: the folds of the foil need shade to be seen. */
 export function PackLighting({
   color,
@@ -698,6 +675,27 @@ export const packRenderer = {
   alpha: true,
   toneMapping: THREE.NeutralToneMapping,
 } as const;
+
+/** Its canvas (.scene-arrival) stays unseen until the scene has been drawn, then comes up softly instead of popping in. */
+export function Arrival() {
+  const { gl, scene, camera, invalidate } = useThree(),
+    drawn = useRef(0),
+    ready = useRef(false);
+  useEffect(() => {
+    const go = () => {
+      ready.current = true;
+      invalidate();
+    };
+    void gl.compileAsync(scene, camera).then(go, go);
+  }, [gl, scene, camera, invalidate]);
+  useFrame(() => {
+    if (!ready.current || drawn.current > 2) return;
+    invalidate();
+    if (++drawn.current > 2)
+      gl.domElement.closest<HTMLElement>(".scene-arrival")!.dataset.arrived = "true";
+  });
+  return null;
+}
 
 /** A reward bundle uses exactly the shelf's packs and lighting. */
 function RewardBundle({
@@ -768,12 +766,14 @@ export function BoosterReward3D({
 }) {
   return (
     <Canvas
+      className="scene-arrival"
       resize={{ offsetSize: true }}
       frameloop={reduced ? "demand" : "always"}
       dpr={[1, 2]}
       camera={{ position: [0, 0, 5.8], fov: 28 }}
       gl={packRenderer}
     >
+      <Arrival />
       <PackLighting color={pack.color} />
       <RewardBundle pack={pack} count={count} tagline={tagline} reduced={reduced} />
     </Canvas>

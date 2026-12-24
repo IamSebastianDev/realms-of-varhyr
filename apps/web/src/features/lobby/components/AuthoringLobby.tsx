@@ -1,4 +1,5 @@
-import { sceneTransition } from "../../../lib/sceneTransition";
+import { bring, type AssetGroup } from "../../../lib/assets";
+import { enterScene } from "../../../lib/veil";
 import { t as msg, useLanguage } from "@realms/ui/i18n";
 import { usePreferences } from "@realms/ui/preferences";
 import { useEffect, useState } from "react";
@@ -18,6 +19,13 @@ import { startTutorial } from "../../tutorial/tutorial";
 import { missingDeckCopies } from "../../collection/lib/collection";
 import { useCollection } from "../../collection/stores/collectionStore";
 import type { MatchSession } from "../../match/session/MatchSession";
+
+/** What has to be there before a screen opens; the others show nothing that would be missed. */
+const needs: Partial<Record<Screen, AssetGroup>> = {
+  packs: "menu",
+  store: "menu",
+  adventure: "adventure",
+};
 
 /** Browsing/editing content must work even when no legal match can be created. */
 export function AuthoringLobby({
@@ -123,7 +131,9 @@ export function AuthoringLobby({
         reduced={reduced}
         screen={screen}
         navigate={(next) => {
-          if (next !== "match" && next !== screen) sceneTransition(() => setScreen(next));
+          if (next === "match" || next === screen) return;
+          const group = needs[next];
+          enterScene(group ? bring(group) : null, () => setScreen(next));
         }}
         canResume={false}
         resumeLabel=""

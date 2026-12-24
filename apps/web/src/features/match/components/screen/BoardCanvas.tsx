@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-import { t as msg } from "@realms/ui/i18n";
+import { Suspense, useEffect } from "react";
 import { registry } from "@realms/content";
 import { lazy } from "react";
 const Board = lazy(() =>
@@ -43,11 +42,11 @@ export function BoardCanvas({ faces }: { faces: SlotFaces }) {
     visibleAttacks,
     visibleBlocks,
   } = useMatch();
+  // Back from a menu page the battlefield is built anew.
+  useEffect(() => () => setFieldShown(false), [setFieldShown]);
   return (
     <>
-      <Suspense
-        fallback={<div className="board-loading">{msg("The sanctum is taking shape…")}</div>}
-      >
+      <Suspense>
         <Board
           field={arena}
           framing={framing}
