@@ -23,7 +23,7 @@
   padding-bottom: 25px;
 }
 .start-welcome h1 {
-  font-size: clamp(42px, 5.4cqw, 70px);
+  font-size: clamp(42px, 5.4cqw * var(--cq-text), 70px);
   line-height: 1.02;
   margin: 17px 0 20px;
   text-shadow: 0 3px 30px rgb(var(--shade-rgb) / 0.33);

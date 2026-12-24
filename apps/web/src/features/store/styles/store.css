@@ -328,25 +328,13 @@
   cursor: default;
 }
 
-/* The store's boosters are pictures; the offer in focus sits in the middle and the other waits beside it, dimmer and smaller. */
+/* The picture of a booster, where it cannot be drawn in 3D. */
 .store-pack-art {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
   object-fit: contain;
   user-select: none;
   pointer-events: none;
-  opacity: calc(1 - var(--near) * 0.4);
-  transform: translateX(calc(var(--slot) * 30%)) scale(calc(1 - var(--near) * 0.2));
-  transition:
-    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.4s ease;
-}
-.store-pack-art.side {
-  pointer-events: auto;
-  cursor: pointer;
-}
-.store-pack-art.still {
-  transition: none;
 }

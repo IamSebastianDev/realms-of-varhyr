@@ -258,7 +258,7 @@
 }
 .ms-head h2 {
   margin: 0 0 6px -4px;
-  font: 500 clamp(64px, 8cqw, 122px)/0.95 var(--serif);
+  font: 500 clamp(64px, 8cqw * var(--cq-text), 122px)/0.95 var(--serif);
   letter-spacing: 0.015em;
   color: var(--gilt-white);
   text-shadow:
@@ -362,9 +362,7 @@
   height: 82px;
 }
 .ms-prize img {
-  width: 86px;
-  height: 92px;
-  object-fit: cover;
+  height: 100px;
   user-select: none;
 }
 .ms-prize :is(.crown-icon, img) {
@@ -576,8 +574,7 @@
     height: 50px;
   }
   .ms-prize img {
-    width: 54px;
-    height: 58px;
+    height: 62px;
   }
   .ms-prize b {
     font-size: 28px;

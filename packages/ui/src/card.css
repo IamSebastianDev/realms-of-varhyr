@@ -86,14 +86,14 @@
 .card-statline .holding-type{margin-left:auto;color:#e7d9f3;font-size:10px;gap:4px}
 .art-card{container-type:inline-size}
 .art-card .card-header{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:5px 6px;padding:10px 8px 24px;background:linear-gradient(#191714f5 0%,#191714dc 65%,transparent);text-align:left}
-.art-card .card-header h3{font:600 clamp(11px,10cqw,23px)/1.08 var(--serif);color:#fff0d4;margin:0;min-width:0;overflow-wrap:break-word;text-shadow:0 1px 3px #0008}
+.art-card .card-header h3{font:600 clamp(11px,10cqw * var(--cq-text),23px)/1.08 var(--serif);color:#fff0d4;margin:0;min-width:0;overflow-wrap:break-word;text-shadow:0 1px 3px #0008}
 .art-card.legendary-card .card-header{background:linear-gradient(#302c18f5 0%,#302c18dc 65%,transparent)}
 .art-card.legendary-card .card-header h3{color:#fff1c2}
 .art-card.holding-card .card-header{background:linear-gradient(#352f3bf5 0%,#352f3bdc 65%,transparent)}
 .art-card .card-header .card-cost{position:static;align-self:start;min-width:23px;height:auto;min-height:23px;padding:3px 5px;border-radius:5px;line-height:1}
-.art-card .card-header .cost-bundle{font-size:clamp(13px,10cqw,22px);white-space:nowrap}
+.art-card .card-header .cost-bundle{font-size:clamp(13px,10cqw * var(--cq-text),22px);white-space:nowrap}
 .art-card .card-identity{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:5px}
-.art-card .card-affiliation{display:block;font:600 clamp(5.5px,4.5cqw,9px)/1.4 'Source Serif 4',Georgia,serif;letter-spacing:.65px;color:#dedac5;text-transform:uppercase}
+.art-card .card-affiliation{display:block;font:600 clamp(5.5px,4.5cqw * var(--cq-text),9px)/1.4 'Source Serif 4',Georgia,serif;letter-spacing:.65px;color:#dedac5;text-transform:uppercase}
 .art-card .card-shade{background:linear-gradient(transparent 62%,#1f1d1a70 76%,#21201cf5 96%)}
 .art-card.legendary-card .card-shade{background:linear-gradient(transparent 62%,#3c2a0c70 76%,#252410f5 96%)}
 @container stage (max-width:480px) {.art-card .card-header{padding:7px 6px 16px;gap:4px}}
@@ -107,15 +107,15 @@
 .art-card .card-header{position:static;display:flex;flex-direction:column;align-items:stretch;padding:0 clamp(5px,4cqw,10px);gap:4px;background:none;text-align:center}
 .art-card .card-header h3{width:100%;line-height:1.08}
 .art-card .card-cost{position:absolute;top:8px;right:8px;left:auto;z-index:2;min-width:0;height:auto;min-height:0;padding:4px 5px;border-radius:3px;background:#151311dd;border-color:#dbc38c99;box-shadow:0 2px 6px #0003}
-.art-card>.card-cost .cost-bundle{font-size:clamp(13px,10cqw,22px);white-space:nowrap}
+.art-card>.card-cost .cost-bundle{font-size:clamp(13px,10cqw * var(--cq-text),22px);white-space:nowrap}
 .art-card.holding-card .card-header{background:none}
 .art-card .card-identity{align-self:center;min-width:0}
 .art-card .card-affiliation{letter-spacing:.45px;color:#d7d5d1}
 .art-card .card-title{position:static;display:flex;align-items:center;justify-content:space-between;gap:clamp(4px,4cqw,9px);padding:clamp(4px,3cqw,7px) 4px;background:#161512c9;border-top:1px solid #d5c79455;border-radius:2px}
-.art-card .card-statline{font-size:clamp(13px,10cqw,22px);gap:clamp(8px,8cqw,20px)}
+.art-card .card-statline{font-size:clamp(13px,10cqw * var(--cq-text),22px);gap:clamp(8px,8cqw,20px)}
 .art-card .card-statline svg{width:clamp(9px,6cqw,13px);height:clamp(9px,6cqw,13px)}
 .art-card .card-energy-output{margin:0;min-height:0}
-.art-card .card-energy-output .energy-bundle{font-size:clamp(13px,10cqw,22px)}
+.art-card .card-energy-output .energy-bundle{font-size:clamp(13px,10cqw * var(--cq-text),22px)}
 .art-card .card-energy-output .energy-bundle b{font-size:1em}
 .art-card .card-energy-output .energy-symbol.faction-icon,.art-card .card-cost .faction-icon,.art-card .card-cost svg,.art-card .card-energy-output svg{width:clamp(9px,6cqw,13px);height:clamp(9px,6cqw,13px);font-size:inherit}
 .art-card.holding-card .card-title{justify-content:center;background:#292633cc}
@@ -148,20 +148,20 @@
 .art-card {container-type:inline-size}
 .art-card .card-information {bottom:4cqw;left:4.5cqw;right:4.5cqw;gap:3cqw}
 .art-card .card-header {padding:0 3cqw;gap:1.5cqw}
-.art-card .card-header h3 {font:600 10.5cqw/1.08 var(--serif)}
-.art-card .card-affiliation {font:600 4.6cqw/1.4 'Source Serif 4',Georgia,serif;letter-spacing:.1em}
+.art-card .card-header h3 {font:600 calc(10.5cqw * var(--cq-text))/1.08 var(--serif)}
+.art-card .card-affiliation {font:600 calc(4.6cqw * var(--cq-text))/1.4 'Source Serif 4',Georgia,serif;letter-spacing:.1em}
 .art-card .card-cost {top:4cqw;right:4cqw;padding:2cqw 2.6cqw;border-radius:2cqw}
-.art-card .card-cost .cost-bundle {font:700 10cqw/1 'Source Serif 4',Georgia,serif;gap:1.6cqw}
-.art-card .card-cost .cost-free {font-size:10cqw}
+.art-card .card-cost .cost-bundle {font:700 calc(10cqw * var(--cq-text))/1 'Source Serif 4',Georgia,serif;gap:1.6cqw}
+.art-card .card-cost .cost-free {font-size:calc(10cqw * var(--cq-text))}
 .art-card .card-title {gap:4cqw;padding:3cqw 2.5cqw}
-.art-card .card-statline {font:700 10cqw/1 'Source Serif 4',Georgia,serif;gap:7cqw}
+.art-card .card-statline {font:700 calc(10cqw * var(--cq-text))/1 'Source Serif 4',Georgia,serif;gap:7cqw}
 .art-card .card-statline span {gap:1.6cqw}
 .art-card .card-statline svg {width:6.5cqw;height:6.5cqw}
-.art-card .card-energy-output .energy-bundle {font:700 10cqw/1 'Source Serif 4',Georgia,serif;gap:7cqw}
+.art-card .card-energy-output .energy-bundle {font:700 calc(10cqw * var(--cq-text))/1 'Source Serif 4',Georgia,serif;gap:7cqw}
 .art-card .card-energy-output .energy-bundle b {font:inherit}
 .art-card .card-energy-output .energy-token {gap:1.6cqw}
 .art-card .card-energy-output .energy-symbol.faction-icon,.art-card .card-energy-output svg,.art-card .card-cost .faction-icon,.art-card .card-cost svg {width:6.5cqw;height:6.5cqw;font-size:inherit}
-.art-card .card-energy-output .output-or {font-size:4.5cqw}
+.art-card .card-energy-output .output-or {font-size:calc(4.5cqw * var(--cq-text))}
 
 /* The same face laid over the 3D board art */
 .card-face-overlay {position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;border-radius:3px;background:none;box-shadow:none;pointer-events:none;transition:filter .15s}
@@ -245,7 +245,7 @@
   background:radial-gradient(circle at 34% 26%,#4a3f2b,#14110c 70%);border:1.5px solid currentColor;
   box-shadow:0 0 0 1px #000b,0 10cqw 19cqw #000c,inset 0 0 0 8cqw #0d0b08,inset 0 0 0 calc(8cqw + 1px) color-mix(in srgb,currentColor 45%,transparent)}
 .art-card>.card-cost .cost-bundle>span+span{margin-top:12%}
-.art-card>.card-cost .cost-bundle>.cost-generic{color:var(--ink-hi);font:700 56cqw/1 'Source Serif 4',Georgia,serif}
+.art-card>.card-cost .cost-bundle>.cost-generic{color:var(--ink-hi);font:700 calc(56cqw * var(--cq-text))/1 'Source Serif 4',Georgia,serif}
 .art-card>.card-cost .cost-bundle>span svg{position:static;width:58cqw;height:58cqw;padding:0;border:0;background:none;border-radius:0;filter:drop-shadow(0 1px 1px var(--black))}
 .card-face-overlay>.card-cost{right:3%;width:12%}
 

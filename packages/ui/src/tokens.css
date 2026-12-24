@@ -2,6 +2,9 @@
    Stylesheets reference these; scripts/check-css.mjs stops new raw values creeping back in.
    Breakpoints cannot be variables in container queries. Layout queries (@container stage) measure the game stage, never the window. Use only these: 480 / 700 / 860 / 950 px (width), 620px (short height). */
 :root {
+  /* Multiply every font size in container units by this (calc(3cqw * var(--cq-text))): Safari enlarges them twice on a
+     zoomed page. stage.ts measures it. */
+  --cq-text: 1;
   /* Surfaces */
   --bg: #0b0a09;
   --surface: #0c0b0a;

@@ -98,7 +98,11 @@ export class SceneBoundary extends Component<
 let packsLoading: Promise<void> | null = null;
 export function preloadPacks(): Promise<void> {
   if (!hasWebGL) return Promise.resolve();
-  packsLoading ??= Promise.all([import("./BoosterPack3D"), import("./OpeningScene3D")])
+  packsLoading ??= Promise.all([
+    import("./BoosterPack3D"),
+    import("./OpeningScene3D"),
+    import("./StoreOffers3D"),
+  ])
     .then(async ([pack]) => {
       await Promise.all(
         Object.values(packLook)

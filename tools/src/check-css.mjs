@@ -23,6 +23,10 @@ for (const f of keep) {
     important: count(s, /!important/g),
     zfixed: count(s, /z-index:\s*(?:[2-9]\d|\d{3,})\b/g),
     vh: count(s, /\b100d?vh\b/g),
+    // Safari zooms font sizes in container units twice unless they are multiplied by --cq-text.
+    cqtext: (s.match(/(?<![\w-])font(?:-size)?:[^;{}]*/g) ?? []).filter((v) =>
+      /cq[whi]\b(?!\s*\*\s*var\(--cq-text\))/.test(v),
+    ).length,
   };
 }
 const bp = "tools/src/css-baseline.json";
@@ -36,9 +40,11 @@ let bad = 0;
 for (const [f, c] of Object.entries(now)) {
   const b = base[f] ?? { hex: 0, important: 0, zfixed: 0, vh: 0 };
   for (const k of Object.keys(c))
-    if (c[k] > b[k]) {
+    if (c[k] > (b[k] ?? 0)) {
       bad++;
-      console.log(`${f}: ${k} ${b[k]} -> ${c[k]} (use a token from packages/ui/src/tokens.css)`);
+      console.log(
+        `${f}: ${k} ${b[k] ?? 0} -> ${c[k]} (use a token from packages/ui/src/tokens.css)`,
+      );
     }
 }
 if (bad) {

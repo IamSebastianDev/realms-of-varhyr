@@ -80,7 +80,7 @@
   min-width: 0;
 }
 .stats-hero-body h2 {
-  font: 500 clamp(24px, 3cqw, 32px)/1.15 var(--serif);
+  font: 500 clamp(24px, 3cqw * var(--cq-text), 32px)/1.15 var(--serif);
   color: #f3e6bf;
 }
 .stats-facts {

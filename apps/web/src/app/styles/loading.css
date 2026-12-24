@@ -56,7 +56,7 @@
 }
 .loading-center h1 {
   margin: 4px 0 0;
-  font: 500 clamp(26px, 3.4cqw, 38px)/1.1 var(--serif);
+  font: 500 clamp(26px, 3.4cqw * var(--cq-text), 38px)/1.1 var(--serif);
   color: var(--gilt-white);
   letter-spacing: 0.04em;
   text-align: center;

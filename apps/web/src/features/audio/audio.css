@@ -78,7 +78,7 @@
   color: #c8b987;
 }
 .splash-content h1 {
-  font: 500 clamp(65px, 12cqw, 116px)/1.1 var(--serif);
+  font: 500 clamp(65px, 12cqw * var(--cq-text), 116px)/1.1 var(--serif);
   letter-spacing: 0.12em;
   padding-left: 0.12em;
   text-shadow: 0 3px 40px #d8bb4425;

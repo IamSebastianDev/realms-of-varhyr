@@ -101,7 +101,7 @@
   filter: drop-shadow(0 2px 8px var(--black));
 }
 .home-mode b {
-  font: 600 clamp(26px, 4.2cqh, 40px)/1.05 var(--serif);
+  font: 600 clamp(26px, 4.2cqh * var(--cq-text), 40px)/1.05 var(--serif);
   text-shadow: 0 2px 18px var(--black);
 }
 .home-mode small {

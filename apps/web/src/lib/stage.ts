@@ -63,6 +63,12 @@ export function installStage() {
   const probe = document.createElement("div");
   probe.className = "stage-safe-probe";
   frame.appendChild(probe);
+  // On a zoomed page Safari enlarges font sizes in container units twice. Seen on a box whose width and font size should
+  // be the same length; every such font size is multiplied by --cq-text to make up for it.
+  const text = document.createElement("div");
+  text.style.cssText =
+    "position:absolute;visibility:hidden;pointer-events:none;width:10cqw;font-size:10cqw";
+  stage.appendChild(text);
   /** Where the frame was when the geometry was last worked out. */
   let origin = { left: 0, top: 0 };
   const apply = () => {
@@ -97,6 +103,9 @@ export function installStage() {
     root.setProperty("--safe-t", `${safe.top}px`);
     root.setProperty("--safe-r", `${safe.right}px`);
     root.setProperty("--safe-b", `${safe.bottom}px`);
+    const { width: wide, fontSize } = getComputedStyle(text),
+      share = parseFloat(wide) / parseFloat(fontSize);
+    root.setProperty("--cq-text", Math.abs(share - 1) > 0.01 ? share.toFixed(4) : "1");
     origin = { left: box.left, top: box.top };
     setStageGeometry({ scale, left: box.left + x, top: box.top + y, width, height, safe });
   };

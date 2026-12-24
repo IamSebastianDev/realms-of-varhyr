@@ -517,7 +517,7 @@ export const packMaterials = (art: Art, finish: PackVariant["finish"]) => {
 };
 
 /** One geometry per kind of seal in a scene; packs of the same kind share it. */
-function usePackModels(seals: SealStyle[]) {
+export function usePackModels(seals: SealStyle[]) {
   const key = [...new Set(seals)].sort().join(),
     models = useMemo(
       () => new Map(key.split(",").map((seal) => [seal, packModel(seal as SealStyle)])),
@@ -667,11 +667,26 @@ export default function BoosterCarousel3D({
 }
 
 /** One strong light from above and a coloured one from below left: the folds of the foil need shade to be seen. */
-export function PackLighting({ color }: { color: string }) {
+export function PackLighting({
+  color,
+  shadows = false,
+}: {
+  color: string;
+  /** Packs that lie on each other shade each other. */
+  shadows?: boolean;
+}) {
   return (
     <>
       <Environment />
-      <directionalLight position={[2.4, 4.6, 3.6]} intensity={1.9} color="#fff0d8" />
+      <directionalLight
+        position={[2.4, 4.6, 3.6]}
+        intensity={1.9}
+        color="#fff0d8"
+        castShadow={shadows}
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.002}
+        shadow-normalBias={0.02}
+      />
       <directionalLight position={[-3, -1, 5]} intensity={0.75} color="#dfe6f2" />
       <pointLight position={[-3, -2, 3]} intensity={7} color={color} />
     </>

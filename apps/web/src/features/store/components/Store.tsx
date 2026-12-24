@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { lazy, Suspense, useState, type CSSProperties } from "react";
 import { Gift } from "lucide-react";
 import { t as msg, useLanguage } from "@realms/ui/i18n";
 import { boosterPacks, type BoosterPack } from "@realms/content/boosters";
@@ -12,11 +12,12 @@ import { CrownAmount } from "../../../components/Crowns";
 import { ShelfFrame } from "./ShelfFrame";
 import { CardBacksShop } from "./CardBacksShop";
 import packArt from "../../../../../../assets/boosters/store-pack.webp";
-import stackArt from "../../../../../../assets/boosters/store-stack.webp";
+import { carouselPack, hasWebGL, SceneBoundary } from "../../boosters/components/packScene";
 import "../styles/store.css";
 
-/** The two offers as pictures, rendered once from the booster model: one pack, and ten piled up. */
-const offerArt = [packArt, stackArt];
+const StoreOffers3D = lazy(() => import("../../boosters/components/StoreOffers3D"));
+/** Stands in where nothing can be drawn in 3D. */
+const picture = <img className="store-pack-art" src={packArt} alt="" draggable={false} />;
 
 type Props = {
   collection: Collection;
@@ -87,23 +88,22 @@ export function Store({ collection, saved, message, reduced, buy }: Props) {
               }}
             >
               <div className="store-pack-view" aria-hidden="true">
-                {offers.map((entry, index) => (
-                  <img
-                    key={entry.count}
-                    className={`store-pack-art ${index === position ? "" : "side"} ${reduced ? "still" : ""}`}
-                    onClick={() => setPosition(index)}
-                    src={offerArt[index]}
-                    alt=""
-                    decoding="async"
-                    draggable={false}
-                    style={
-                      {
-                        "--slot": index - position,
-                        "--near": Math.min(1, Math.abs(index - position)),
-                      } as CSSProperties
-                    }
-                  />
-                ))}
+                {hasWebGL ? (
+                  <SceneBoundary fallback={picture}>
+                    <Suspense>
+                      <StoreOffers3D
+                        pack={carouselPack(pack)}
+                        counts={offers.map((entry) => entry.count)}
+                        tagline={msg("FIVE CARDS")}
+                        position={position}
+                        pick={setPosition}
+                        reduced={reduced}
+                      />
+                    </Suspense>
+                  </SceneBoundary>
+                ) : (
+                  picture
+                )}
               </div>
             </ShelfFrame>
             <div className="store-bay-info" aria-live="polite">
