@@ -514,9 +514,6 @@
   gap: 12px;
   margin-top: 4px;
 }
-.ms-actions .outline-button {
-  background: rgb(var(--shade-rgb) / 0.6);
-}
 .ms-blocked {
   width: 100%;
   margin: 0;
@@ -662,30 +659,20 @@
   align-items: center;
   gap: 8px;
   padding: 9px 16px;
-  border-radius: 999px;
   font: 500 12px var(--sans, inherit);
   color: #f3e4b6;
-  background: #0b0b0ad9;
-  border: 1px solid #e2c98c66;
-  box-shadow: 0 8px 24px #0006;
   backdrop-filter: blur(6px);
   cursor: pointer;
   transition:
     background 0.15s,
     border-color 0.15s;
 }
-.peek-toggle:hover {
-  background: #1f1d1af0;
-  border-color: #e2c98ccc;
-}
 .peek-toggle:focus-visible {
   outline: 2px solid #e2c98c;
   outline-offset: 2px;
 }
 button.peek-toggle.on {
-  background: linear-gradient(180deg, #e6cf94, #c9a85f);
   color: #171614;
-  border-color: #f3e4b6;
 }
 button.peek-toggle.on,
 button.peek-toggle.on svg {

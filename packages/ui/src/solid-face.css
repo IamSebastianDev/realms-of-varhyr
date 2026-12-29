@@ -1,0 +1,44 @@
+/* A solid card (packages/renderer/src/card): its picture is larger than the card, with room for its shadow and for corners
+   that come nearer. The box of the card stays what it was, so every layout holds. MARGIN in engine.ts is the 13% here. */
+.solid-face {
+  position: absolute;
+  z-index: 0;
+  left: -13%;
+  width: 126%;
+  top: calc(-13% * 512 / 720);
+  height: calc(100% + 26% * 512 / 720);
+  pointer-events: none;
+}
+.solid-face > .card-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.22s ease-out;
+}
+.solid-face > .card-picture[data-ready] {
+  opacity: 1;
+}
+.solid-face > .card-picture[data-ready="at-once"] {
+  transition: none;
+}
+/* What the page drew for a flat card comes with the solid one. Rings that say something about it (chosen, playable) stay. */
+.art-card.art-card.solid-card {
+  overflow: visible;
+  border-color: transparent;
+  border-radius: 3.6% / 2.56%;
+  background: none;
+}
+.art-card.art-card.solid-card:not(.selected, .picked, .playable) {
+  box-shadow: none;
+}
+/* Nothing shines through a solid card. */
+.collection-card-grid article:not(.unowned-card) .art-card.solid-card.solid-card {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .solid-face > .card-picture {
+    transition: none;
+  }
+}

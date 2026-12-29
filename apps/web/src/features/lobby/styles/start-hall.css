@@ -138,103 +138,150 @@
 .home-mode:hover .go {
   transform: translateX(5px);
 }
+/* Today's goals and the next achievement: what it pays, what to do, how far along. */
 .home-progress {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: clamp(20px, 4cqw, 64px);
-  padding: 0 4px;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1.2fr);
+  gap: clamp(20px, 2.4cqw, 40px);
 }
-.home-achievement h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 14px;
-  padding-bottom: 10px;
-  font: 600 20px/1 var(--serif);
-  color: #f2e4b8;
-  border-bottom: 1px solid rgb(var(--edge-rgb) / 0.27);
-}
-.home-achievement h2 em {
-  font: 500 10px/1 var(--sans, inherit);
-  font-style: normal;
-  padding: 3px 7px;
-  border-radius: 9px;
-  color: #c9ad6a;
-  box-shadow: inset 0 0 0 1px #c9ad6a55;
-}
-.home-achievement > div {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-.home-achievement b {
-  font: 600 15px/1.2 var(--sans, inherit);
-  color: #f1ead0;
-}
-.home-achievement small {
-  color: #c9c7c2;
-  font-size: 12px;
-}
-.home-goals ul {
-  grid-auto-flow: column;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.home-goals h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 14px;
-  padding-bottom: 10px;
-  font: 600 20px/1 var(--serif);
-  color: #f2e4b8;
-  border-bottom: 1px solid rgb(var(--edge-rgb) / 0.27);
+.home-progress h2 {
+  margin: 0 0 12px;
+  font: 600 21px/1 var(--serif);
+  color: var(--gilt-pale);
   text-shadow: 0 2px 12px var(--black);
-}
-.home-goals h2 em {
-  font: 500 10px/1 var(--sans, inherit);
-  font-style: normal;
-  padding: 3px 7px;
-  border-radius: 9px;
-  color: #c9ad6a;
-  box-shadow: inset 0 0 0 1px #c9ad6a55;
 }
 .home-goals ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: clamp(10px, 2.2cqh, 18px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
-.home-goals li {
+.goal {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 96px;
+  padding: 14px 20px 14px 16px;
+  border-radius: 5px;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  align-items: start;
-  gap: 6px 12px;
+  grid-template: "prize title" 1fr "prize foot" auto / auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+  background:
+    linear-gradient(90deg, rgb(var(--gilt-rgb) / 0.1), transparent 45%), rgb(var(--shade-rgb) / 0.8);
 }
-.home-goals .goal-text,
-.home-achievement .goal-text {
+.goal::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 11px solid transparent;
+  border-image: url("/art/plates/panel.webp") 26 / 11px stretch;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.goal > .goal-prize {
+  grid-area: prize;
+}
+.goal > .goal-title {
+  grid-area: title;
+  color: var(--gilt-pale);
+}
+.goal > b.goal-title,
+.goal > .goal-title b {
+  display: block;
+  font: 600 18px/1.15 var(--serif);
+}
+.goal > .goal-title small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.25;
+  color: rgb(var(--edge-rgb) / 0.85);
+}
+.goal-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: rgb(var(--edge-rgb) / 0.85);
+}
+.goal-foot .goal-bar {
+  flex: 1;
+}
+.home-goals .goal > .goal-title {
+  padding-right: 24px;
+}
+/* Once a day a goal can be traded for another. */
+.goal-swap {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  right: 4px;
+  width: 40px;
+  height: 40px;
   display: grid;
-  gap: 4px;
-  min-width: 0;
+  place-items: center;
+  border-radius: 50%;
+  color: rgb(var(--edge-rgb) / 0.6);
+  transition: color 0.16s;
 }
-.home-goals li b {
-  font: 600 15px/1.2 var(--sans, inherit);
-  color: #f1ead0;
-  text-shadow: 0 1px 10px var(--black);
+.goal-swap svg {
+  transition: rotate 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
-.home-goals li small {
-  color: #c9c7c2;
-  font-size: 12px;
-  text-shadow: 0 1px 8px var(--black);
+.goal-swap:hover,
+.goal-swap:focus-visible {
+  color: var(--gilt);
 }
-.home-goals li.done b {
+.goal-swap:hover svg,
+.goal-swap:focus-visible svg {
+  rotate: 120deg;
+}
+/* Paid out by itself: it rests, with its seal. */
+.goal.done > .goal-prize,
+.goal.done > .goal-title {
+  opacity: 0.55;
+}
+.goal.done .goal-foot {
+  gap: 7px;
+  color: var(--gilt);
+}
+/* Waiting to be collected: the one bright thing in the row. */
+.goal.ready {
+  grid-template: "prize title claim" 1fr / auto minmax(0, 1fr) auto;
+  background:
+    linear-gradient(90deg, rgb(var(--gilt-rgb) / 0.22), rgb(var(--gilt-rgb) / 0.06)),
+    rgb(var(--shade-rgb) / 0.8);
+  box-shadow: 0 0 24px rgb(var(--gilt-rgb) / 0.16);
+}
+.goal.ready::after {
+  border-image-source: url("/art/plates/row.webp");
+  opacity: 1;
+}
+.goal > .goal-claim {
+  min-height: 46px;
+  padding: 0 20px;
+  font: 700 17px var(--serif);
+}
+.home-goals,
+.home-achievement {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.home-achievement p {
+  margin: 0;
   color: var(--ink-3);
+  font-size: 15px;
 }
-.home-victories {
-  margin: 18px 0 0;
-  color: #bab7b1;
-  font-size: 12px;
-  text-shadow: 0 1px 8px var(--black);
+@media (prefers-reduced-motion: reduce) {
+  .goal-swap svg {
+    transition: none;
+  }
 }
 @container stage (max-width: 860px) {
   .home-stage {
@@ -250,245 +297,14 @@
     grid-template-columns: 1fr;
   }
   .home-goals ul {
-    grid-auto-flow: row;
     grid-template-columns: 1fr;
   }
 }
 @container stage (max-height: 640px) and (min-width: 861px) {
-  .home-goals h2,
-  .home-achievement h2 {
+  .home-progress h2 {
     margin-bottom: 8px;
   }
   .home-mode small {
     display: none;
   }
-}
-
-/* Claimable goals, swapping, and the achievement block. */
-.home-goals li .goal-claim,
-.home-goals li .goal-claimed,
-.home-goals li .goal-reroll {
-  grid-column: 2;
-  justify-self: start;
-  margin: 0;
-}
-.home-goals li .goal-reroll {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-}
-.goal-claimed {
-  margin-left: auto;
-  font-style: normal;
-  font-size: 11px;
-  color: var(--ink-3);
-}
-.goal-reroll {
-  margin-left: auto;
-  flex: none;
-  padding: 6px;
-  border-radius: 50%;
-  color: #a5a29c;
-  opacity: 0.55;
-  transition:
-    opacity 0.15s,
-    color 0.15s;
-}
-.goal-reroll:hover,
-.goal-reroll:focus-visible {
-  opacity: 1;
-  color: var(--gilt);
-}
-.home-achievement > div .goal-claim {
-  margin-left: auto;
-}
-.home-achievement p {
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 13px;
-}
-
-/* Finished dailies pay out by themselves and just grey out; the ring swaps a goal on hover. */
-.home-goals li.done {
-  opacity: 0.55;
-}
-.home-goals li.done .goal-text b {
-  text-decoration: line-through;
-  text-decoration-color: rgb(var(--edge-rgb) / 0.4);
-}
-.ring-button {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  line-height: 0;
-}
-.ring-button:focus-visible {
-  outline: 2px solid var(--gilt);
-  outline-offset: 2px;
-}
-
-/* Goals and the achievement are gilt medallions: the reward sits in the middle, an arc around it fills with progress. */
-.home-goals li,
-.home-achievement > div {
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
-  align-items: center;
-  gap: 3px 13px;
-}
-.goal-medal {
-  --s: 54px;
-  position: relative;
-  width: var(--s);
-  height: var(--s);
-  box-sizing: border-box;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  border-radius: 50%;
-  color: var(--gilt-bright);
-  background: radial-gradient(
-    circle at 50% 70%,
-    rgb(var(--gilt-rgb) / 0.12),
-    rgb(var(--shade-rgb) / 0.55) 75%
-  );
-  box-shadow:
-    inset 0 3px 8px rgb(0 0 0 / 0.7),
-    inset 0 0 0 1px rgb(var(--shade-rgb) / 0.6),
-    0 1px 0 rgb(var(--edge-rgb) / 0.13);
-}
-.goal-medal::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    rgb(var(--gilt-rgb) / 0.85) calc(var(--p) * 1turn),
-    rgb(var(--edge-rgb) / 0.16) 0
-  );
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
-  pointer-events: none;
-}
-.goal-medal::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border-radius: 50%;
-  border: 1px dotted rgb(var(--edge-rgb) / 0.4);
-  pointer-events: none;
-}
-.home-progress .goal-medal b {
-  font: 600 18px/1 var(--serif);
-  color: inherit;
-  font-variant-numeric: lining-nums;
-  text-shadow: 0 2px 4px rgb(0 0 0 / 0.8);
-}
-.home-progress .goal-medal small {
-  margin-top: 2px;
-  font: 500 7.5px/1 var(--serif);
-  letter-spacing: 0.04em;
-  color: var(--gilt);
-  opacity: 0.85;
-}
-.home-progress .goal-medal i {
-  position: absolute;
-  right: -6px;
-  bottom: -3px;
-  padding: 2px 5px;
-  border-radius: 8px;
-  font: 600 9px/1 var(--serif);
-  font-style: normal;
-  color: var(--gilt);
-  background: rgb(var(--shade-rgb) / 0.7);
-  box-shadow: inset 0 0 0 1px rgb(var(--gilt-rgb) / 0.45);
-}
-.goal-medal.done {
-  color: var(--ink-3);
-}
-.home-progress .goal-medal .medal-swap {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 20px;
-  height: 20px;
-  color: var(--gilt);
-  filter: none;
-  opacity: 0;
-  transform: rotate(-120deg) scale(0.7);
-  transition:
-    opacity 0.2s,
-    transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-.home-progress .goal-medal b,
-.home-progress .goal-medal small {
-  transition: opacity 0.2s;
-}
-.ring-button {
-  cursor: pointer;
-}
-.ring-button:hover .goal-medal,
-.ring-button:focus-visible .goal-medal {
-  box-shadow:
-    inset 0 3px 8px rgb(0 0 0 / 0.7),
-    inset 0 0 0 1px rgb(var(--gilt-rgb) / 0.35),
-    0 1px 0 rgb(var(--edge-rgb) / 0.13);
-}
-.ring-button:hover .goal-medal b,
-.ring-button:hover .goal-medal small,
-.ring-button:focus-visible .goal-medal b,
-.ring-button:focus-visible .goal-medal small {
-  opacity: 0;
-}
-.ring-button:hover .goal-medal::before,
-.ring-button:focus-visible .goal-medal::before {
-  border-color: rgb(var(--gilt-rgb) / 0.7);
-  animation: medal-turn 6s linear infinite;
-}
-.ring-button:hover .medal-swap,
-.ring-button:focus-visible .medal-swap {
-  opacity: 1;
-  transform: none;
-}
-@keyframes medal-turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ring-button:hover .goal-medal::before,
-  .ring-button:focus-visible .goal-medal::before {
-    animation: none;
-  }
-  .home-progress .goal-medal .medal-swap {
-    transform: none;
-    transition: opacity 0.2s;
-  }
-}
-.ring-button {
-  width: 54px;
-  height: 54px;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-.home-goals .goal-text b,
-.home-achievement .goal-text b {
-  font: 600 15px/1.15 var(--serif);
-  color: var(--gilt-pale);
-}
-.home-goals li small,
-.home-achievement .goal-text small {
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-}
-/* What can be claimed is claimed beside it. */
-.home-achievement > div {
-  grid-template-columns: 54px minmax(0, 1fr) auto;
-}
-.home-achievement .goal-claim {
-  min-height: 40px;
-  padding: 0 20px;
-  font: 600 17px var(--serif);
 }

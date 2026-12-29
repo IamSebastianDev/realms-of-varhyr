@@ -318,7 +318,6 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-color: #d9c68b55;
   font-size: 11px;
   min-height: 36px;
   padding: 8px 12px;
@@ -603,22 +602,22 @@
 
 /* Workshop: collection grid on the left, deck side panel on the right. */
 .deck-workshop.builder-page {
-  grid-template-columns: minmax(0, 1fr) clamp(300px, 25cqw, 380px);
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 27cqw, 440px);
   grid-template-rows: minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px 18px;
+  gap: 24px;
+  padding: 18px 28px 16px;
 }
 .builder-collection-gallery {
   container-type: normal;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 11.6cqw, 210px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(clamp(142px, 10.6cqw, 196px), 1fr));
   grid-auto-rows: max-content;
-  gap: 14px 18px;
+  gap: 22px 26px;
   align-items: start;
   align-content: start;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 10px 16px 10px 2px;
+  padding: 14px 18px 14px 4px;
   scrollbar-gutter: stable;
 }
 .builder-collection-gallery > .builder-card-tile {
@@ -631,13 +630,13 @@
   max-width: 360px;
 }
 .builder-deck {
-  padding: 12px;
-  gap: 10px;
+  padding: 16px 20px 14px;
+  gap: 16px;
 }
 .dk-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   flex-shrink: 0;
 }
 .dk-head .builder-deck-name {
@@ -648,7 +647,7 @@
 .dk-bar {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 14px;
   flex-shrink: 0;
 }
 .dk-bar .dk-progress {
@@ -744,8 +743,8 @@
   align-items: baseline;
   gap: 9px;
   margin: 0;
-  padding: 9px 0 7px;
-  font: 600 19px/1 var(--serif);
+  padding: 12px 0 12px;
+  font: 600 20px/1 var(--serif);
   color: var(--gilt-pale);
   background: linear-gradient(rgb(var(--shade-rgb) / 0.94) 72%, rgb(var(--shade-rgb) / 0));
 }
@@ -757,9 +756,9 @@
 .dk-group ul {
   list-style: none;
   margin: 0;
-  padding: 0 0 6px;
+  padding: 0 0 14px;
   display: grid;
-  gap: 5px;
+  gap: 9px;
 }
 /* Every line is the upper edge of a real card: its painting, its cost, and the other copies lying under it. */
 .dk-row {
@@ -769,9 +768,9 @@
   display: grid;
   grid-template-columns: 27px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 5px 0 9px;
+  gap: 13px;
+  height: 45px;
+  padding: 0 8px 0 11px;
   border: 1px solid rgb(var(--edge-rgb) / 0.26);
   border-left: 3px solid var(--tint, var(--bronze));
   border-radius: 4px;
@@ -895,10 +894,10 @@
   flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: 8px;
   align-items: end;
-  height: 62px;
-  padding-top: 6px;
+  height: 82px;
+  padding-top: 12px;
   border-top: 1px solid #dccf9b26;
 }
 .dk-curve button {
@@ -906,10 +905,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 2px;
+  gap: 4px;
   height: 100%;
   border-radius: 3px;
-  font-size: 9px;
+  font-size: 12px;
   color: #edd8a8;
   background: none;
 }
@@ -920,7 +919,7 @@
   border-radius: 2px 2px 0 0;
 }
 .dk-curve small {
-  font-size: 9px;
+  font-size: 12px;
   color: #bebbb4;
 }
 .dk-curve button:hover:not(:disabled) {
@@ -1033,7 +1032,6 @@
   margin: 0 0 10px;
 }
 .gold-button.danger {
-  background: linear-gradient(#e08a80, #a94a42);
   color: var(--white);
 }
 

@@ -48,19 +48,7 @@
   flex: none;
   margin: 34px 0 0;
   padding: 17px 25px;
-  border: 1px solid #f4dfaa;
-  border-radius: 4px;
   color: #2b1e08;
-  text-shadow: 0 1px 0 #ffeab4;
-  background:
-    radial-gradient(ellipse at 30% 0, #fff6d6aa, transparent 70%),
-    linear-gradient(165deg, #f4e2af 0%, #e6c577 42%, #bf974d 100%);
-  box-shadow:
-    0 0 0 3px #151411,
-    0 0 0 4px #d6bd7b88,
-    0 12px 26px rgb(var(--shade-rgb) / 0.6),
-    inset 0 2px 2px #fff8,
-    inset 0 -5px 9px #7a581f77;
   transition:
     transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1),
     filter 0.18s;
@@ -112,17 +100,7 @@
 }
 .start-play:hover:not(:disabled) {
   color: #2b1e08;
-  background:
-    radial-gradient(ellipse at 30% 0, #fff6d6aa, transparent 70%),
-    linear-gradient(165deg, #f4e2af 0%, #e6c577 42%, #bf974d 100%);
-  box-shadow:
-    0 0 0 3px #151411,
-    0 0 0 4px #e9d298bb,
-    0 12px 26px rgb(var(--shade-rgb) / 0.6),
-    inset 0 2px 2px #fff8,
-    inset 0 -5px 9px #7a581f77;
   transform: translateY(-2px);
-  filter: brightness(1.08) saturate(1.1);
 }
 .start-play:active:not(:disabled) {
   transform: translateY(1px) scale(0.99);
@@ -504,20 +482,6 @@
   grid-template-columns: 40px 1fr 40px;
   gap: 12px;
   padding: 15px 20px 15px 18px;
-  background:
-    linear-gradient(106deg, transparent 38%, #fffbe6b3 50%, transparent 62%) var(--glint) 0/260%
-      100% no-repeat,
-    repeating-linear-gradient(90deg, rgb(var(--white-rgb) / 0.05) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 28% 0, #fff6d6bb, transparent 68%),
-    linear-gradient(172deg, #f6e6b6 0%, #e7c97c 44%, #c39b52 78%, #a97f38 100%);
-  box-shadow:
-    0 0 0 3px #151411,
-    0 0 0 4px #d6bd7b88,
-    0 14px 28px rgb(var(--shade-rgb) / 0.6),
-    inset 0 2px 2px #fff9,
-    inset 0 -6px 10px #7a581f66,
-    inset 0 0 0 6px #ecd290,
-    inset 0 0 0 7px #8f6c2c80;
   transition:
     transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1),
     filter 0.18s,
@@ -554,30 +518,12 @@
 }
 .start-play:hover:not(:disabled) {
   --glint: -60%;
-  filter: brightness(1.06) saturate(1.1);
-  background:
-    linear-gradient(106deg, transparent 38%, #fffbe6b3 50%, transparent 62%) var(--glint) 0/260%
-      100% no-repeat,
-    repeating-linear-gradient(90deg, rgb(var(--white-rgb) / 0.05) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 28% 0, #fff6d6bb, transparent 68%),
-    linear-gradient(172deg, #f6e6b6 0%, #e7c97c 44%, #c39b52 78%, #a97f38 100%);
-  box-shadow:
-    0 0 0 3px #151411,
-    0 0 0 4px #e9d298bb,
-    0 14px 28px rgb(var(--shade-rgb) / 0.6),
-    inset 0 2px 2px #fff9,
-    inset 0 -6px 10px #7a581f66,
-    inset 0 0 0 6px #ecd290,
-    inset 0 0 0 7px #8f6c2c80;
 }
 .start-play:hover:not(:disabled) > svg:last-child {
   transform: translateX(2px);
 }
 .start-play > svg:last-child {
   transition: transform 0.18s;
-}
-.start-play:disabled {
-  filter: grayscale(0.75) brightness(0.8);
 }
 @container stage (max-width: 700px) {
   .start-play {

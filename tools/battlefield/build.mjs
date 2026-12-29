@@ -18,7 +18,7 @@ const here = import.meta.dirname,
     .map((file) => basename(file, ".py"))
     .toSorted(),
   named = args.filter((a) => !a.startsWith("--")),
-  extras = ["rocks", "dial"],
+  extras = ["rocks", "dial", "plates"],
   unknown = named.filter((name) => !extras.includes(name) && !all.includes(name));
 if (unknown.length) {
   console.error(`No such battlefield: ${unknown.join(", ")}. There are: ${all.join(", ")}.`);
@@ -108,6 +108,32 @@ if (!named.length || named.includes("dial")) {
     .webp({ quality: 88, alphaQuality: 90, effort: 6, smartSubsample: true })
     .toFile(join(root, "public/art/turn-dial.webp"));
   console.log("dial", `${Math.round(size / 1024)} kB`);
+}
+
+// The plates of the menus: buttons, the rim of a deck and the socket of its sign.
+if (!named.length || named.includes("plates")) {
+  const work = join(workshop, "plates"),
+    shelf = join(root, "public/art/plates");
+  mkdirSync(work, { recursive: true });
+  mkdirSync(shelf, { recursive: true });
+  if (!args.includes("--pack")) render("plates.py", work);
+  for (const name of [
+    "main",
+    "second",
+    "chosen",
+    "danger",
+    "round",
+    "mark",
+    "bead",
+    "row",
+    "panel",
+    "socket",
+  ]) {
+    const { size } = await sharp(join(work, `${name}.png`))
+      .webp({ quality: 90, alphaQuality: 95, effort: 6, smartSubsample: true })
+      .toFile(join(shelf, `${name}.webp`));
+    console.log(name, `${Math.round(size / 1024)} kB`);
+  }
 }
 
 // What the game must know about each battlefield. A new one appears in the game once it has been rendered.

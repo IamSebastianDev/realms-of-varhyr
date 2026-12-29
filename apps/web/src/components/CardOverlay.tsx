@@ -5,7 +5,9 @@ import type { CardAppearance } from "@realms/renderer/CardStyles";
 import { CardPanel } from "@realms/ui/CardDetail";
 import { ArtCard } from "@realms/ui/CardPresentation";
 import { localizedCard, t as msg, useLanguage } from "@realms/ui/i18n";
-import { Edges, Gloss, useLean } from "./SolidCard";
+import { cardBackArt } from "../features/card-backs/lib/cardBacks";
+import { useCardBack } from "../features/card-backs/stores/cardBackStore";
+import { Edges, Gloss, useHand, useLean } from "./SolidCard";
 import "./card-overlay.css";
 
 const REACH = { x: 15, y: 24 };
@@ -81,16 +83,35 @@ export function CardOverlay({
   );
 }
 
-/** The card itself, solid: it leans with the pointer or a finger, and the light on its foil follows. */
-function HeldCard({
-  card,
-  reduced,
-  appearance,
-}: {
-  card: CardDefinition;
-  reduced: boolean;
-  appearance?: CardAppearance;
-}) {
+type Held = { card: CardDefinition; reduced: boolean; appearance?: CardAppearance };
+/** The card itself, solid: it leans with the pointer, and whoever drags it turns it over and sees its sleeve. */
+function HeldCard({ card, reduced, appearance }: Held) {
+  const hold = useHand(0.2, reduced, 1.15),
+    sleeve = cardBackArt(useCardBack(undefined));
+  if (!hold) return <LeaningCard card={card} reduced={reduced} appearance={appearance} />;
+  return (
+    <div
+      className="held-card"
+      onPointerDown={hold.grab}
+      onPointerMove={hold.lean}
+      onPointerUp={hold.release}
+      onPointerCancel={hold.release}
+      onPointerLeave={hold.release}
+    >
+      <ArtCard
+        card={card}
+        animated
+        reduced={reduced}
+        detail={false}
+        appearance={appearance}
+        held={hold.hand}
+        back={sleeve}
+      />
+    </div>
+  );
+}
+/** The same where the page draws the cards. */
+function LeaningCard({ card, reduced, appearance }: Held) {
   const { body, lean, release, leaning } = useLean(reduced ? 0 : 0.34, reduced, {
     reach: REACH,
     layers: true,

@@ -561,7 +561,6 @@
   box-sizing: border-box;
   height: 44px;
   margin: 0;
-  border-radius: 6px;
 }
 
 @container stage (min-width: 861px) and (max-height: 780px) {

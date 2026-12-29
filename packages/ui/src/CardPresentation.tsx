@@ -18,7 +18,12 @@ import type { CardDefinition, EnergyType, Pool } from "@realms/contracts";
 import { factionInfo, registry } from "@realms/content";
 import { usePreferences } from "./preferences";
 import { useCardAppearance, type CardAppearance } from "@realms/renderer/CardStyles";
+import { prepareCards, useCardEngine } from "@realms/renderer/card/ready";
+import type { Pose } from "@realms/renderer/card/engine";
+import { SolidFace } from "./SolidFace";
+import { stageScale } from "./stage";
 import "./foil.css";
+import "./solid-face.css";
 export function cardAbilityDescriptions(card: CardDefinition) {
   // Printed abilities come first and keep their index (creature actions rely on it); spell effects follow.
   // `label` is for buttons: a one-off ability has no name, so its text stands in.
@@ -197,6 +202,11 @@ export function LegendaryMark() {
     </span>
   );
 }
+/** What stands below the name of a card. */
+export const cardTypeLine = (card: CardDefinition) =>
+  card.type === "creature" && card.subtypes.some((subtype) => subtype.trim())
+    ? msg("{v0} · {v1}", { v0: msg("Creature"), v1: cardClassification(card) })
+    : cardClassification(card);
 /** The printed face of a card (shade, cost, name, stats, energy). ArtCard puts it over the artwork; the board puts it over the 3D art. */
 export function CardFace({
   card,
@@ -210,10 +220,7 @@ export function CardFace({
   useLanguage();
   card = localizedCard(card);
   const nameRef = useSingleLineName<HTMLHeadingElement>(card.name);
-  const typeLine =
-      card.type === "creature" && card.subtypes.some((subtype) => subtype.trim())
-        ? msg("{v0} · {v1}", { v0: msg("Creature"), v1: cardClassification(card) })
-        : cardClassification(card),
+  const typeLine = cardTypeLine(card),
     typeRef = useSingleLineName<HTMLSpanElement>(typeLine);
   const tint = factionInfo[card.factions.find((f) => f !== "neutral") ?? card.factions[0]]?.color,
     tone = { "--faction": tint ?? "var(--ink)" } as React.CSSProperties;
@@ -284,12 +291,15 @@ export function ArtCard({
   note,
   appearance: overrideAppearance,
   held,
+  back,
 }: {
   card: CardDefinition;
   /** Inspector previews can show an unowned treatment without equipping or unlocking it. */
   appearance?: CardAppearance;
-  /** How a card held up close leans; the light on its foil follows. */
-  held?: RefObject<{ x: number; y: number }>;
+  /** How a card held up close leans and how far it is turned; the light on it follows. */
+  held?: RefObject<Pose>;
+  /** The picture on its back, for a card that can be turned over. */
+  back?: string;
   /** Show the hover detail panel. On by default for every card; off where the caller supplies its own (hand, board) or the card is already shown in detail. */ detail?: boolean;
   /** A finger cannot hover: where a tap only chooses the card, it opens the panel as well, until the next tap. */
   tapDetail?: boolean;
@@ -322,10 +332,16 @@ export function ArtCard({
   card = localizedCard(card);
   const selectedAppearance = useCardAppearance(card);
   const appearance = overrideAppearance ?? selectedAppearance;
-  const appearanceClass = appearance !== "original" ? "foil-card" : "";
+  const engine = useCardEngine();
+  useEffect(() => void prepareCards(stageScale), []);
+  // Light, frame and foil of a solid card are drawn with it; the page adds nothing.
+  const appearanceClass = engine ? "solid-card" : appearance !== "original" ? "foil-card" : "";
   const [hovered, setHovered] = useState(false),
     [focused, setFocused] = useState(false),
     [hoverRect, setHoverRect] = useState<DOMRect | null>(null),
+    /** The large card is on its way back into this one. */
+    [leaving, setLeaving] = useState(false),
+    leaveTimer = useRef(0),
     hoverTimer = useRef(0),
     /** Entered, but not moved yet: a card dealt under a resting pointer is not being asked about. */
     entered = useRef(false);
@@ -338,16 +354,43 @@ export function ArtCard({
     if (!detail) return;
     window.clearTimeout(hoverTimer.current);
     hoverTimer.current = window.setTimeout(
-      () => setHoverRect(element.getBoundingClientRect()),
-      hoverDelay(),
+      () => {
+        window.clearTimeout(leaveTimer.current);
+        setLeaving(false);
+        setHoverRect(element.getBoundingClientRect());
+      },
+      // One that is still going back gets there first.
+      Math.max(hoverDelay(), leaving ? LEAVING + 20 : 0),
     );
   };
   const hideDetail = () => {
     entered.current = false;
     window.clearTimeout(hoverTimer.current);
+    window.clearTimeout(leaveTimer.current);
     if (hoverRect) readDone();
     setHoverRect(null);
+    setLeaving(false);
     setTapped(false);
+  };
+  /** The pointer moved on: the large card shrinks back into this one, if that still lies where it was. */
+  const leaveDetail = (element: HTMLElement) => {
+    const now = element.getBoundingClientRect();
+    if (
+      !hoverRect ||
+      reduced ||
+      Math.abs(now.left - hoverRect.left) + Math.abs(now.top - hoverRect.top) > 4
+    )
+      return hideDetail();
+    entered.current = false;
+    window.clearTimeout(hoverTimer.current);
+    if (leaving) return;
+    readDone();
+    setLeaving(true);
+    leaveTimer.current = window.setTimeout(() => {
+      setHoverRect(null);
+      setLeaving(false);
+      setTapped(false);
+    }, LEAVING);
   };
   /** What a finger opened goes with the next touch anywhere; a touch on the card itself closes it for good. */
   const finger = useRef({ touching: false, shown: false, closed: -1 }),
@@ -357,12 +400,13 @@ export function ArtCard({
   useEffect(
     () => () => {
       window.clearTimeout(hoverTimer.current);
+      window.clearTimeout(leaveTimer.current);
       cancelAnimationFrame(tiltFrame.current);
     },
     [],
   );
   const tilt = (e: React.PointerEvent<HTMLElement>) => {
-    if (reduced || e.pointerType === "touch") return;
+    if (engine || reduced || e.pointerType === "touch") return;
     // Pointer events can arrive much faster than the screen can draw. Measure
     // and update the card at most once per frame, using the latest position.
     tiltPointer.current = { el: e.currentTarget, x: e.clientX, y: e.clientY };
@@ -406,6 +450,7 @@ export function ArtCard({
       card={card}
       rect={hoverRect}
       reduced={reduced}
+      leaving={leaving}
       appearance={appearance}
       state={note}
       close={
@@ -418,7 +463,20 @@ export function ArtCard({
       }
     />
   );
-  const body = (
+  const body = engine ? (
+    <SolidFace
+      engine={engine}
+      card={card}
+      line={cardTypeLine(card)}
+      appearance={appearance}
+      stats={stats}
+      still={reduced}
+      live={animated}
+      attended={hovered || focused}
+      hand={held}
+      back={back}
+    />
+  ) : (
     <>
       <div className="card-art">
         <CardArtwork
@@ -456,7 +514,7 @@ export function ArtCard({
       }}
       onPointerLeave={(e) => {
         setHovered(false);
-        if (e.pointerType !== "touch") hideDetail();
+        if (e.pointerType !== "touch") leaveDetail(e.currentTarget);
         untilt(e.currentTarget);
         interaction?.onPointerLeave?.(e);
       }}
@@ -476,7 +534,7 @@ export function ArtCard({
         hideDetail();
         interaction?.onBlur?.(e);
       }}
-      className={`art-card ${card.legendary ? "legendary-card" : ""} ${card.type === "holding" ? "holding-card" : ""} ${appearanceClass} ${className} ${selected ? "selected" : ""} ${disabled ? "unaffordable" : ""}`}
+      className={`art-card ${card.legendary ? "legendary-card" : ""} ${card.type === "holding" ? "holding-card" : ""} ${appearanceClass} ${hoverRect ? "lifted" : ""} ${className} ${selected ? "selected" : ""} ${disabled ? "unaffordable" : ""}`}
       onClick={(event) => {
         hideDetail();
         if (tapDetail && finger.current.touching && !finger.current.shown) {
@@ -503,16 +561,29 @@ export function ArtCard({
     </button>
   ) : (
     <div
-      className={`art-card ${card.legendary ? "legendary-card" : ""} ${card.type === "holding" ? "holding-card" : ""} ${appearanceClass} ${className}`}
+      className={`art-card ${card.legendary ? "legendary-card" : ""} ${card.type === "holding" ? "holding-card" : ""} ${appearanceClass} ${hoverRect ? "lifted" : ""} ${className}`}
+      role={engine ? "img" : undefined}
+      aria-label={
+        engine
+          ? [
+              card.name,
+              ...(card.stats
+                ? [stats?.attack ?? card.stats.attack, stats?.defense ?? card.stats.defense]
+                : []),
+            ].join(", ")
+          : undefined
+      }
       onPointerMove={(e) => {
         moved(e);
         tilt(e);
       }}
       onPointerEnter={(e) => {
         entered.current = e.pointerType !== "touch";
+        if (entered.current) setHovered(true);
       }}
       onPointerLeave={(e) => {
-        hideDetail();
+        setHovered(false);
+        leaveDetail(e.currentTarget);
         untilt(e.currentTarget);
       }}
       onPointerDown={hideDetail}
@@ -662,4 +733,6 @@ let lastRead = -1000;
 const readDone = () => {
   lastRead = performance.now();
 };
+/** How long the large card takes to go back: `card-panel-shrink` in card-panel.css. */
+const LEAVING = 150;
 const hoverDelay = () => (performance.now() - lastRead < 300 ? 70 : 320);

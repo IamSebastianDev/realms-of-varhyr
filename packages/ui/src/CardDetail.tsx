@@ -157,6 +157,7 @@ export function CardPanel({
   close,
   figure,
   reduced = false,
+  leaving = false,
   appearance,
   ...words
 }: CardDetailProps & {
@@ -167,6 +168,8 @@ export function CardPanel({
   /** Stands in for the card where it can be held and turned to the light. */
   figure?: ReactNode;
   reduced?: boolean;
+  /** On its way back to its place. */
+  leaving?: boolean;
   appearance?: CardAppearance;
 }) {
   useLanguage();
@@ -182,7 +185,7 @@ export function CardPanel({
   useDismiss(anchor && close, anchor, big, text);
   return (
     <aside
-      className={`card-panel ${at ? "floating" : ""} ${reduced ? "still" : ""}`}
+      className={`card-panel ${at ? "floating" : ""} ${reduced ? "still" : ""} ${leaving ? "leaving" : ""}`}
       role={at ? (close ? "dialog" : "tooltip") : undefined}
       aria-label={at ? msg("{v0} preview", { v0: localizedCard(words.card).name }) : undefined}
       data-words={at && !at.onRight ? "left" : "right"}
@@ -206,7 +209,7 @@ export function CardPanel({
         {figure ?? (
           <ArtCard
             card={words.card}
-            animated
+            animated={!leaving}
             reduced={reduced}
             stats={words.stats}
             detail={false}
@@ -295,6 +298,7 @@ export function CardHoverDetail({
   /** Where the card is, in window pixels. */
   rect: DOMRect;
   reduced?: boolean;
+  leaving?: boolean;
   appearance?: CardAppearance;
   state?: ReactNode;
   close?: (event: { timeStamp: number }) => void;

@@ -210,6 +210,7 @@ html[data-phone="true"] {
   .match-menu-dialog .match-menu {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    align-items: end;
     gap: 8px 14px;
   }
   .match-menu-dialog .match-menu > :is(.match-skip, .match-menu-hint) {

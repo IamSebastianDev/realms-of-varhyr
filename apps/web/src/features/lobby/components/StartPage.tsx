@@ -1,13 +1,8 @@
 import { t as msg, useLanguage } from "@realms/ui/i18n";
 import { ArrowRight, Check, Layers, Play, RefreshCw, Scroll, Swords } from "lucide-react";
 import type { Collection } from "../../collection/lib/collection";
-import {
-  achievementText,
-  closestAchievement,
-  dailyDef,
-  tierRewards,
-  type Reward,
-} from "../../goals/lib/goals";
+import { achievementText, closestAchievement, dailyDef, tierRewards } from "../../goals/lib/goals";
+import { GoalBar, Prize } from "../../goals/components/GoalParts";
 import {
   claimAchievementTier,
   externalOf,
@@ -34,56 +29,6 @@ type Props = {
 };
 
 const art = (id: string) => ({ backgroundImage: `url(${cardArtUrl(id)})` });
-
-/** A gilt medallion showing the reward; the arc around it fills as the goal progresses. */
-function Medal({
-  progress,
-  goal,
-  reward,
-  onSwap,
-}: {
-  progress: number;
-  goal: number;
-  reward: Reward;
-  onSwap?: () => void;
-}) {
-  const done = progress >= goal;
-  const amount = reward.crowns ?? reward.boosters ?? 0;
-  const unit = reward.crowns ? msg("crowns") : msg("booster");
-  const medal = (
-    <span
-      className={`goal-medal ${done ? "done" : ""}`}
-      style={{ "--p": Math.min(1, progress / goal) } as React.CSSProperties}
-      role="progressbar"
-      aria-valuemin={0}
-      aria-valuemax={goal}
-      aria-valuenow={progress}
-    >
-      {done ? (
-        <Check size={26} />
-      ) : (
-        <>
-          <b>{amount}</b>
-          <small>{unit}</small>
-        </>
-      )}
-      {reward.crowns && reward.boosters ? <i>+{reward.boosters}</i> : null}
-      {onSwap && <RefreshCw className="medal-swap" size={20} strokeWidth={1.5} />}
-    </span>
-  );
-  return onSwap ? (
-    <button
-      className="ring-button"
-      aria-label={msg("Swap this goal")}
-      title={msg("Swap this goal (once a day)")}
-      onClick={onSwap}
-    >
-      {medal}
-    </button>
-  ) : (
-    medal
-  );
-}
 
 /** Home: three big art cards to start playing, with daily goals and adventure progress along the bottom. */
 export function StartPage({
@@ -162,46 +107,65 @@ export function StartPage({
               {goals.daily.map((slot, index) => {
                 const def = dailyDef(slot.id)!,
                   complete = slot.progress >= def.goal;
-                const swappable = !complete && !goals.rerolled;
                 return (
-                  <li key={`${slot.id}${index}`} className={complete ? "done" : ""}>
-                    <Medal
-                      progress={slot.progress}
-                      goal={def.goal}
-                      reward={def.reward}
-                      onSwap={swappable ? () => rerollGoal(index) : undefined}
-                    />
-                    <span className="goal-text">
-                      <b>{msg(def.title)}</b>
-                      <small>
-                        {slot.progress} / {def.goal}
-                      </small>
+                  <li key={`${slot.id}${index}`} className={`goal ${complete ? "done" : ""}`}>
+                    <Prize reward={def.reward} />
+                    <b className="goal-title">{msg(def.title)}</b>
+                    <span className="goal-foot">
+                      {complete ? (
+                        <>
+                          <Check size={18} />
+                          {msg("Reward received")}
+                        </>
+                      ) : (
+                        <>
+                          <GoalBar value={slot.progress} goal={def.goal} label={msg(def.title)} />
+                          {slot.progress} / {def.goal}
+                        </>
+                      )}
                     </span>
+                    {!complete && !goals.rerolled && (
+                      <button
+                        className="goal-swap"
+                        aria-label={`${msg("Swap this goal")}: ${msg(def.title)}`}
+                        title={msg("Swap this goal (once a day)")}
+                        onClick={() => rerollGoal(index)}
+                      >
+                        <RefreshCw size={16} />
+                      </button>
+                    )}
                   </li>
                 );
               })}
             </ul>
           </section>
-          <section className="home-achievement" aria-label={msg("Closest achievement")}>
-            <h2>{msg("Closest achievement")}</h2>
+          <section className="home-achievement" aria-labelledby="home-achievement">
+            <h2 id="home-achievement">
+              {closest?.claimable ? msg("Achievement reached") : msg("Closest achievement")}
+            </h2>
             {closest ? (
-              <div>
-                <Medal
-                  progress={Math.min(closest.value, closest.threshold!)}
-                  goal={closest.threshold!}
-                  reward={tierRewards[closest.tier]}
-                />
-                <span className="goal-text">
+              <div className={`goal ${closest.claimable ? "ready" : ""}`}>
+                <Prize reward={tierRewards[closest.tier]} />
+                <span className="goal-title">
                   <b>{msg(closest.def.title)}</b>
                   <small>{msg(...achievementText(closest.def, closest.threshold!))}</small>
                 </span>
-                {closest.claimable && (
+                {closest.claimable ? (
                   <button
                     className="goal-claim"
                     onClick={() => claimAchievementTier(closest.def.id, collection)}
                   >
                     {msg("Claim")}
                   </button>
+                ) : (
+                  <span className="goal-foot">
+                    <GoalBar
+                      value={closest.value}
+                      goal={closest.threshold!}
+                      label={msg(closest.def.title)}
+                    />
+                    {closest.value} / {closest.threshold}
+                  </span>
                 )}
               </div>
             ) : (

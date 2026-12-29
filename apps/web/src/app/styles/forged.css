@@ -1,0 +1,292 @@
+/* Forged: what one presses, picks or opens is cut from the bronze of the turn dial (tools/battlefield/plates.py).
+   Screens only set size and place. Everything is scoped to the stage, which lifts it over the older sheets.
+   A plate is cut into nine: --corner is how large its corners are drawn.
+   The lists are written out on purpose: grouped in :is(), every element on the page would be tested against all of them. */
+#stage {
+  .gold-button,
+  .goal-claim,
+  .outline-button,
+  .text-button,
+  .bronze-button,
+  .builder-icon-button,
+  .builder-small-button,
+  .gallery-arrows button,
+  .filter-trigger,
+  .setup-change,
+  .reset-button,
+  .store-crown-buy,
+  .coach-secondary,
+  .lobby-resume,
+  .peek-toggle,
+  .deck-strip-new {
+    --corner: 13px;
+    border: 1px solid transparent;
+    border-image: url("/art/plates/second.webp") 48 fill / var(--corner) stretch;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--gilt-pale);
+    text-shadow: 0 1px 3px rgb(var(--scene-black-rgb) / 0.9);
+    translate: 0 var(--press, 0);
+    filter: brightness(var(--lit, 1))
+      drop-shadow(var(--cast, 0 3px 5px rgb(var(--scene-black-rgb) / 0.6)));
+    transition:
+      filter 0.16s,
+      translate 0.12s;
+  }
+  .builder-icon-button,
+  .builder-small-button,
+  .gallery-arrows button {
+    --corner: 10px;
+  }
+  .outline-button svg,
+  .text-button svg,
+  .bronze-button svg,
+  .builder-icon-button svg,
+  .builder-small-button svg,
+  .filter-trigger svg,
+  .setup-change svg,
+  .store-crown-buy svg,
+  .lobby-resume svg,
+  .peek-toggle svg {
+    color: var(--bronze);
+  }
+  .outline-button.danger,
+  .outline-button.danger svg,
+  .reset-button,
+  .reset-button svg {
+    color: var(--danger-text);
+  }
+
+  /* What one came to do is the gilded one, and the letters are struck into it. */
+  .gold-button,
+  .goal-claim {
+    border-image-source: url("/art/plates/main.webp");
+    color: rgb(var(--shade-rgb));
+    font-weight: 700;
+    text-shadow: 0 1px 0 rgb(var(--white-rgb) / 0.45);
+  }
+  .gold-button > svg,
+  .gold-button > span,
+  .gold-button > b {
+    color: inherit;
+    text-shadow: inherit;
+  }
+  .gold-button.danger {
+    border-image-source: url("/art/plates/danger.webp");
+    color: var(--gilt-white);
+    text-shadow: 0 1px 3px rgb(var(--scene-black-rgb) / 0.9);
+  }
+  .start-play {
+    --corner: 17px;
+  }
+  .start-play > svg {
+    stroke: currentColor;
+    background: none;
+    box-shadow: none;
+  }
+  /* Not yet: the plate without its gilding, still readable. */
+  .gold-button:disabled {
+    border-image-source: url("/art/plates/second.webp");
+    color: rgb(var(--edge-rgb) / 0.55);
+    text-shadow: none;
+    filter: none;
+    opacity: 1;
+  }
+
+  /* What closes, turns a page or opens a menu is round, like the cap of the dial. */
+  .builder-dialog-close,
+  .setup-close,
+  .booster-close,
+  .adv-x,
+  .store-arrow,
+  .ob-arrow,
+  .energy-arc-close,
+  .match-corner button {
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: url("/art/plates/round.webp") center / 100% 100% no-repeat;
+    box-shadow: none;
+    color: var(--gilt-pale);
+    filter: brightness(var(--lit, 1))
+      drop-shadow(var(--cast, 0 2px 5px rgb(var(--scene-black-rgb) / 0.6)));
+    transition: filter 0.16s;
+  }
+  .builder-dialog-close,
+  .setup-close,
+  .booster-close,
+  .adv-x {
+    width: 46px;
+    height: 46px;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+  }
+
+  /* Under the pointer the metal catches the light; pressed, it gives. */
+  button:hover:not(:disabled) {
+    --lit: 1.14;
+    --cast: 0 1px 9px rgb(var(--gilt-rgb) / 0.45);
+  }
+  button:active:not(:disabled) {
+    --lit: 0.86;
+    --press: 2px;
+    --cast: 0 1px 2px rgb(var(--scene-black-rgb) / 0.7);
+  }
+
+  /* Choices side by side: the chosen one is a plate, the others are only written. */
+  .segments button[aria-checked="true"],
+  .setup-modes button[aria-pressed="true"] {
+    --corner: 9px;
+    border: 1px solid transparent;
+    border-image: url("/art/plates/chosen.webp") 48 fill / var(--corner) stretch;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--gilt-white);
+    text-shadow: 0 1px 3px rgb(var(--scene-black-rgb) / 0.9);
+  }
+  .setup-modes button[aria-pressed="true"] {
+    --corner: 17px;
+  }
+}
+
+/* A switch and a slider: a bronze bead in its groove. */
+#stage .toggle span {
+  background: url("/art/plates/bead.webp") center / 100% no-repeat;
+  filter: grayscale(0.8) brightness(0.6);
+}
+#stage .toggle.on span {
+  filter: none;
+}
+#stage input[type="range"]::-webkit-slider-thumb {
+  background: url("/art/plates/bead.webp") center / 100% no-repeat;
+}
+#stage input[type="range"]::-moz-range-thumb {
+  background: url("/art/plates/bead.webp") center / 100% no-repeat;
+}
+
+/* What opens over the game has a bronze rim; the pages themselves stay plain. */
+#stage .builder-dialog,
+#stage .privacy-card,
+#stage .result-dialog,
+#stage .settings-sheet,
+#stage .draft-payout-dialog,
+#stage .coach-body {
+  border: 1px solid transparent;
+  border-image: url("/art/plates/panel.webp") 26 / 11px stretch;
+}
+#stage .side-panel,
+#stage .game-setup-pane {
+  border: 0;
+}
+#stage .side-panel::before,
+#stage .game-setup-pane::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -2px auto -2px -4px;
+  width: 0;
+  border: solid transparent;
+  border-width: 0 0 0 13px;
+  border-image: url("/art/plates/panel.webp") 26 / 0 0 0 13px stretch;
+  pointer-events: none;
+}
+
+/* The header rests on a bronze rail; a clasp on it marks where one is. */
+#stage .lobby-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -5px;
+  height: 0;
+  border: solid transparent;
+  border-width: 0 0 12px;
+  border-image: url("/art/plates/panel.webp") 26 / 0 0 12px stretch;
+  pointer-events: none;
+}
+#stage .lobby-header nav button.active {
+  /* The mark is placed by the header, which carries the rail, not by a button that may be taller. */
+  position: static;
+  background: linear-gradient(180deg, transparent 15%, rgb(var(--gilt-rgb) / 0.19));
+  box-shadow: none;
+}
+#stage .lobby-header nav button.active::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  bottom: -11px;
+  width: 146px;
+  height: 23px;
+  background: url("/art/plates/mark.webp") center / contain no-repeat;
+  filter: drop-shadow(0 0 6px rgb(var(--gilt-rgb) / 0.45));
+}
+
+/* The three doors of the main screen, in the same slim rim as a deck. */
+#stage .home-mode {
+  border-color: transparent;
+  background-clip: padding-box;
+}
+#stage .home-mode::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 13px solid transparent;
+  border-image: url("/art/plates/row.webp") 26 / 13px stretch;
+  opacity: 0.8;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+#stage .home-mode:hover::after {
+  opacity: 1;
+}
+
+/* A deck: its hero behind a bronze rim, the sign of its realm in a socket. */
+.deck-shelf .deck-strip:not(.deck-strip-new) {
+  --hero: 240px;
+  border: 0;
+  border-radius: 5px;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--box) 20%, rgb(var(--shade-rgb))) 0,
+      rgb(var(--shade-rgb)) calc(100% - var(--hero)),
+      rgb(var(--shade-rgb) / 0) calc(100% - var(--hero) * 0.45)
+    ),
+    var(--art, none) right 28% / var(--hero) auto no-repeat,
+    rgb(var(--shade-rgb));
+}
+html[data-phone="true"] .deck-shelf .deck-strip:not(.deck-strip-new) {
+  --hero: 170px;
+}
+.deck-shelf .deck-strip:not(.deck-strip-new)::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 10px solid transparent;
+  border-image: url("/art/plates/row.webp") 26 / 10px stretch;
+  opacity: 0.72;
+  pointer-events: none;
+  transition: opacity 0.16s;
+}
+.deck-shelf .deck-strip:not(.deck-strip-new):is(:hover, .selected)::after {
+  opacity: 1;
+}
+.deck-shelf .deck-strip.selected:not(.deck-strip-new) {
+  box-shadow: 0 0 20px color-mix(in srgb, var(--box) 50%, transparent);
+}
+.deck-shelf .deck-strip.selected:not(.deck-strip-new)::after {
+  filter: brightness(1.25);
+}
+.deck-shelf .deck-sigil {
+  width: 62px;
+  height: 62px;
+  margin-block: -4px;
+  transform: none;
+  border: 0;
+  background: url("/art/plates/socket.webp") center / 100% no-repeat;
+}
+.deck-shelf .deck-sigil > * {
+  transform: none;
+}

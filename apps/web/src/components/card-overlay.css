@@ -54,7 +54,7 @@
   border-radius: 6px;
   transform: translateZ(4px);
 }
-.held-card-face > .art-card {
+:is(.held-card, .held-card-face) > .art-card {
   position: absolute;
   inset: 0;
   width: 100%;

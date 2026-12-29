@@ -54,7 +54,7 @@ export function PhaseAction() {
         </div>
         <button
           ref={phaseAdvance.buttonRef}
-          className={`gold-button primary-action turn-dial ${thinking ? "is-enemy" : ""} ${transitioning ? "is-transitioning" : ""}`}
+          className={`primary-action turn-dial ${thinking ? "is-enemy" : ""} ${transitioning ? "is-transitioning" : ""}`}
           title={msg("{v0} (Space)", { v0: mainLabel })}
           aria-describedby={advanceEnabled ? "turn-guidance phase-shortcut-hint" : "turn-guidance"}
           aria-keyshortcuts="Space"

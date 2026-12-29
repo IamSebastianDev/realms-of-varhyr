@@ -608,9 +608,6 @@
   margin-top: auto;
   padding: 12px 120px 26px;
 }
-.adv-place footer .outline-button {
-  background: var(--corners-button), rgb(var(--shade-rgb) / 0.82);
-}
 .adv-place-cards {
   --card: min(17cqw, 38cqh, 270px);
   display: flex;
@@ -726,9 +723,6 @@
 }
 .adv-laid-actions button {
   min-width: 92px;
-}
-.adv-laid-actions .outline-button {
-  background: var(--corners-button), rgb(var(--shade-rgb) / 0.82);
 }
 /* What a card costs, on a strip of leather. */
 .adv-price {

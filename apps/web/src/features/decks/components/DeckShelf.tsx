@@ -24,6 +24,10 @@ import {
   type CustomDeck,
 } from "../lib/decks";
 import { summarizeDeck } from "../lib/deckTools";
+import { usePreferences } from "@realms/ui/preferences";
+import { DealtCard } from "../../../components/DealtCard";
+import { cardBackArt } from "../../card-backs/lib/cardBacks";
+import { useCardBack } from "../../card-backs/stores/cardBackStore";
 import "../styles/deck-shelf.css";
 
 type Props = {
@@ -186,6 +190,8 @@ export function DeckShelf({
         showcase: showcaseOf(deck),
       };
     })();
+  const { reduced } = usePreferences(),
+    sleeve = useCardBack(current?.deck.back);
   const curveMax = Math.max(1, ...(info?.summary.curve ?? [1]));
   return (
     <main className="collection-page deck-shelf" aria-label={msg("Your decks")}>
@@ -269,9 +275,17 @@ export function DeckShelf({
             style={{ "--box": info.colour } as CSSProperties}
             aria-label={msg("Selected deck")}
           >
-            <div className="deck-preview-art" aria-hidden="true">
-              {info.showcase.map((card) => (
-                <img key={card.id} src={card.art} alt="" draggable={false} />
+            {/* The deck's best cards, dealt anew whenever another deck is chosen. */}
+            <div className="deck-fan" key={current.id} data-cards={info.showcase.length}>
+              {info.showcase.map((card, index) => (
+                <span key={card.id}>
+                  <DealtCard
+                    card={card}
+                    sleeve={cardBackArt(sleeve)}
+                    wait={140 + index * 110}
+                    reduced={reduced}
+                  />
+                </span>
               ))}
             </div>
             <div className="deck-preview-info">

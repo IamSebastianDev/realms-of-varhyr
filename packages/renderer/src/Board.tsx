@@ -13,7 +13,7 @@ import { CardArtwork } from "./CardArtwork";
 import { useCardAppearance } from "./CardStyles";
 import { HolographicFoil } from "./HolographicFoil";
 import { finishIndex, type CardFinish } from "./cardFinishes";
-import { holographicFragmentShader, holographicVertexShader } from "./holographicShader";
+import { boardFoilFragmentShader, boardFoilVertexShader } from "./boardFoil";
 import { usePresentation } from "./presentation";
 import * as THREE from "three";
 import { Air } from "./arena/Air";
@@ -275,11 +275,16 @@ function useHoldToInspect(inspect: () => void) {
 }
 function BattlefieldFoil({
   finish,
+  legendary,
+  art,
   pointer,
   exhausted,
   reduced,
 }: {
   finish: CardFinish;
+  legendary: boolean;
+  /** The painting the foil lies under. Nothing shines before it is there. */
+  art: THREE.Texture | null;
   pointer: THREE.Vector2;
   exhausted: boolean;
   reduced: boolean;
@@ -287,29 +292,44 @@ function BattlefieldFoil({
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        vertexShader: holographicVertexShader,
-        fragmentShader: holographicFragmentShader,
+        vertexShader: boardFoilVertexShader,
+        fragmentShader: boardFoilFragmentShader,
         uniforms: {
-          uTime: { value: 0 },
-          uPointer: { value: new THREE.Vector2(0.5, 0.5) },
-          uStrength: { value: 0.85 },
+          tArt: { value: null },
+          uCrop: { value: new THREE.Matrix3() },
+          uFilm: { value: 0 },
+          uLamp: { value: new THREE.Vector2() },
+          uStrength: { value: 0 },
           uFinish: { value: 0 },
-          uHeld: { value: 0 },
+          uEdge: { value: 0 },
         },
         transparent: true,
+        blending: THREE.AdditiveBlending,
         depthWrite: false,
         toneMapped: false,
       }),
     [],
   );
   useEffect(() => () => material.dispose(), [material]);
-  useFrame(({ clock }, delta) => {
-    material.uniforms.uFinish.value = finishIndex(finish);
-    material.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime;
-    const light = material.uniforms.uPointer.value as THREE.Vector2;
-    if (reduced) light.set(0.5, 0.5);
-    else light.lerp(pointer, 1 - Math.exp(-10 * delta));
-    material.uniforms.uStrength.value = exhausted ? 0.4 : 0.85;
+  useFrame((_, delta) => {
+    const u = material.uniforms,
+      lamp = u.uLamp.value as THREE.Vector2,
+      near = reduced ? 0 : 1 - Math.exp(-10 * delta),
+      touched = !reduced && (pointer.x !== 0.5 || pointer.y !== 0.5);
+    const film = !!art && "isVideoTexture" in art;
+    u.tArt.value = art;
+    u.uFilm.value = film ? 1 : 0;
+    if (art) {
+      art.updateMatrix();
+      u.uCrop.value.copy(art.matrix);
+    }
+    u.uFinish.value = finishIndex(finish);
+    u.uEdge.value = legendary ? 1 : 0;
+    lamp.x += ((pointer.x - 0.5) * -0.7 - lamp.x) * near;
+    lamp.y += ((pointer.y - 0.5) * -0.5 - lamp.y) * near;
+    // While the picture itself moves, the foil steps back.
+    const strength = !art ? 0 : (exhausted ? 0.16 : touched ? 0.85 : 0.4) * (film ? 0.55 : 1);
+    u.uStrength.value += (strength - u.uStrength.value) * (reduced ? 1 : near);
   });
   return (
     <mesh
@@ -725,6 +745,8 @@ function Card({
             <group userData={trim}>
               <BattlefieldFoil
                 finish={appearance}
+                legendary={!!legendary}
+                art={texture}
                 pointer={foilPointer}
                 exhausted={card.exhausted}
                 reduced={reduced}
@@ -825,7 +847,14 @@ function Warm({ back }: { back?: string }) {
           toneMapped={false}
         />
       </mesh>
-      <BattlefieldFoil finish="foil" pointer={center} exhausted={false} reduced />
+      <BattlefieldFoil
+        finish="foil"
+        legendary={false}
+        art={null}
+        pointer={center}
+        exhausted={false}
+        reduced
+      />
     </group>
   );
 }

@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { registry } from "@realms/content";
+import { prepareCards } from "@realms/renderer/card/ready";
 import { arenaFor, arenas } from "@realms/renderer/arena/scene";
 import { smallArt } from "@realms/renderer/smallArt";
+import { stageScale } from "@realms/ui/stage";
 import { audioUrls } from "../app/providers/AudioProvider";
 import { adventureArtworkUrls } from "../features/adventure/lib/adventureMedia";
 import { adventures } from "../features/adventure/stores/adventureStore";
@@ -46,12 +48,26 @@ export function beginLoading() {
     .filter((url): url is string => !!url);
   queue.add("menu", [
     () => document.fonts?.ready ?? Promise.resolve(),
+    () => prepareCards(stageScale),
     picture("/art/varhyr-valley.webp"),
     ...menuPaintings.flatMap(({ id }) => [
       picture(cardArtUrl(id)),
       picture(`/art/menu/${id}.webp`),
     ]),
     ...["decks", "packs", "store", "profile"].map((name) => picture(`/art/screen-${name}.jpg`)),
+    ...[
+      "main",
+      "second",
+      "chosen",
+      "danger",
+      "round",
+      "mark",
+      "bead",
+      "row",
+      "panel",
+      "socket",
+    ].map((name) => picture(`/art/plates/${name}.webp`)),
+    picture("/art/pack.webp"),
     preloadPacks,
   ]);
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;

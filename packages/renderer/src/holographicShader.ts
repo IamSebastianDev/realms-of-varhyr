@@ -1,4 +1,4 @@
-/** Shared foil surface for DOM cards and the R3F battlefield. UV y=0 is the footer. */
+/** The foil of cards drawn by the page itself, where there is no card renderer. UV y=0 is the footer. */
 export const holographicFragmentShader = /* glsl */ `
 precision highp float;
 varying vec2 vUv;
@@ -97,13 +97,5 @@ void main() {
     }
   }
   gl_FragColor = vec4(colour, alpha);
-}
-`;
-
-export const holographicVertexShader = /* glsl */ `
-varying vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `;

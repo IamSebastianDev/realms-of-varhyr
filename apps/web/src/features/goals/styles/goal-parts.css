@@ -1,0 +1,46 @@
+/* What a goal pays and how far along it is. */
+.goal-prize {
+  display: flex;
+  gap: 8px;
+}
+.goal-prize > span {
+  width: 48px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.goal-prize :is(.crown-icon, .pack-icon) {
+  width: 42px;
+  height: 42px;
+}
+.goal-prize b {
+  font: 700 17px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+  color: var(--gilt-pale);
+}
+/* The booster of the store, taken off its canvas at a tenth of its size (public/art/pack.webp). */
+.pack-icon {
+  background: url("/art/pack.webp") center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgb(var(--scene-black-rgb) / 0.6));
+}
+.goal-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid;
+  border-color: rgb(var(--shade-rgb)) rgb(var(--edge-rgb) / 0.2) rgb(var(--edge-rgb) / 0.32);
+  border-radius: 5px;
+  background: rgb(var(--scene-black-rgb) / 0.6);
+  box-shadow: inset 0 2px 4px rgb(var(--scene-black-rgb) / 0.8);
+}
+.goal-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    var(--gilt-pale),
+    var(--gilt) 45%,
+    rgb(var(--bronze-rgb) / 0.75)
+  );
+}

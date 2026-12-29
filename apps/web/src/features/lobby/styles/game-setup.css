@@ -163,14 +163,10 @@
   padding: 0 14px;
   gap: 8px;
   height: 52px;
-  border-radius: 5px;
-  border: 1px solid rgb(var(--edge-rgb) / 0.27);
-  background: rgb(var(--shade-rgb) / 0.6);
   color: var(--ivory);
   font-size: 15px;
 }
 .setup-change:hover {
-  border-color: var(--gilt);
   color: var(--gilt-pale);
 }
 .setup-deck-grid {

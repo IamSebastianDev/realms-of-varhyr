@@ -29,8 +29,15 @@
 .card-panel.floating > .card-panel-figure.grows {
   animation: card-panel-grow 0.19s cubic-bezier(0.2, 0.85, 0.3, 1.06);
 }
+/* The pointer has left: the card goes back to where it came from. */
+.card-panel.floating.leaving > .card-panel-figure.grows {
+  animation: card-panel-shrink 0.15s cubic-bezier(0.4, 0, 0.3, 1) forwards;
+}
 .card-panel.floating > .card-words {
   animation: card-words-in 0.18s ease-out 0.08s backwards;
+}
+.card-panel.floating.leaving > .card-words {
+  animation: card-words-out 0.1s ease-out forwards;
 }
 .card-panel.floating[data-words="left"] > .card-words {
   --slide: 14px;
@@ -43,6 +50,16 @@
 @keyframes card-panel-grow {
   from {
     transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
+  }
+}
+@keyframes card-panel-shrink {
+  to {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
+  }
+}
+@keyframes card-words-out {
+  to {
+    opacity: 0;
   }
 }
 @keyframes card-words-in {

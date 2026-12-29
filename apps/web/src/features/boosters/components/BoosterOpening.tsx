@@ -260,6 +260,20 @@ export function BoosterOpening({
           still={reduced || charged}
           turned={visible}
           instant={reduced}
+          solid={
+            reward.crowns
+              ? undefined
+              : (hand) => (
+                  <ArtCard
+                    card={card}
+                    reduced={reduced}
+                    onClick={() => inspect(card)}
+                    className="booster-card"
+                    held={hand}
+                    back={cardBackArt(defaultCardBack)}
+                  />
+                )
+          }
         >
           <div className="booster-card-back" aria-hidden="true">
             <CardBackFace />

@@ -9,6 +9,7 @@ import {
   type Reward,
 } from "../lib/goals";
 import { claimAchievementTier, externalOf, useGoals } from "../stores/goalsStore";
+import { GoalBar } from "./GoalParts";
 import { useCollection } from "../../collection/stores/collectionStore";
 
 const rewardText = (reward: Reward) =>
@@ -68,15 +69,11 @@ export function AchievementsPanel() {
               <p className="ach-note">{msg("Completed")}</p>
             ) : (
               <>
-                <div
-                  className="ach-bar"
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={status.threshold!}
-                  aria-valuenow={Math.min(status.value, status.threshold!)}
-                >
-                  <i style={{ width: `${status.fraction * 100}%` }} />
-                </div>
+                <GoalBar
+                  value={status.value}
+                  goal={status.threshold!}
+                  label={msg(status.def.title)}
+                />
                 <div className="ach-foot">
                   <span>
                     {Math.min(status.value, status.threshold!)} / {status.threshold} ·{" "}

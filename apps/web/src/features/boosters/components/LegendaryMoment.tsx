@@ -3,7 +3,8 @@ import type { CardDefinition } from "@realms/contracts";
 import { ArtCard, cardClassification } from "@realms/ui/CardPresentation";
 import { localizedCard, t as msg, useLanguage } from "@realms/ui/i18n";
 import { rectOf, type StageRect } from "@realms/ui/stage";
-import { Edges, Gloss, useLean } from "../../../components/SolidCard";
+import { Edges, Gloss, useHand, useLean } from "../../../components/SolidCard";
+import { cardBackArt, defaultCardBack } from "../../card-backs/lib/cardBacks";
 
 const RISE = 780,
   RETURN = 420;
@@ -58,7 +59,9 @@ export function LegendaryMoment({
     figure = useRef<HTMLDivElement>(null),
     hit = useRef<HTMLButtonElement>(null),
     [leaving, setLeaving] = useState(false),
-    { body, lean, release } = useLean(leaving ? 0 : 0.7, leaving),
+    hold = useHand(leaving ? 0 : 0.55, false, 1.2),
+    flat = useLean(leaving || hold ? 0 : 0.7, leaving || !!hold),
+    { lean, release } = hold ?? flat,
     /** Where the finger went down: moving it turns the card, only a tap ends the moment. */
     press = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const away = () => {
@@ -115,14 +118,28 @@ export function LegendaryMoment({
       <div className="legend-figure">
         <canvas className="legend-rays" ref={paintRays} aria-hidden="true" />
         <div className="legend-card" ref={figure}>
-          <span className="card-ground" aria-hidden="true" />
-          <div className="card-lean" ref={body}>
-            <Edges />
-            <div className="legend-face">
-              <ArtCard card={card} detail={false} />
-              <Gloss />
+          {hold ? (
+            <div className="legend-face solid">
+              <ArtCard
+                card={card}
+                detail={false}
+                animated={!leaving}
+                held={hold.hand}
+                back={cardBackArt(defaultCardBack)}
+              />
             </div>
-          </div>
+          ) : (
+            <>
+              <span className="card-ground" aria-hidden="true" />
+              <div className="card-lean" ref={flat.body}>
+                <Edges />
+                <div className="legend-face">
+                  <ArtCard card={card} detail={false} />
+                  <Gloss />
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
       <div className="legend-words" role="status">
@@ -137,6 +154,7 @@ export function LegendaryMoment({
         aria-label={msg("Continue")}
         onPointerDown={(event) => {
           press.current = { x: event.clientX, y: event.clientY, moved: false };
+          hold?.grab(event);
         }}
         onPointerMove={(event) => {
           const from = press.current;
@@ -145,7 +163,7 @@ export function LegendaryMoment({
           lean(event);
         }}
         onPointerUp={(event) => {
-          if (event.pointerType !== "mouse") release();
+          if (hold || event.pointerType !== "mouse") release();
         }}
         onPointerCancel={release}
         onPointerLeave={release}

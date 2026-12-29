@@ -22,6 +22,11 @@ function crop(map: THREE.Texture, width: number, height: number) {
   map.offset.set((1 - across) / 2, (1 + down) / 2);
   return map;
 }
+/** Smaller copies of every frame: foil is embossed along the large shapes, and would flicker with the grain of a film. */
+function soften(map: THREE.VideoTexture) {
+  map.generateMipmaps = true;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
+}
 /** Bright pictures are turned down more and dark ones hardly, so each stays easy to make out. */
 function dullness(art: CanvasImageSource) {
   const probe = document.createElement("canvas");
@@ -109,6 +114,7 @@ export function usePicture(art: string, film: string | undefined): Picture | nul
     video.onloadeddata = () => {
       map = new THREE.VideoTexture(video);
       crop(map, video.videoWidth, video.videoHeight);
+      soften(map);
       setMoving(map);
     };
     video.src = film;

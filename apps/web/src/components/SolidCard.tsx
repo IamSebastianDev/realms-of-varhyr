@@ -1,8 +1,68 @@
 import { useCallback, useEffect, useRef, type PointerEvent } from "react";
+import type { Pose } from "@realms/renderer/card/engine";
+import { useCardEngine } from "@realms/renderer/card/ready";
 import "./solid-card.css";
 
 /** How far a card leans at most, in degrees. */
 const LEAN = { x: 11, y: 15 };
+
+/** How the player holds a card: `packages/renderer/src/card` draws it that way. Null while cards are drawn by the page. */
+export function useHand(sway: number, still: boolean, reach = 1, start = 0) {
+  const engine = useCardEngine(),
+    hand = useRef<Pose>({ x: 0, y: 0, spin: start, sway: 0 }),
+    held = useRef<{ x: number; spin: number; last: number; speed: number } | null>(null);
+  useEffect(() => {
+    hand.current.sway = still ? 0 : sway;
+    engine?.wake();
+  }, [engine, sway, still]);
+  const lean = useCallback(
+      (event: PointerEvent<HTMLElement>) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        if (still || !box.width) return;
+        const unit = (at: number, from: number, length: number) =>
+            Math.max(-1, Math.min(1, ((at - from) / length) * 2 - 1)) * reach,
+          grip = held.current;
+        hand.current.y = -unit(event.clientY, box.top, box.height);
+        if (grip) {
+          // Dragged across its own width it shows its other side.
+          const spin = grip.spin + ((event.clientX - grip.x) / box.width) * Math.PI;
+          grip.speed = grip.speed * 0.6 + (spin - grip.last) * 0.4;
+          grip.last = hand.current.spin = spin;
+          hand.current.x = 0;
+        } else hand.current.x = unit(event.clientX, box.left, box.width);
+        engine?.wake();
+      },
+      [engine, still, reach],
+    ),
+    release = useCallback(() => {
+      const grip = held.current;
+      held.current = null;
+      hand.current.gripped = false;
+      hand.current.x = hand.current.y = 0;
+      // It settles on the side it was going to.
+      if (grip) hand.current.spin = Math.round((grip.last + grip.speed * 7) / Math.PI) * Math.PI;
+      engine?.wake();
+    }, [engine]),
+    grab = useCallback(
+      (event: PointerEvent<HTMLElement>) => {
+        if (still) return;
+        const spin = hand.current.spin ?? 0;
+        held.current = { x: event.clientX, spin, last: spin, speed: 0 };
+        hand.current.gripped = true;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      },
+      [still],
+    ),
+    /** Turns it to a side: 0 is the face, half a turn its back. */
+    turn = useCallback(
+      (spin: number) => {
+        hand.current.spin = spin;
+        engine?.wake();
+      },
+      [engine],
+    );
+  return engine && { hand, lean, release, grab, turn };
+}
 
 /**
  * Lets a card lean towards the pointer and, while it waits, sway on its own; the gloss on it follows.

@@ -22,6 +22,16 @@ html[data-phone="true"] {
   .panel-header {
     margin-bottom: 14px;
   }
+  /* What a dialog asks for stays in view without scrolling. */
+  .builder-dialog {
+    padding: 20px 26px;
+  }
+  .builder-dialog-actions {
+    margin-top: 12px;
+  }
+  .builder-dialog textarea {
+    height: 190px;
+  }
   :is(.builder-dialog-close, .panel-header button, .booster-close) {
     min-width: var(--tap);
     min-height: var(--tap);
@@ -89,32 +99,32 @@ html[data-phone="true"] {
     gap: 18px;
   }
   .home-progress {
-    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-    gap: 28px;
+    grid-template-columns: minmax(0, 2.7fr) minmax(0, 1.1fr);
+    gap: 16px;
   }
-  :is(.home-goals, .home-achievement) h2 {
-    margin-bottom: 8px;
-    padding-bottom: 7px;
+  .home-progress h2 {
+    margin-bottom: 7px;
     font-size: 18px;
   }
-  .home-goals li b,
-  .home-achievement b {
-    font-size: 14px;
+  .home-goals ul {
+    gap: 10px;
   }
-  .home-goals li small,
-  .home-achievement small {
-    font-size: 13px;
+  .goal {
+    min-height: 80px;
+    padding: 10px 14px 10px 10px;
+    gap: 5px 9px;
   }
-  .home-progress .goal-medal small {
-    display: none;
+  .goal > b.goal-title,
+  .goal > .goal-title b {
+    font-size: 16px;
+    line-height: 1.08;
   }
-  .home-achievement > div {
-    grid-template-columns: 54px minmax(0, 1fr) auto;
+  .goal > .goal-title small {
+    margin-top: 2px;
   }
-  .home-achievement > div .goal-claim {
+  .goal > .goal-claim {
     min-height: var(--tap-sm);
-    padding-inline: 16px;
-    font-size: 14px;
+    padding-inline: 14px;
   }
 
   /* ── Play and adventure panels ── */
@@ -223,8 +233,18 @@ html[data-phone="true"] {
     padding: 20px 26px;
     gap: 10px;
   }
+  /* Low screens: the fan stands beside the name and the curve, not between them. */
+  .deck-fan {
+    --wide: 22%;
+    --spread: 60%;
+    --fan-x: 75%;
+    --fan-y: 37%;
+  }
+  .deck-preview-curve {
+    max-width: 270px;
+  }
   .deck-preview-head {
-    max-width: 78%;
+    max-width: 50%;
     gap: 6px;
   }
   .deck-preview-info h2 {
@@ -260,6 +280,14 @@ html[data-phone="true"] {
   .builder-page :is(.builder-collection, .builder-deck) {
     padding: 8px 12px;
     gap: 8px;
+  }
+  .builder-page .dk-head,
+  .builder-page .dk-row {
+    gap: 8px;
+  }
+  .builder-page .dk-bar {
+    align-items: center;
+    gap: 10px;
   }
   .builder-page .builder-collection-gallery {
     grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
@@ -298,8 +326,11 @@ html[data-phone="true"] {
     gap: 14px 12px;
   }
   .builder-dialog:has(.builder-filter-chips) h2 {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
     font-size: 26px;
+  }
+  .builder-dialog:has(.builder-filter-chips) .builder-dialog-actions {
+    margin-top: 4px;
   }
   .builder-dialog:has(.builder-filter-chips) .builder-chips button {
     font-size: 14px;
@@ -307,11 +338,11 @@ html[data-phone="true"] {
   .builder-dialog:has(.builder-filter-chips) {
     width: min(900px, calc(100cqw - 24px));
     max-width: none;
-    padding: 16px 22px;
+    padding: 14px 22px;
   }
   .builder-filter-chips {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr);
-    gap: 8px 20px;
+    gap: 6px 20px;
   }
   .builder-chips {
     grid-template-columns: 64px minmax(0, 1fr);
